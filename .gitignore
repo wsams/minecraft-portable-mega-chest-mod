@@ -38,3 +38,7 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Node (semantic-release) ###
+node_modules/
+npm-debug.log*

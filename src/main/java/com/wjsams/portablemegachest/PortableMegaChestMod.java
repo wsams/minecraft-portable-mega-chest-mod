@@ -28,10 +28,16 @@ public class PortableMegaChestMod {
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        // Hoppers / pipes insert and extract through this capability.
         event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
                 ModRegistries.MEGA_CHEST_BE.get(),
                 (MegaChestBlockEntity be, @Nullable Direction side) -> be.getInventory()
+        );
+        event.registerBlock(
+                Capabilities.Item.BLOCK,
+                (level, pos, state, be, side) -> be instanceof MegaChestBlockEntity mega ? mega.getInventory() : null,
+                ModRegistries.MEGA_CHEST.get()
         );
     }
 }

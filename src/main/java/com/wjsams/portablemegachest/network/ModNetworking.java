@@ -15,5 +15,6 @@ public final class ModNetworking {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(ScrollPacket.TYPE, ScrollPacket.STREAM_CODEC, ScrollPacket::handle);
         registrar.playToServer(SortPacket.TYPE, SortPacket.STREAM_CODEC, SortPacket::handle);
+        registrar.playToServer(SearchPacket.TYPE, SearchPacket.STREAM_CODEC, SearchPacket::handle);
     }
 }

@@ -3,12 +3,17 @@ package com.wjsams.portablemegachest.menu;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.world.inventory.StackCopySlot;
 
+/**
+ * Visible window slot. On the server it reads/writes a grouped view entry.
+ * On the client it only touches a fixed local shadow slot so container sync cannot
+ * corrupt inventory indices when scroll position briefly disagrees between sides.
+ */
 public class ScrollingSlot extends StackCopySlot {
     private final MegaChestMenu menu;
     private final int localIndex;
+    private int lastViewIndex = Integer.MIN_VALUE;
 
     public ScrollingSlot(MegaChestMenu menu, int localIndex, int x, int y) {
         super(localIndex, x, y);
@@ -16,44 +21,59 @@ public class ScrollingSlot extends StackCopySlot {
         this.localIndex = localIndex;
     }
 
-    private int absoluteIndex() {
-        return menu.absoluteSlot(localIndex);
+    private int viewIndex() {
+        int index = menu.viewIndex(localIndex);
+        if (index != lastViewIndex) {
+            clearCachedReturnStack();
+            lastViewIndex = index;
+        }
+        return index;
     }
 
     @Override
     protected ItemStack getStackCopy() {
-        int index = absoluteIndex();
-        if (index < 0 || index >= menu.getHandler().size()) {
-            return ItemStack.EMPTY;
+        if (menu.isClientSide()) {
+            return menu.getClientView(localIndex);
         }
-        return ItemUtil.getStack(menu.getHandler(), index);
+        return menu.getViewStack(viewIndex());
     }
 
     @Override
     protected void setStackCopy(ItemStack stack) {
-        int index = absoluteIndex();
-        if (index < 0 || index >= menu.getHandler().size()) {
+        if (menu.isClientSide()) {
+            menu.setClientView(localIndex, stack);
             return;
         }
-        if (stack.isEmpty()) {
-            menu.getHandler().set(index, ItemResource.EMPTY, 0);
-        } else {
-            menu.getHandler().set(index, ItemResource.of(stack), stack.getCount());
-        }
+        menu.setViewStack(viewIndex(), stack);
     }
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return menu.getHandler().isValid(absoluteIndex(), ItemResource.of(stack));
+        return isActive() && menu.mayPlaceInView(viewIndex(), stack);
     }
 
     @Override
     public boolean isActive() {
-        return absoluteIndex() < menu.getHandler().size();
+        return viewIndex() >= 0;
     }
 
     @Override
     public boolean mayPickup(Player player) {
         return isActive() && super.mayPickup(player);
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return menu.viewCapacity();
+    }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return menu.viewCapacity();
+    }
+
+    void clearCache() {
+        clearCachedReturnStack();
+        lastViewIndex = Integer.MIN_VALUE;
     }
 }

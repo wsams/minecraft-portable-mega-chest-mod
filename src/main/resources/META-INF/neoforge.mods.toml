@@ -7,7 +7,8 @@ displayName="${mod_name}"
 authors="wjsams"
 description='''
 An oversized portable chest. Place it, fill it, pick it up with contents intact.
-Default size is 100 chests (2700 slots), configurable. Scrolling GUI with sort.
+Default size is 100 chests (2700 slots), configurable. Scrolling GUI with search,
+sort, dye coloring, and grouped stack counts.
 '''
 
 [[dependencies.${mod_id}]]

@@ -1,0 +1,12 @@
+{
+  "name": "portable-mega-chest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NeoForge Portable Mega Chest mod",
+  "scripts": {
+    "semantic-release": "semantic-release"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
