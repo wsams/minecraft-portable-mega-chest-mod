@@ -17,31 +17,13 @@
         "replacements": [
           {
             "files": ["gradle.properties"],
-            "from": "^mod_version=.*$",
-            "to": "mod_version=${nextRelease.version}",
-            "results": [
-              {
-                "file": "gradle.properties",
-                "hasChanged": true,
-                "numMatches": 1,
-                "numReplacements": 1
-              }
-            ],
-            "countMatches": true
+            "from": "mod_version=.*",
+            "to": "mod_version=${nextRelease.version}"
           },
           {
             "files": ["package.json"],
             "from": "\"version\": \".*\"",
-            "to": "\"version\": \"${nextRelease.version}\"",
-            "results": [
-              {
-                "file": "package.json",
-                "hasChanged": true,
-                "numMatches": 1,
-                "numReplacements": 1
-              }
-            ],
-            "countMatches": true
+            "to": "\"version\": \"${nextRelease.version}\""
           }
         ]
       }
@@ -49,7 +31,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "./gradlew build --no-daemon"
+        "prepareCmd": "./gradlew build --no-daemon && ls -la build/libs"
       }
     ],
     [
