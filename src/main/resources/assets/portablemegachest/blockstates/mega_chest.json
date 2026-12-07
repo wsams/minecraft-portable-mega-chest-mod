@@ -1,5 +1,8 @@
 {
   "variants": {
-    "": { "model": "portablemegachest:block/mega_chest" }
+    "facing=north": { "model": "portablemegachest:block/mega_chest" },
+    "facing=south": { "model": "portablemegachest:block/mega_chest", "y": 180 },
+    "facing=west":  { "model": "portablemegachest:block/mega_chest", "y": 270 },
+    "facing=east":  { "model": "portablemegachest:block/mega_chest", "y": 90 }
   }
 }

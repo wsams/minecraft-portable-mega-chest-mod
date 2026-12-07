@@ -1,5 +1,9 @@
 # Portable Mega Chest
 
+<p align="center">
+  <img src="branding/portable-mega-chest-logo.png" alt="Portable Mega Chest logo" width="320" />
+</p>
+
 A NeoForge mod that adds one oversized chest you can place, pick up, and carry like a shulker box — with room for about **100 normal chests** of stuff.
 
 > **Disclaimer:** This is a new mod still in development. Back up your world before using it.
@@ -35,20 +39,35 @@ P G P
 
 ## Coloring
 
-Craft a Mega Chest with any **dye** (same idea as leather armor). Color stays when you place or pick it up. Contents are kept when you dye it.
+Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the wood stays put. Color stays when you place or pick it up. Contents are kept when you dye it.
 
 ## How to use
 
 - **Open** — right-click the placed chest.
-- **Pick up** — sneak + empty hand, or break it with an axe / by hand. Items stay inside the Mega Chest item.
+- **Pick up** — sneak + right-click with an empty main hand, or break it with an axe / by hand. Items stay inside the Mega Chest item.
 - **Scroll** — mouse wheel in the GUI to move through the inventory.
 - **Search** — type in the search box to filter slots.
-- **Sort** — use the Sort button in the GUI.
+- **Sort** — use the Sort button in the GUI (also merges identical stacks up to normal stack limits).
 - **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
-- **Sort** — merges identical stacks up to normal stack limits.
 - **Hoppers** — hoppers can insert and extract as with a normal chest.
 
 You can’t put a Mega Chest inside another Mega Chest.
+
+## Troubleshooting
+
+- **Sneak-pickup does nothing** — empty your **offhand** as well as your main hand. A shield, torch, or other offhand item can take the right-click (especially a shield) so the chest never sees the pick-up. Clear both hands, sneak, then right-click the chest.
+
+## Durability
+
+The Mega Chest is built to keep your stuff:
+
+- **Blast-proof** — creepers, TNT, and other explosions won’t break it
+- **Wither / dragon immune** — boss attacks won’t clear it
+- **Piston-proof** — pistons can’t push or pull it
+- **Fire / lava safe** — the block won’t burn; the item won’t burn or get blown up on the ground
+- **Creative-safe** — breaking in creative still drops the filled chest instead of voiding it
+
+You can still break it on purpose (or sneak + empty hand) to pick it up with everything inside.
 
 ## Capacity
 

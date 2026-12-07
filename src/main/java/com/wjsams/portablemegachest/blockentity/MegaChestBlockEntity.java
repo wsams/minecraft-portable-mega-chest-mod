@@ -31,8 +31,8 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jspecify.annotations.Nullable;
 
 public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
-    /** Undyed sentinel; matches white-concrete look. */
-    public static final int DEFAULT_COLOR = 0xFFFFFFFF;
+    /** Undyed metal tint — gold like the logo hardware; dye multiplies over grayscale trim. */
+    public static final int DEFAULT_COLOR = 0xFFE6B422;
 
     private ItemStacksResourceHandler inventory;
     private int slotCount;

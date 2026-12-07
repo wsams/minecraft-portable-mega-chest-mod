@@ -1,6 +1,40 @@
 {
-  "parent": "minecraft:block/leaves",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "minecraft:block/white_concrete"
-  }
+    "particle": "portablemegachest:block/mega_chest_front",
+    "front": "portablemegachest:block/mega_chest_front",
+    "side": "portablemegachest:block/mega_chest_side",
+    "top": "portablemegachest:block/mega_chest_top",
+    "bottom": "portablemegachest:block/mega_chest_bottom",
+    "front_trim": "portablemegachest:block/mega_chest_front_trim",
+    "side_trim": "portablemegachest:block/mega_chest_side_trim",
+    "top_trim": "portablemegachest:block/mega_chest_top_trim",
+    "bottom_trim": "portablemegachest:block/mega_chest_bottom_trim"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#front", "cullface": "north" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "south" },
+        "west":  { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "west" },
+        "east":  { "uv": [0, 0, 16, 16], "texture": "#side", "cullface": "east" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#top", "cullface": "up" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#bottom", "cullface": "down" }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#front_trim", "tintindex": 0, "cullface": "north" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#side_trim", "tintindex": 0, "cullface": "south" },
+        "west":  { "uv": [0, 0, 16, 16], "texture": "#side_trim", "tintindex": 0, "cullface": "west" },
+        "east":  { "uv": [0, 0, 16, 16], "texture": "#side_trim", "tintindex": 0, "cullface": "east" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#top_trim", "tintindex": 0, "cullface": "up" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#bottom_trim", "tintindex": 0, "cullface": "down" }
+      }
+    }
+  ]
 }

@@ -4,18 +4,19 @@ import java.util.function.Supplier;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
+import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -42,20 +43,23 @@ public final class ModRegistries {
                     .cacheEncoding());
 
     // NeoForge 26.3 requires Properties to have the block id set before the Block is constructed.
-    // Mine like a normal chest: axe-friendly, always drops (keeps contents).
+    // Axe-mineable like a chest, but bedrock-tier blast resist, immobile, and not lava-ignitable.
     public static final DeferredBlock<MegaChestBlock> MEGA_CHEST = BLOCKS.registerBlock(
             "mega_chest",
             MegaChestBlock::new,
             props -> props.mapColor(MapColor.WOOD)
                     .instrument(NoteBlockInstrument.BASS)
-                    .strength(2.5F)
+                    .strength(2.5F, MegaChestBlock.BLAST_RESISTANCE)
                     .sound(SoundType.WOOD)
-                    .ignitedByLava());
+                    .pushReaction(PushReaction.IMMOVEABLE));
 
-    // Use DeferredRegister's block-item helper so the block has a registry id before BlockItem is built.
-    public static final DeferredItem<BlockItem> MEGA_CHEST_ITEM = ITEMS.registerSimpleBlockItem(
-            MEGA_CHEST,
-            props -> props.stacksTo(1).component(MEGA_CONTENTS.get(), MegaContents.EMPTY));
+    // Custom item: fire-resistant and immune to all ItemEntity damage (blast, cactus, …).
+    public static final DeferredItem<MegaChestItem> MEGA_CHEST_ITEM = ITEMS.registerItem(
+            "mega_chest",
+            props -> new MegaChestItem(MEGA_CHEST.get(), props),
+            props -> props.stacksTo(1)
+                    .fireResistant()
+                    .component(MEGA_CONTENTS.get(), MegaContents.EMPTY));
 
     public static final Supplier<BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
             BLOCK_ENTITY_TYPES.register("mega_chest",

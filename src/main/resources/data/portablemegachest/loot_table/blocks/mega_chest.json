@@ -8,11 +8,6 @@
           "type": "minecraft:item",
           "name": "portablemegachest:mega_chest"
         }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
       ]
     }
   ]
