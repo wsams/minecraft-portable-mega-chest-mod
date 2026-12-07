@@ -66,8 +66,9 @@ jobs:
       - name: Detect new release
         id: released
         run: |
-          if git describe --exact-match HEAD >/dev/null 2>&1; then
+          if [ -f .release-version ]; then
             echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "version=$(cat .release-version)" >> "$GITHUB_OUTPUT"
           else
             echo "released=false" >> "$GITHUB_OUTPUT"
           fi
@@ -76,7 +77,7 @@ jobs:
         if: ${{ steps.released.outputs.released == 'true' }}
         id: version
         run: |
-          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          VERSION="${{ steps.released.outputs.version }}"
           MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "minecraft=$MC" >> "$GITHUB_OUTPUT"

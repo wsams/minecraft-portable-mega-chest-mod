@@ -31,7 +31,8 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "./gradlew build --no-daemon && ls -la build/libs"
+        "prepareCmd": "./gradlew build --no-daemon && ls -la build/libs",
+        "successCmd": "printf '%s' '${nextRelease.version}' > .release-version"
       }
     ],
     [
