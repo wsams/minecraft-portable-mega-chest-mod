@@ -29,8 +29,12 @@ public class MegaChestMenu extends AbstractContainerMenu {
     public static final int COLUMNS = 9;
     public static final int VISIBLE_ROWS = 6;
     public static final int VISIBLE_SLOTS = COLUMNS * VISIBLE_ROWS;
-    /** Empty deposit slots shown after grouped items so new item types can be placed. */
-    private static final int EMPTY_DEPOSIT_SLOTS = VISIBLE_SLOTS;
+    /** Extra top strip for the fill meter above search/sort. */
+    public static final int COUNT_ROW_HEIGHT = 14;
+    /** Y of the first chest slot (vanilla 18, plus the count row). */
+    public static final int CHEST_SLOT_Y = 18 + COUNT_ROW_HEIGHT;
+    /** Y of the player inventory (vanilla 140, plus the count row). */
+    public static final int PLAYER_INV_Y = 140 + COUNT_ROW_HEIGHT;
 
     private final ItemStacksResourceHandler handler;
     private final ContainerLevelAccess access;
@@ -38,10 +42,10 @@ public class MegaChestMenu extends AbstractContainerMenu {
     private int scrollRow;
     private String searchQuery = "";
     /**
-     * View entries: each entry is one or more absolute inventory indices.
-     * Identical stacks are grouped into a single entry with a combined count.
+     * When non-null, visible slots map through this list of absolute inventory indices
+     * (search filter). Otherwise the view is a straight window over the handler.
      */
-    private List<int[]> viewGroups = List.of();
+    private int[] viewIndices;
     /**
      * Client-only shadow of the 54 visible slots. Container sync writes here by local index
      * so a mismatched scrollRow cannot poke stacks into the wrong absolute inventory slots.
@@ -96,11 +100,11 @@ public class MegaChestMenu extends AbstractContainerMenu {
         for (int row = 0; row < VISIBLE_ROWS; row++) {
             for (int col = 0; col < COLUMNS; col++) {
                 int local = row * COLUMNS + col;
-                addSlot(new ScrollingSlot(this, local, 8 + col * 18, 18 + row * 18));
+                addSlot(new ScrollingSlot(this, local, 8 + col * 18, CHEST_SLOT_Y + row * 18));
             }
         }
 
-        addStandardInventorySlots(playerInv, 8, 140);
+        addStandardInventorySlots(playerInv, 8, PLAYER_INV_Y);
         rebuildView();
         recountTotals();
     }
@@ -149,12 +153,8 @@ public class MegaChestMenu extends AbstractContainerMenu {
         return totalItems;
     }
 
-    public int getMaxItems() {
-        return handler.size() * 64;
-    }
-
-    public int viewCapacity() {
-        return getMaxItems();
+    public int getSlotCapacity() {
+        return handler.size();
     }
 
     public String getSearchQuery() {
@@ -173,83 +173,47 @@ public class MegaChestMenu extends AbstractContainerMenu {
         broadcastChanges();
     }
 
-    public int viewIndex(int localIndex) {
-        int index = scrollRow * COLUMNS + localIndex;
-        return index < viewGroups.size() ? index : -1;
+    /** Absolute handler index for a visible local slot, or -1 if past the end. */
+    public int absoluteSlot(int localIndex) {
+        int viewIndex = scrollRow * COLUMNS + localIndex;
+        if (viewIndices == null) {
+            return viewIndex < handler.size() ? viewIndex : -1;
+        }
+        return viewIndex < viewIndices.length ? viewIndices[viewIndex] : -1;
     }
 
-    public ItemStack getViewStack(int viewIndex) {
-        if (viewIndex < 0 || viewIndex >= viewGroups.size()) {
+    public ItemStack getAbsoluteStack(int absoluteIndex) {
+        if (absoluteIndex < 0 || absoluteIndex >= handler.size()) {
             return ItemStack.EMPTY;
         }
-        int[] group = viewGroups.get(viewIndex);
-        ItemStack total = ItemStack.EMPTY;
-        int count = 0;
-        for (int slot : group) {
-            ItemStack stack = ItemUtil.getStack(handler, slot);
-            if (stack.isEmpty()) {
-                continue;
-            }
-            if (total.isEmpty()) {
-                total = stack.copyWithCount(1);
-            }
-            count += stack.getCount();
-        }
-        return count <= 0 ? ItemStack.EMPTY : total.copyWithCount(count);
+        return ItemUtil.getStack(handler, absoluteIndex).copy();
     }
 
-    public void setViewStack(int viewIndex, ItemStack stack) {
-        if (viewIndex < 0 || viewIndex >= viewGroups.size()) {
+    public void setAbsoluteStack(int absoluteIndex, ItemStack stack) {
+        if (absoluteIndex < 0 || absoluteIndex >= handler.size()) {
             return;
         }
-        int[] group = viewGroups.get(viewIndex);
         if (stack.isEmpty()) {
-            for (int slot : group) {
-                handler.set(slot, ItemResource.EMPTY, 0);
-            }
+            handler.set(absoluteIndex, ItemResource.EMPTY, 0);
             return;
         }
-
-        ItemResource resource = ItemResource.of(stack);
-        if (!handler.isValid(group[0], resource)) {
+        if (!handler.isValid(absoluteIndex, ItemResource.of(stack))) {
             return;
         }
-
-        for (int slot : group) {
-            handler.set(slot, ItemResource.EMPTY, 0);
-        }
-
-        int remaining = stack.getCount();
-        int maxStack = Math.max(1, stack.getMaxStackSize());
-        for (int slot : group) {
-            if (remaining <= 0) {
-                break;
-            }
-            int put = Math.min(maxStack, remaining);
-            handler.set(slot, resource, put);
-            remaining -= put;
-        }
-        if (remaining > 0) {
-            for (int i = 0; i < handler.size() && remaining > 0; i++) {
-                if (!ItemUtil.getStack(handler, i).isEmpty()) {
-                    continue;
-                }
-                int put = Math.min(maxStack, remaining);
-                handler.set(i, resource, put);
-                remaining -= put;
-            }
-        }
+        int max = Math.max(1, stack.getMaxStackSize());
+        int put = Math.min(max, stack.getCount());
+        handler.set(absoluteIndex, ItemResource.of(stack), put);
     }
 
-    public boolean mayPlaceInView(int viewIndex, ItemStack stack) {
-        if (viewIndex < 0 || viewIndex >= viewGroups.size() || stack.isEmpty()) {
-            return false;
-        }
-        return handler.isValid(viewGroups.get(viewIndex)[0], ItemResource.of(stack));
+    public boolean mayPlaceAbsolute(int absoluteIndex, ItemStack stack) {
+        return absoluteIndex >= 0
+                && absoluteIndex < handler.size()
+                && handler.isValid(absoluteIndex, ItemResource.of(stack));
     }
 
     public int maxScrollRow() {
-        int rows = (int) Math.ceil(viewGroups.size() / (double) COLUMNS);
+        int total = viewIndices == null ? handler.size() : viewIndices.length;
+        int rows = (int) Math.ceil(total / (double) COLUMNS);
         return Math.max(0, rows - VISIBLE_ROWS);
     }
 
@@ -286,36 +250,19 @@ public class MegaChestMenu extends AbstractContainerMenu {
     }
 
     private void rebuildView() {
-        Map<String, List<Integer>> grouped = new LinkedHashMap<>();
-        List<Integer> empties = new ArrayList<>();
+        if (searchQuery.isEmpty()) {
+            viewIndices = null;
+            scrollRow = Math.min(scrollRow, maxScrollRow());
+            return;
+        }
+        List<Integer> matches = new ArrayList<>();
         for (int i = 0; i < handler.size(); i++) {
             ItemStack stack = ItemUtil.getStack(handler, i);
-            if (stack.isEmpty()) {
-                empties.add(i);
-                continue;
-            }
-            if (!searchQuery.isEmpty() && !matchesSearch(stack, searchQuery)) {
-                continue;
-            }
-            String key = stack.typeHolder().getRegisteredName() + "|" + stack.getComponentsPatch().toString();
-            grouped.computeIfAbsent(key, ignored -> new ArrayList<>()).add(i);
-        }
-
-        List<int[]> next = new ArrayList<>(grouped.size() + EMPTY_DEPOSIT_SLOTS);
-        for (List<Integer> slots : grouped.values()) {
-            next.add(slots.stream().mapToInt(Integer::intValue).toArray());
-        }
-
-        // Keep a page of empty slots available for depositing new item types.
-        // Skip empties while searching so the view is only matches.
-        if (searchQuery.isEmpty()) {
-            int deposit = Math.min(EMPTY_DEPOSIT_SLOTS, empties.size());
-            for (int i = 0; i < deposit; i++) {
-                next.add(new int[] {empties.get(i)});
+            if (!stack.isEmpty() && matchesSearch(stack, searchQuery)) {
+                matches.add(i);
             }
         }
-
-        viewGroups = List.copyOf(next);
+        viewIndices = matches.stream().mapToInt(Integer::intValue).toArray();
         scrollRow = Math.min(scrollRow, maxScrollRow());
     }
 
@@ -357,7 +304,6 @@ public class MegaChestMenu extends AbstractContainerMenu {
             } else if (ItemStack.isSameItemSameComponents(existing, stack)) {
                 existing.grow(stack.getCount());
             } else {
-                // Different components patch string collision — keep separate via leftovers path.
                 merged.put(key + "#" + merged.size(), stack);
             }
         }
@@ -406,25 +352,15 @@ public class MegaChestMenu extends AbstractContainerMenu {
         int playerEnd = slots.size();
 
         if (index < chestSlots) {
-            // Move at most one normal stack into the player inventory per shift-click.
-            int max = Math.max(1, stack.getMaxStackSize());
-            ItemStack moving = stack.copyWithCount(Math.min(max, stack.getCount()));
-            if (!moveItemStackTo(moving, playerStart, playerEnd, true)) {
+            if (!moveItemStackTo(stack, playerStart, playerEnd, true)) {
                 return ItemStack.EMPTY;
             }
-            int moved = Math.min(max, stack.getCount()) - moving.getCount();
-            stack.shrink(moved);
-            if (stack.isEmpty()) {
-                slot.setByPlayer(ItemStack.EMPTY);
-            } else {
-                slot.setChanged();
+        } else {
+            if (!moveItemStackIntoChest(stack)) {
+                return ItemStack.EMPTY;
             }
-            return result.copyWithCount(moved);
         }
 
-        if (!moveItemStackIntoChest(stack)) {
-            return ItemStack.EMPTY;
-        }
         if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
         } else {

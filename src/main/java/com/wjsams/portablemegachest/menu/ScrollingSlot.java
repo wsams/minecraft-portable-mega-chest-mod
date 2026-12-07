@@ -2,18 +2,17 @@ package com.wjsams.portablemegachest.menu;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.world.inventory.StackCopySlot;
 
 /**
- * Visible window slot. On the server it reads/writes a grouped view entry.
+ * Visible window slot. On the server it maps through {@link MegaChestMenu#absoluteSlot(int)}.
  * On the client it only touches a fixed local shadow slot so container sync cannot
  * corrupt inventory indices when scroll position briefly disagrees between sides.
  */
 public class ScrollingSlot extends StackCopySlot {
     private final MegaChestMenu menu;
     private final int localIndex;
-    private int lastViewIndex = Integer.MIN_VALUE;
+    private int lastAbsolute = Integer.MIN_VALUE;
 
     public ScrollingSlot(MegaChestMenu menu, int localIndex, int x, int y) {
         super(localIndex, x, y);
@@ -21,11 +20,11 @@ public class ScrollingSlot extends StackCopySlot {
         this.localIndex = localIndex;
     }
 
-    private int viewIndex() {
-        int index = menu.viewIndex(localIndex);
-        if (index != lastViewIndex) {
+    private int absoluteIndex() {
+        int index = menu.absoluteSlot(localIndex);
+        if (index != lastAbsolute) {
             clearCachedReturnStack();
-            lastViewIndex = index;
+            lastAbsolute = index;
         }
         return index;
     }
@@ -35,7 +34,7 @@ public class ScrollingSlot extends StackCopySlot {
         if (menu.isClientSide()) {
             return menu.getClientView(localIndex);
         }
-        return menu.getViewStack(viewIndex());
+        return menu.getAbsoluteStack(absoluteIndex());
     }
 
     @Override
@@ -44,17 +43,18 @@ public class ScrollingSlot extends StackCopySlot {
             menu.setClientView(localIndex, stack);
             return;
         }
-        menu.setViewStack(viewIndex(), stack);
+        menu.setAbsoluteStack(absoluteIndex(), stack);
     }
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return isActive() && menu.mayPlaceInView(viewIndex(), stack);
+        return isActive() && menu.mayPlaceAbsolute(absoluteIndex(), stack);
     }
 
     @Override
     public boolean isActive() {
-        return viewIndex() >= 0;
+        int index = absoluteIndex();
+        return index >= 0 && index < menu.getHandler().size();
     }
 
     @Override
@@ -64,16 +64,16 @@ public class ScrollingSlot extends StackCopySlot {
 
     @Override
     public int getMaxStackSize() {
-        return menu.viewCapacity();
+        return 64;
     }
 
     @Override
     public int getMaxStackSize(ItemStack stack) {
-        return menu.viewCapacity();
+        return Math.max(1, stack.getMaxStackSize());
     }
 
     void clearCache() {
         clearCachedReturnStack();
-        lastViewIndex = Integer.MIN_VALUE;
+        lastAbsolute = Integer.MIN_VALUE;
     }
 }

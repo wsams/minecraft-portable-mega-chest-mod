@@ -7,7 +7,9 @@ import com.wjsams.portablemegachest.network.SearchPacket;
 import com.wjsams.portablemegachest.network.SortPacket;
 import com.wjsams.portablemegachest.util.CountFormat;
 
+import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -26,6 +28,10 @@ import org.jspecify.annotations.Nullable;
 public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
     private static final int LABEL_COLOR = 0xFFE0E0E0;
+    private static final int COUNT_ROW = MegaChestMenu.COUNT_ROW_HEIGHT;
+    private static final int VANILLA_GUI_HEIGHT = 222;
+    private static final int CHEST_PANEL_TOP = MegaChestMenu.CHEST_SLOT_Y;
+    private static final int CHEST_PANEL_HEIGHT = MegaChestMenu.VISIBLE_ROWS * 18;
 
     private EditBox searchBox;
     private boolean scrolling;
@@ -33,16 +39,29 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     private String lastSentQuery = "";
 
     public MegaChestScreen(MegaChestMenu menu, Inventory playerInv, Component title) {
-        super(menu, playerInv, title, 176, 222);
+        super(menu, playerInv, title, 176, VANILLA_GUI_HEIGHT + COUNT_ROW);
         this.inventoryLabelY = this.imageHeight - 94;
-        this.titleLabelY = 1000; // hide default title; search bar uses that space
+        this.titleLabelY = 1000; // hide default title; count + search use that space
+    }
+
+    /**
+     * Bundle hover UI steals mouse-wheel scrolling and can crash when selecting
+     * items inside our scrolling slots. Treat bundles as plain items here.
+     */
+    @Override
+    protected void addItemSlotMouseAction(ItemSlotMouseAction action) {
+        if (action instanceof BundleMouseActions) {
+            return;
+        }
+        super.addItemSlotMouseAction(action);
     }
 
     @Override
     protected void init() {
         super.init();
 
-        searchBox = new EditBox(this.font, leftPos + 8, topPos + 4, 68, 12,
+        int controlsY = topPos + COUNT_ROW + 4;
+        searchBox = new EditBox(this.font, leftPos + 8, controlsY, 120, 12,
                 Component.translatable("gui.portablemegachest.search"));
         searchBox.setHint(Component.translatable("gui.portablemegachest.search"));
         searchBox.setMaxLength(64);
@@ -53,7 +72,7 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
 
         addRenderableWidget(Button.builder(Component.translatable("gui.portablemegachest.sort"), b ->
                 ClientPacketDistributor.sendToServer(new SortPacket())
-        ).bounds(leftPos + 140, topPos + 4, 28, 12).build());
+        ).bounds(leftPos + 132, controlsY, 36, 12).build());
 
         updateScrollOffsFromMenu();
     }
@@ -74,7 +93,8 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     }
 
     private String countLabel() {
-        return CountFormat.ratio(menu.getTotalItems(), menu.getMaxItems());
+        // Occupied slots / configured capacity (not items×64).
+        return CountFormat.ratio(menu.getFilledSlots(), menu.getSlotCapacity());
     }
 
     @Override
@@ -82,26 +102,28 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         int x = leftPos;
         int y = topPos;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, imageWidth, imageHeight, 256, 256);
 
-        // Darken the title strip so the search field / count are readable.
-        graphics.fill(x + 7, y + 3, x + 169, y + 17, 0x66000000);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, imageWidth, COUNT_ROW, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + COUNT_ROW, 0.0F, 0.0F, imageWidth, VANILLA_GUI_HEIGHT, 256, 256);
+
+        graphics.fill(x + 7, y + 2, x + 169, y + COUNT_ROW - 1, 0x66000000);
+        graphics.fill(x + 7, y + COUNT_ROW + 3, x + 169, y + COUNT_ROW + 17, 0x66000000);
 
         String count = countLabel();
         int countWidth = this.font.width(count);
-        graphics.text(this.font, count, x + (imageWidth - countWidth) / 2, y + 6, LABEL_COLOR, false);
+        graphics.text(this.font, count, x + (imageWidth - countWidth) / 2, y + 3, LABEL_COLOR, false);
 
         if (menu.maxScrollRow() > 0) {
             int scrollbarX = x + 174;
-            int scrollbarY = y + 18 + (int) (95 * scrollOffs);
-            graphics.fill(scrollbarX, y + 18, scrollbarX + 4, y + 18 + 108, 0xFF555555);
+            int barTop = y + CHEST_PANEL_TOP;
+            int scrollbarY = barTop + (int) ((CHEST_PANEL_HEIGHT - 13) * scrollOffs);
+            graphics.fill(scrollbarX, barTop, scrollbarX + 4, barTop + CHEST_PANEL_HEIGHT, 0xFF555555);
             graphics.fill(scrollbarX, scrollbarY, scrollbarX + 4, scrollbarY + 13, 0xFFAAAAAA);
         }
     }
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        // Skip title; still draw player inventory label.
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -12566464, false);
     }
 
@@ -117,7 +139,7 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     public boolean keyPressed(KeyEvent event) {
         if (searchBox != null && searchBox.isFocused()) {
             if (this.minecraft.options.keyInventory.matches(event)) {
-                return true; // don't close GUI while typing in search
+                return true;
             }
             if (searchBox.keyPressed(event)) {
                 return true;
@@ -147,8 +169,8 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
             double mouseX = event.x();
             double mouseY = event.y();
             int scrollbarX = leftPos + 174;
-            int top = topPos + 18;
-            if (mouseX >= scrollbarX && mouseX <= scrollbarX + 4 && mouseY >= top && mouseY <= top + 108) {
+            int top = topPos + CHEST_PANEL_TOP;
+            if (mouseX >= scrollbarX && mouseX <= scrollbarX + 4 && mouseY >= top && mouseY <= top + CHEST_PANEL_HEIGHT) {
                 scrolling = true;
                 return true;
             }
@@ -167,8 +189,8 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (scrolling && menu.maxScrollRow() > 0) {
-            float top = topPos + 18;
-            float bottom = top + 108 - 13;
+            float top = topPos + CHEST_PANEL_TOP;
+            float bottom = top + CHEST_PANEL_HEIGHT - 13;
             scrollOffs = Mth.clamp((float) ((event.y() - top - 6.5) / (bottom - top)), 0f, 1f);
             int newRow = Math.round(scrollOffs * menu.maxScrollRow());
             if (newRow != menu.getScrollRow()) {
