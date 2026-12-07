@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.0.0...v1.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* detect semantic-release success for CurseForge publish ([84c4198](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/84c4198d6ee61d0ac207ebace606c64d0d88dd37))
+
 # 1.0.0 (2026-12-07)
 
 
