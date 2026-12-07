@@ -1,0 +1,84 @@
+package com.wjsams.portablemegachest;
+
+import java.util.function.Supplier;
+import com.wjsams.portablemegachest.block.MegaChestBlock;
+import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.component.MegaContents;
+import com.wjsams.portablemegachest.menu.MegaChestMenu;
+
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModRegistries {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(PortableMegaChestMod.MOD_ID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(PortableMegaChestMod.MOD_ID);
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, PortableMegaChestMod.MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, PortableMegaChestMod.MOD_ID);
+    public static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, PortableMegaChestMod.MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, PortableMegaChestMod.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MegaContents>> MEGA_CONTENTS =
+            DATA_COMPONENTS.registerComponentType("mega_contents", builder -> builder
+                    .persistent(MegaContents.CODEC)
+                    .networkSynchronized(MegaContents.STREAM_CODEC)
+                    .cacheEncoding());
+
+    // NeoForge 26.3 requires Properties to have the block id set before the Block is constructed.
+    // Mine like a normal chest: axe-friendly, always drops (keeps contents).
+    public static final DeferredBlock<MegaChestBlock> MEGA_CHEST = BLOCKS.registerBlock(
+            "mega_chest",
+            MegaChestBlock::new,
+            props -> props.mapColor(MapColor.WOOD)
+                    .instrument(NoteBlockInstrument.BASS)
+                    .strength(2.5F)
+                    .sound(SoundType.WOOD)
+                    .ignitedByLava());
+
+    // Use DeferredRegister's block-item helper so the block has a registry id before BlockItem is built.
+    public static final DeferredItem<BlockItem> MEGA_CHEST_ITEM = ITEMS.registerSimpleBlockItem(
+            MEGA_CHEST,
+            props -> props.stacksTo(1).component(MEGA_CONTENTS.get(), MegaContents.EMPTY));
+
+    public static final Supplier<BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
+            BLOCK_ENTITY_TYPES.register("mega_chest",
+                    () -> new BlockEntityType<>(MegaChestBlockEntity::new, MEGA_CHEST.get()));
+
+    public static final Supplier<MenuType<MegaChestMenu>> MEGA_CHEST_MENU = MENUS.register("mega_chest",
+            () -> IMenuTypeExtension.create(MegaChestMenu::fromNetwork));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register("main",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.portablemegachest"))
+                    .icon(() -> MEGA_CHEST_ITEM.get().getDefaultInstance())
+                    .displayItems((params, output) -> output.accept(MEGA_CHEST_ITEM.get()))
+                    .build());
+
+    private ModRegistries() {}
+
+    public static void register(IEventBus bus) {
+        DATA_COMPONENTS.register(bus);
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        BLOCK_ENTITY_TYPES.register(bus);
+        MENUS.register(bus);
+        CREATIVE_TABS.register(bus);
+    }
+}

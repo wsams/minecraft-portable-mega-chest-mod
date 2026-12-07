@@ -1,0 +1,121 @@
+package com.wjsams.portablemegachest.blockentity;
+
+import com.wjsams.portablemegachest.ModRegistries;
+import com.wjsams.portablemegachest.component.MegaContents;
+import com.wjsams.portablemegachest.config.ModConfig;
+import com.wjsams.portablemegachest.menu.MegaChestMenu;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
+
+public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
+    private ItemStacksResourceHandler inventory;
+    private int slotCount;
+
+    public MegaChestBlockEntity(BlockPos pos, BlockState state) {
+        super(ModRegistries.MEGA_CHEST_BE.get(), pos, state);
+        this.slotCount = ModConfig.slotCount();
+        this.inventory = createInventory(this.slotCount);
+    }
+
+    private ItemStacksResourceHandler createInventory(int size) {
+        return new ItemStacksResourceHandler(size) {
+            @Override
+            protected void onContentsChanged(int index, ItemStack previousStack) {
+                setChanged();
+            }
+
+            @Override
+            public boolean isValid(int index, ItemResource resource) {
+                if (resource.isEmpty()) {
+                    return true;
+                }
+                return !resource.is(ModRegistries.MEGA_CHEST_ITEM.get());
+            }
+        };
+    }
+
+    public ItemStacksResourceHandler getInventory() {
+        return inventory;
+    }
+
+    public int getSlotCount() {
+        return slotCount;
+    }
+
+    public MegaContents toContents() {
+        return MegaContents.fromHandler(inventory);
+    }
+
+    public void loadFromItem(ItemStack stack) {
+        MegaContents contents = stack.getOrDefault(ModRegistries.MEGA_CONTENTS.get(), MegaContents.EMPTY);
+        if (contents.size() > 0) {
+            resize(contents.size());
+            contents.applyTo(inventory);
+        } else {
+            // Fresh item: use current config size
+            resize(ModConfig.slotCount());
+        }
+        setChanged();
+    }
+
+    public void writeToItem(ItemStack stack) {
+        stack.set(ModRegistries.MEGA_CONTENTS.get(), toContents());
+    }
+
+    private void resize(int newSize) {
+        if (newSize == slotCount && inventory != null) {
+            return;
+        }
+        ItemStacksResourceHandler old = inventory;
+        int oldSize = old == null ? 0 : old.size();
+        slotCount = Math.max(27, newSize);
+        inventory = createInventory(slotCount);
+        if (old != null) {
+            int copy = Math.min(oldSize, slotCount);
+            for (int i = 0; i < copy; i++) {
+                ItemStack stack = ItemUtil.getStack(old, i);
+                if (!stack.isEmpty()) {
+                    inventory.set(i, ItemResource.of(stack), stack.getCount());
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("SlotCount", slotCount);
+        inventory.serialize(output.child("Inventory"));
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        int saved = input.getIntOr("SlotCount", ModConfig.slotCount());
+        resize(saved);
+        inventory.deserialize(input.childOrEmpty("Inventory"));
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("container.portablemegachest.mega_chest");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return new MegaChestMenu(containerId, playerInventory, this);
+    }
+}

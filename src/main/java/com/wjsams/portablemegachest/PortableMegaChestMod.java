@@ -1,0 +1,37 @@
+package com.wjsams.portablemegachest;
+
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+
+import com.mojang.logging.LogUtils;
+import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.config.ModConfig;
+
+import net.minecraft.core.Direction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig.Type;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+
+@Mod(PortableMegaChestMod.MOD_ID)
+public class PortableMegaChestMod {
+    public static final String MOD_ID = "portablemegachest";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public PortableMegaChestMod(IEventBus modEventBus, ModContainer modContainer) {
+        ModRegistries.register(modEventBus);
+        modEventBus.addListener(this::registerCapabilities);
+        modContainer.registerConfig(Type.SYNCED, ModConfig.SPEC);
+        LOGGER.info("Portable Mega Chest loaded");
+    }
+
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                Capabilities.Item.BLOCK,
+                ModRegistries.MEGA_CHEST_BE.get(),
+                (MegaChestBlockEntity be, @Nullable Direction side) -> be.getInventory()
+        );
+    }
+}

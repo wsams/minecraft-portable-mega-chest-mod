@@ -1,0 +1,9 @@
+{
+  "block.portablemegachest.mega_chest": "Mega Chest",
+  "item.portablemegachest.mega_chest": "Mega Chest",
+  "itemGroup.portablemegachest": "Portable Mega Chest",
+  "container.portablemegachest.mega_chest": "Mega Chest",
+  "gui.portablemegachest.sort": "Sort",
+  "portablemegachest.configuration.slotCount": "Slot count",
+  "portablemegachest.configuration.slotCount.tooltip": "Inventory size. 27 = one chest, 2700 = one hundred chests."
+}
