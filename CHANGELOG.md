@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.1.0-alpha.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.0.2...v1.1.0-alpha.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* stabilize mega chest GUI scroll and fill meter ([a6d78e3](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/a6d78e35eeccded3e8b838b32e124809a9d99c92))
+
+
+### Features
+
+* add alpha and beta release channels ([0475257](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/04752572bb93a49d6b639cede0f8d7657137c4ec))
+
 ## [1.0.2](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.0.1...v1.0.2) (2026-12-07)
 
 
