@@ -1,5 +1,16 @@
 {
-  "branches": ["main"],
+  "branches": [
+    "+([0-9])?(.{+([0-9]),x}).x",
+    "main",
+    {
+      "name": "beta",
+      "prerelease": "beta"
+    },
+    {
+      "name": "alpha",
+      "prerelease": "alpha"
+    }
+  ],
   "tagFormat": "v${version}",
   "plugins": [
     "@semantic-release/commit-analyzer",
@@ -32,7 +43,7 @@
       "@semantic-release/exec",
       {
         "prepareCmd": "./gradlew build --no-daemon && ls -la build/libs",
-        "successCmd": "printf '%s' '${nextRelease.version}' > .release-version"
+        "successCmd": "printf '%s' '${nextRelease.version}' > .release-version && printf '%s' '${branch.name}' > .release-branch"
       }
     ],
     [

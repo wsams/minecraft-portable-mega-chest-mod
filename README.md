@@ -42,8 +42,8 @@ Craft a Mega Chest with any **dye** (same idea as leather armor). Color stays wh
 - **Scroll** — mouse wheel in the GUI to move through the inventory.
 - **Search** — type in the search box to filter slots.
 - **Sort** — use the Sort button in the GUI.
-- **Grouped stacks** — identical items show as one slot with a combined count (e.g. `640` or `1.5k`).
-- **Fill meter** — top center shows `used/max` item count (compact, e.g. `150/173k`).
+- **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
+- **Sort** — merges identical stacks up to normal stack limits.
 - **Hoppers** — hoppers can insert and extract as with a normal chest.
 
 You can’t put a Mega Chest inside another Mega Chest.
@@ -65,17 +65,35 @@ This project uses [Semantic Versioning](https://semver.org/) and [Conventional C
 - Built jar name: `portablemegachest-<mod_version>+<minecraft_version>.jar`
 - In-game / `neoforge.mods.toml` version: `mod_version` only
 
-Pushes to `main` run [semantic-release](https://semantic-release.gitbook.io/), which:
+### Release channels
+
+| Branch | Versions | GitHub | CurseForge |
+|--------|----------|--------|------------|
+| `alpha` | `1.2.3-alpha.1` | Pre-release | `alpha` |
+| `beta` | `1.2.3-beta.1` | Pre-release | `beta` |
+| `main` | `1.2.3` | Latest release | `release` |
+
+Typical flow: land risky work on `alpha` → promote to `beta` → merge to `main` for stable.
+
+```bash
+git checkout -b alpha origin/main   # once
+git push -u origin alpha
+
+git checkout -b beta origin/main    # once
+git push -u origin beta
+```
+
+Pushes to those branches run [semantic-release](https://semantic-release.gitbook.io/), which:
 
 1. Bumps `mod_version` from commit messages (`feat:`, `fix:`, `BREAKING CHANGE`, …)
 2. Updates `CHANGELOG.md`, `gradle.properties`, and `package.json`
 3. Builds the jar
-4. Creates a GitHub Release with the jar attached
-5. Optionally uploads to CurseForge when secrets are set
+4. Creates a GitHub Release (marked pre-release on `alpha` / `beta`)
+5. Uploads to CurseForge with the matching release type when secrets are set
 
-### CurseForge (optional)
+### CurseForge
 
-Add these repository secrets, then the release workflow publishes after GitHub Releases:
+Repo secrets:
 
 | Secret | Purpose |
 |--------|---------|
