@@ -66,21 +66,21 @@ jobs:
             semantic-release-replace-plugin
           # GitHub rejects semantic-release git-notes pushes with "missing necessary objects"
           # (especially after history rewrites). Notes are optional bookkeeping — disable them.
-          node <<'EOF'
-          const fs = require('fs');
-          const path = 'node_modules/semantic-release/lib/git.js';
-          let src = fs.readFileSync(path, 'utf8');
+          node -e '
+          const fs = require("fs");
+          const path = "node_modules/semantic-release/lib/git.js";
+          const src = fs.readFileSync(path, "utf8");
           const next = src.replace(
-            /export async function pushNotes\([^)]*\)\s*\{[^}]*\}/,
-            'export async function pushNotes() { /* no-op: GitHub git-notes pushes are unreliable */ }'
+            /export async function pushNotes\([\s\S]*?\n\}/,
+            "export async function pushNotes() {\n  /* no-op: GitHub git-notes pushes are unreliable */\n}"
           );
           if (next === src) {
-            console.error('Could not patch semantic-release pushNotes');
+            console.error("Could not patch semantic-release pushNotes");
             process.exit(1);
           }
           fs.writeFileSync(path, next);
-          console.log('Patched semantic-release pushNotes to no-op');
-          EOF
+          console.log("Patched semantic-release pushNotes to no-op");
+          '
 
       - name: Run semantic-release
         if: ${{ github.event.inputs.publish_tag == '' }}
