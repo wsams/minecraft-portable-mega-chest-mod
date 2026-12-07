@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.2.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.1.0...v1.2.0) (2026-12-07)
+
+
+### Features
+
+* logo-styled chest with dyeable trim and blast-proof storage ([22be358](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/22be3580a8ca4ce5f2c866cfadda4d2cf516428a))
+
 # [1.1.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.0.2...v1.1.0) (2026-12-07)
 
 
