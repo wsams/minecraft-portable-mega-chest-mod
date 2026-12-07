@@ -2,6 +2,8 @@
 
 A NeoForge mod that adds one oversized chest you can place, pick up, and carry like a shulker box — with room for about **100 normal chests** of stuff.
 
+> **Disclaimer:** This is a new mod still in development. Back up your world before using it.
+
 ## Requirements
 
 - **Minecraft** 26.3
