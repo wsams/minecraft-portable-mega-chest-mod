@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "mega_chest",
+  "pattern": [
+    "PGP",
+    "GCG",
+    "PGP"
+  ],
+  "key": {
+    "P": "minecraft:mangrove_planks",
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "portablemegachest:mega_chest",
+    "count": 1,
+    "components": {
+      "minecraft:block_state": {
+        "wood": "mangrove"
+      }
+    }
+  }
+}

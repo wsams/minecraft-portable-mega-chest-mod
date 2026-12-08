@@ -1,0 +1,10 @@
+{
+  "parent": "portablemegachest:block/mega_chest",
+  "textures": {
+    "particle": "minecraft:block/poplar_planks",
+    "front": "minecraft:block/poplar_planks",
+    "side": "minecraft:block/poplar_planks",
+    "top": "minecraft:block/poplar_planks",
+    "bottom": "minecraft:block/poplar_planks"
+  }
+}

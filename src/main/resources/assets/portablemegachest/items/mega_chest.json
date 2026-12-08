@@ -1,12 +1,188 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "portablemegachest:block/mega_chest",
-    "tints": [
+    "type": "minecraft:select",
+    "property": "minecraft:block_state",
+    "block_state_property": "wood",
+    "cases": [
       {
-        "type": "minecraft:dye",
-        "default": -1657822
+        "when": "oak",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_oak",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "spruce",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_spruce",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "birch",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_birch",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "jungle",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_jungle",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "acacia",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_acacia",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "dark_oak",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_dark_oak",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "mangrove",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_mangrove",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "cherry",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_cherry",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "bamboo",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_bamboo",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "crimson",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_crimson",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "warped",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_warped",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "pale_oak",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_pale_oak",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
+      },
+      {
+        "when": "poplar",
+        "model": {
+          "type": "minecraft:model",
+          "model": "portablemegachest:block/mega_chest_poplar",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -1657822
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "portablemegachest:block/mega_chest_oak",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -1657822
+        }
+      ]
+    }
   }
 }

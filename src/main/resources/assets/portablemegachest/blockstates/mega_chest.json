@@ -1,8 +1,199 @@
 {
   "variants": {
-    "facing=north": { "model": "portablemegachest:block/mega_chest" },
-    "facing=south": { "model": "portablemegachest:block/mega_chest", "y": 180 },
-    "facing=west":  { "model": "portablemegachest:block/mega_chest", "y": 270 },
-    "facing=east":  { "model": "portablemegachest:block/mega_chest", "y": 90 }
+    "facing=north,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak"
+    },
+    "facing=south,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 180
+    },
+    "facing=west,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 270
+    },
+    "facing=east,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 90
+    },
+    "facing=north,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce"
+    },
+    "facing=south,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 180
+    },
+    "facing=west,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 270
+    },
+    "facing=east,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 90
+    },
+    "facing=north,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch"
+    },
+    "facing=south,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 180
+    },
+    "facing=west,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 270
+    },
+    "facing=east,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 90
+    },
+    "facing=north,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle"
+    },
+    "facing=south,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 180
+    },
+    "facing=west,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 270
+    },
+    "facing=east,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 90
+    },
+    "facing=north,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia"
+    },
+    "facing=south,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 180
+    },
+    "facing=west,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 270
+    },
+    "facing=east,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 90
+    },
+    "facing=north,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak"
+    },
+    "facing=south,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 180
+    },
+    "facing=west,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 270
+    },
+    "facing=east,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 90
+    },
+    "facing=north,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove"
+    },
+    "facing=south,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 180
+    },
+    "facing=west,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 270
+    },
+    "facing=east,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 90
+    },
+    "facing=north,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry"
+    },
+    "facing=south,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 180
+    },
+    "facing=west,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 270
+    },
+    "facing=east,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 90
+    },
+    "facing=north,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo"
+    },
+    "facing=south,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 180
+    },
+    "facing=west,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 270
+    },
+    "facing=east,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 90
+    },
+    "facing=north,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson"
+    },
+    "facing=south,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 180
+    },
+    "facing=west,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 270
+    },
+    "facing=east,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 90
+    },
+    "facing=north,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped"
+    },
+    "facing=south,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 180
+    },
+    "facing=west,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 270
+    },
+    "facing=east,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 90
+    },
+    "facing=north,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak"
+    },
+    "facing=south,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 180
+    },
+    "facing=west,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 270
+    },
+    "facing=east,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 90
+    },
+    "facing=north,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar"
+    },
+    "facing=south,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 180
+    },
+    "facing=west,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 270
+    },
+    "facing=east,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 90
+    }
   }
 }

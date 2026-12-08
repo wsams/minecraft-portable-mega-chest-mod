@@ -2,16 +2,20 @@ package com.wjsams.portablemegachest;
 
 import java.util.function.Supplier;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
+import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -56,12 +60,16 @@ public final class ModRegistries {
                     .noOcclusion());
 
     // Custom item: fire-resistant and immune to all ItemEntity damage (blast, cactus, …).
+    // Default BLOCK_STATE wood=oak so inventory/models match undyed oak crafts.
     public static final DeferredItem<MegaChestItem> MEGA_CHEST_ITEM = ITEMS.registerItem(
             "mega_chest",
             props -> new MegaChestItem(MEGA_CHEST.get(), props),
             props -> props.stacksTo(1)
                     .fireResistant()
-                    .component(MEGA_CONTENTS.get(), MegaContents.EMPTY));
+                    .component(MEGA_CONTENTS.get(), MegaContents.EMPTY)
+                    .component(
+                            DataComponents.BLOCK_STATE,
+                            BlockItemStateProperties.EMPTY.with(MegaChestBlock.WOOD, MegaChestWood.OAK)));
 
     public static final Supplier<BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
             BLOCK_ENTITY_TYPES.register("mega_chest",
@@ -74,7 +82,15 @@ public final class ModRegistries {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.portablemegachest"))
                     .icon(() -> MEGA_CHEST_ITEM.get().getDefaultInstance())
-                    .displayItems((params, output) -> output.accept(MEGA_CHEST_ITEM.get()))
+                    .displayItems((params, output) -> {
+                        for (MegaChestWood wood : MegaChestWood.values()) {
+                            ItemStack stack = MEGA_CHEST_ITEM.get().getDefaultInstance();
+                            stack.set(
+                                    DataComponents.BLOCK_STATE,
+                                    BlockItemStateProperties.EMPTY.with(MegaChestBlock.WOOD, wood));
+                            output.accept(stack);
+                        }
+                    })
                     .build());
 
     private ModRegistries() {}

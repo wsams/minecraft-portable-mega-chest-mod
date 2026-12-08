@@ -11,6 +11,12 @@ A NeoForge mod that adds one oversized chest you can place, pick up, and carry l
 ## Screenshots
 
 <p align="center">
+  <img src="branding/in-game-chest-wood-varieties.jpg" alt="Mega Chests crafted from every plank type" width="720" />
+  <br />
+  <em>Wood body matches the plank type used in the recipe</em>
+</p>
+
+<p align="center">
   <img src="branding/in-game-chest-red-view.png" alt="Dyed Mega Chest placed in a base" width="720" />
   <br />
   <em>Placed chest with dyed metal trim (corners, bands, and lock)</em>
@@ -47,13 +53,13 @@ P G P
 
 | Key | Ingredient |
 |-----|------------|
-| P   | Any planks |
+| P   | Planks of **one** type (oak, cherry, …) — the chest wood matches that plank |
 | G   | Gold ingot |
 | C   | Chest      |
 
 ## Coloring
 
-Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the wood stays put. Color stays when you place or pick it up. Contents are kept when you dye it.
+Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the plank wood stays put. Color stays when you place or pick it up. Contents are kept when you dye it.
 
 ## How to use
 
