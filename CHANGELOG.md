@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.3.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.2.1...v1.3.0) (2026-12-08)
+
+
+### Features
+
+* match mega chest wood to the plank type used in crafting ([853ac6f](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/853ac6f9e70120316ef3fb562a49f74285d0b0da))
+
 ## [1.2.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.2.0...v1.2.1) (2026-12-08)
 
 
