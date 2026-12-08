@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.4.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.3.0...v1.4.0) (2026-12-08)
+
+
+### Features
+
+* add copper through netherite Mega Chest tiers ([f87842b](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/f87842bf385c65a7ffbe6d0946d7c97128cfe165))
+
 # [1.3.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.2.1...v1.3.0) (2026-12-08)
 
 
