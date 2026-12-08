@@ -1,197 +1,1172 @@
 {
   "variants": {
-    "facing=north,wood=oak": {
+    "facing=north,tier=copper,wood=oak": {
       "model": "portablemegachest:block/mega_chest_oak"
     },
-    "facing=south,wood=oak": {
+    "facing=south,tier=copper,wood=oak": {
       "model": "portablemegachest:block/mega_chest_oak",
       "y": 180
     },
-    "facing=west,wood=oak": {
+    "facing=west,tier=copper,wood=oak": {
       "model": "portablemegachest:block/mega_chest_oak",
       "y": 270
     },
-    "facing=east,wood=oak": {
+    "facing=east,tier=copper,wood=oak": {
       "model": "portablemegachest:block/mega_chest_oak",
       "y": 90
     },
-    "facing=north,wood=spruce": {
+    "facing=north,tier=iron,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak"
+    },
+    "facing=south,tier=iron,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak"
+    },
+    "facing=south,tier=gold,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak"
+    },
+    "facing=south,tier=emerald,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak"
+    },
+    "facing=south,tier=diamond,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak"
+    },
+    "facing=south,tier=netherite,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=oak": {
+      "model": "portablemegachest:block/mega_chest_oak",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=spruce": {
       "model": "portablemegachest:block/mega_chest_spruce"
     },
-    "facing=south,wood=spruce": {
+    "facing=south,tier=copper,wood=spruce": {
       "model": "portablemegachest:block/mega_chest_spruce",
       "y": 180
     },
-    "facing=west,wood=spruce": {
+    "facing=west,tier=copper,wood=spruce": {
       "model": "portablemegachest:block/mega_chest_spruce",
       "y": 270
     },
-    "facing=east,wood=spruce": {
+    "facing=east,tier=copper,wood=spruce": {
       "model": "portablemegachest:block/mega_chest_spruce",
       "y": 90
     },
-    "facing=north,wood=birch": {
+    "facing=north,tier=iron,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce"
+    },
+    "facing=south,tier=iron,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce"
+    },
+    "facing=south,tier=gold,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce"
+    },
+    "facing=south,tier=emerald,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce"
+    },
+    "facing=south,tier=diamond,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce"
+    },
+    "facing=south,tier=netherite,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=spruce": {
+      "model": "portablemegachest:block/mega_chest_spruce",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=birch": {
       "model": "portablemegachest:block/mega_chest_birch"
     },
-    "facing=south,wood=birch": {
+    "facing=south,tier=copper,wood=birch": {
       "model": "portablemegachest:block/mega_chest_birch",
       "y": 180
     },
-    "facing=west,wood=birch": {
+    "facing=west,tier=copper,wood=birch": {
       "model": "portablemegachest:block/mega_chest_birch",
       "y": 270
     },
-    "facing=east,wood=birch": {
+    "facing=east,tier=copper,wood=birch": {
       "model": "portablemegachest:block/mega_chest_birch",
       "y": 90
     },
-    "facing=north,wood=jungle": {
+    "facing=north,tier=iron,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch"
+    },
+    "facing=south,tier=iron,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch"
+    },
+    "facing=south,tier=gold,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch"
+    },
+    "facing=south,tier=emerald,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch"
+    },
+    "facing=south,tier=diamond,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch"
+    },
+    "facing=south,tier=netherite,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=birch": {
+      "model": "portablemegachest:block/mega_chest_birch",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=jungle": {
       "model": "portablemegachest:block/mega_chest_jungle"
     },
-    "facing=south,wood=jungle": {
+    "facing=south,tier=copper,wood=jungle": {
       "model": "portablemegachest:block/mega_chest_jungle",
       "y": 180
     },
-    "facing=west,wood=jungle": {
+    "facing=west,tier=copper,wood=jungle": {
       "model": "portablemegachest:block/mega_chest_jungle",
       "y": 270
     },
-    "facing=east,wood=jungle": {
+    "facing=east,tier=copper,wood=jungle": {
       "model": "portablemegachest:block/mega_chest_jungle",
       "y": 90
     },
-    "facing=north,wood=acacia": {
+    "facing=north,tier=iron,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle"
+    },
+    "facing=south,tier=iron,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle"
+    },
+    "facing=south,tier=gold,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle"
+    },
+    "facing=south,tier=emerald,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle"
+    },
+    "facing=south,tier=diamond,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle"
+    },
+    "facing=south,tier=netherite,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=jungle": {
+      "model": "portablemegachest:block/mega_chest_jungle",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=acacia": {
       "model": "portablemegachest:block/mega_chest_acacia"
     },
-    "facing=south,wood=acacia": {
+    "facing=south,tier=copper,wood=acacia": {
       "model": "portablemegachest:block/mega_chest_acacia",
       "y": 180
     },
-    "facing=west,wood=acacia": {
+    "facing=west,tier=copper,wood=acacia": {
       "model": "portablemegachest:block/mega_chest_acacia",
       "y": 270
     },
-    "facing=east,wood=acacia": {
+    "facing=east,tier=copper,wood=acacia": {
       "model": "portablemegachest:block/mega_chest_acacia",
       "y": 90
     },
-    "facing=north,wood=dark_oak": {
+    "facing=north,tier=iron,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia"
+    },
+    "facing=south,tier=iron,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia"
+    },
+    "facing=south,tier=gold,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia"
+    },
+    "facing=south,tier=emerald,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia"
+    },
+    "facing=south,tier=diamond,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia"
+    },
+    "facing=south,tier=netherite,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=acacia": {
+      "model": "portablemegachest:block/mega_chest_acacia",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=dark_oak": {
       "model": "portablemegachest:block/mega_chest_dark_oak"
     },
-    "facing=south,wood=dark_oak": {
+    "facing=south,tier=copper,wood=dark_oak": {
       "model": "portablemegachest:block/mega_chest_dark_oak",
       "y": 180
     },
-    "facing=west,wood=dark_oak": {
+    "facing=west,tier=copper,wood=dark_oak": {
       "model": "portablemegachest:block/mega_chest_dark_oak",
       "y": 270
     },
-    "facing=east,wood=dark_oak": {
+    "facing=east,tier=copper,wood=dark_oak": {
       "model": "portablemegachest:block/mega_chest_dark_oak",
       "y": 90
     },
-    "facing=north,wood=mangrove": {
+    "facing=north,tier=iron,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak"
+    },
+    "facing=south,tier=iron,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak"
+    },
+    "facing=south,tier=gold,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak"
+    },
+    "facing=south,tier=emerald,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak"
+    },
+    "facing=south,tier=diamond,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak"
+    },
+    "facing=south,tier=netherite,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=dark_oak": {
+      "model": "portablemegachest:block/mega_chest_dark_oak",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=mangrove": {
       "model": "portablemegachest:block/mega_chest_mangrove"
     },
-    "facing=south,wood=mangrove": {
+    "facing=south,tier=copper,wood=mangrove": {
       "model": "portablemegachest:block/mega_chest_mangrove",
       "y": 180
     },
-    "facing=west,wood=mangrove": {
+    "facing=west,tier=copper,wood=mangrove": {
       "model": "portablemegachest:block/mega_chest_mangrove",
       "y": 270
     },
-    "facing=east,wood=mangrove": {
+    "facing=east,tier=copper,wood=mangrove": {
       "model": "portablemegachest:block/mega_chest_mangrove",
       "y": 90
     },
-    "facing=north,wood=cherry": {
+    "facing=north,tier=iron,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove"
+    },
+    "facing=south,tier=iron,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove"
+    },
+    "facing=south,tier=gold,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove"
+    },
+    "facing=south,tier=emerald,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove"
+    },
+    "facing=south,tier=diamond,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove"
+    },
+    "facing=south,tier=netherite,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=mangrove": {
+      "model": "portablemegachest:block/mega_chest_mangrove",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=cherry": {
       "model": "portablemegachest:block/mega_chest_cherry"
     },
-    "facing=south,wood=cherry": {
+    "facing=south,tier=copper,wood=cherry": {
       "model": "portablemegachest:block/mega_chest_cherry",
       "y": 180
     },
-    "facing=west,wood=cherry": {
+    "facing=west,tier=copper,wood=cherry": {
       "model": "portablemegachest:block/mega_chest_cherry",
       "y": 270
     },
-    "facing=east,wood=cherry": {
+    "facing=east,tier=copper,wood=cherry": {
       "model": "portablemegachest:block/mega_chest_cherry",
       "y": 90
     },
-    "facing=north,wood=bamboo": {
+    "facing=north,tier=iron,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry"
+    },
+    "facing=south,tier=iron,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry"
+    },
+    "facing=south,tier=gold,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry"
+    },
+    "facing=south,tier=emerald,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry"
+    },
+    "facing=south,tier=diamond,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry"
+    },
+    "facing=south,tier=netherite,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=cherry": {
+      "model": "portablemegachest:block/mega_chest_cherry",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=bamboo": {
       "model": "portablemegachest:block/mega_chest_bamboo"
     },
-    "facing=south,wood=bamboo": {
+    "facing=south,tier=copper,wood=bamboo": {
       "model": "portablemegachest:block/mega_chest_bamboo",
       "y": 180
     },
-    "facing=west,wood=bamboo": {
+    "facing=west,tier=copper,wood=bamboo": {
       "model": "portablemegachest:block/mega_chest_bamboo",
       "y": 270
     },
-    "facing=east,wood=bamboo": {
+    "facing=east,tier=copper,wood=bamboo": {
       "model": "portablemegachest:block/mega_chest_bamboo",
       "y": 90
     },
-    "facing=north,wood=crimson": {
+    "facing=north,tier=iron,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo"
+    },
+    "facing=south,tier=iron,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo"
+    },
+    "facing=south,tier=gold,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo"
+    },
+    "facing=south,tier=emerald,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo"
+    },
+    "facing=south,tier=diamond,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo"
+    },
+    "facing=south,tier=netherite,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=bamboo": {
+      "model": "portablemegachest:block/mega_chest_bamboo",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=crimson": {
       "model": "portablemegachest:block/mega_chest_crimson"
     },
-    "facing=south,wood=crimson": {
+    "facing=south,tier=copper,wood=crimson": {
       "model": "portablemegachest:block/mega_chest_crimson",
       "y": 180
     },
-    "facing=west,wood=crimson": {
+    "facing=west,tier=copper,wood=crimson": {
       "model": "portablemegachest:block/mega_chest_crimson",
       "y": 270
     },
-    "facing=east,wood=crimson": {
+    "facing=east,tier=copper,wood=crimson": {
       "model": "portablemegachest:block/mega_chest_crimson",
       "y": 90
     },
-    "facing=north,wood=warped": {
+    "facing=north,tier=iron,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson"
+    },
+    "facing=south,tier=iron,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson"
+    },
+    "facing=south,tier=gold,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson"
+    },
+    "facing=south,tier=emerald,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson"
+    },
+    "facing=south,tier=diamond,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson"
+    },
+    "facing=south,tier=netherite,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=crimson": {
+      "model": "portablemegachest:block/mega_chest_crimson",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=warped": {
       "model": "portablemegachest:block/mega_chest_warped"
     },
-    "facing=south,wood=warped": {
+    "facing=south,tier=copper,wood=warped": {
       "model": "portablemegachest:block/mega_chest_warped",
       "y": 180
     },
-    "facing=west,wood=warped": {
+    "facing=west,tier=copper,wood=warped": {
       "model": "portablemegachest:block/mega_chest_warped",
       "y": 270
     },
-    "facing=east,wood=warped": {
+    "facing=east,tier=copper,wood=warped": {
       "model": "portablemegachest:block/mega_chest_warped",
       "y": 90
     },
-    "facing=north,wood=pale_oak": {
+    "facing=north,tier=iron,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped"
+    },
+    "facing=south,tier=iron,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped"
+    },
+    "facing=south,tier=gold,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped"
+    },
+    "facing=south,tier=emerald,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped"
+    },
+    "facing=south,tier=diamond,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped"
+    },
+    "facing=south,tier=netherite,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=warped": {
+      "model": "portablemegachest:block/mega_chest_warped",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=pale_oak": {
       "model": "portablemegachest:block/mega_chest_pale_oak"
     },
-    "facing=south,wood=pale_oak": {
+    "facing=south,tier=copper,wood=pale_oak": {
       "model": "portablemegachest:block/mega_chest_pale_oak",
       "y": 180
     },
-    "facing=west,wood=pale_oak": {
+    "facing=west,tier=copper,wood=pale_oak": {
       "model": "portablemegachest:block/mega_chest_pale_oak",
       "y": 270
     },
-    "facing=east,wood=pale_oak": {
+    "facing=east,tier=copper,wood=pale_oak": {
       "model": "portablemegachest:block/mega_chest_pale_oak",
       "y": 90
     },
-    "facing=north,wood=poplar": {
+    "facing=north,tier=iron,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak"
+    },
+    "facing=south,tier=iron,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak"
+    },
+    "facing=south,tier=gold,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak"
+    },
+    "facing=south,tier=emerald,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak"
+    },
+    "facing=south,tier=diamond,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak"
+    },
+    "facing=south,tier=netherite,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=pale_oak": {
+      "model": "portablemegachest:block/mega_chest_pale_oak",
+      "y": 90
+    },
+    "facing=north,tier=copper,wood=poplar": {
       "model": "portablemegachest:block/mega_chest_poplar"
     },
-    "facing=south,wood=poplar": {
+    "facing=south,tier=copper,wood=poplar": {
       "model": "portablemegachest:block/mega_chest_poplar",
       "y": 180
     },
-    "facing=west,wood=poplar": {
+    "facing=west,tier=copper,wood=poplar": {
       "model": "portablemegachest:block/mega_chest_poplar",
       "y": 270
     },
-    "facing=east,wood=poplar": {
+    "facing=east,tier=copper,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 90
+    },
+    "facing=north,tier=iron,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar"
+    },
+    "facing=south,tier=iron,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 180
+    },
+    "facing=west,tier=iron,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 270
+    },
+    "facing=east,tier=iron,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 90
+    },
+    "facing=north,tier=gold,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar"
+    },
+    "facing=south,tier=gold,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 180
+    },
+    "facing=west,tier=gold,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 270
+    },
+    "facing=east,tier=gold,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 90
+    },
+    "facing=north,tier=emerald,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar"
+    },
+    "facing=south,tier=emerald,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 180
+    },
+    "facing=west,tier=emerald,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 270
+    },
+    "facing=east,tier=emerald,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 90
+    },
+    "facing=north,tier=diamond,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar"
+    },
+    "facing=south,tier=diamond,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 180
+    },
+    "facing=west,tier=diamond,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 270
+    },
+    "facing=east,tier=diamond,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 90
+    },
+    "facing=north,tier=netherite,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar"
+    },
+    "facing=south,tier=netherite,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 180
+    },
+    "facing=west,tier=netherite,wood=poplar": {
+      "model": "portablemegachest:block/mega_chest_poplar",
+      "y": 270
+    },
+    "facing=east,tier=netherite,wood=poplar": {
       "model": "portablemegachest:block/mega_chest_poplar",
       "y": 90
     }

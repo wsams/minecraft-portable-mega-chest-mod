@@ -11,6 +11,12 @@ A NeoForge mod that adds one oversized chest you can place, pick up, and carry l
 ## Screenshots
 
 <p align="center">
+  <img src="branding/in-game-chest-tiers.jpg" alt="Six Mega Chest metal tiers from copper to netherite" width="720" />
+  <br />
+  <em>Tiers from copper to netherite — undyed trim matches the metal</em>
+</p>
+
+<p align="center">
   <img src="branding/in-game-chest-wood-varieties.jpg" alt="Mega Chests crafted from every plank type" width="720" />
   <br />
   <em>Wood body matches the plank type used in the recipe</em>
@@ -43,7 +49,7 @@ A NeoForge mod that adds one oversized chest you can place, pick up, and carry l
 
 ## Recipe
 
-Shaped crafting:
+Shaped crafting (any tier):
 
 ```
 P G P
@@ -54,12 +60,14 @@ P G P
 | Key | Ingredient |
 |-----|------------|
 | P   | Planks of **one** type (oak, cherry, …) — the chest wood matches that plank |
-| G   | Gold ingot |
-| C   | Chest      |
+| G   | Tier metal — copper / iron / gold ingot, emerald, diamond, or netherite ingot (4 total) |
+| C   | Chest |
+
+Craft any tier directly; there is no upgrade path between tiers. The undyed trim matches that metal until you dye it.
 
 ## Coloring
 
-Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the plank wood stays put. Color stays when you place or pick it up. Contents are kept when you dye it.
+Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the plank wood and tier stay put. Color stays when you place or pick it up. Contents are kept when you dye it.
 
 ## How to use
 
@@ -91,7 +99,18 @@ You can still break it on purpose (or sneak + empty hand) to pick it up with eve
 
 ## Capacity
 
-Default size is **2700 slots** (100 × 27). Servers and single-player worlds can change that in the mod’s synced config (`slotCount`, range 27–5400). New chests use the current value; already-placed chests keep the size they were created with.
+Size depends on the metal tier (each “chest” = 27 slots). Defaults:
+
+| Tier | Default slots | ≈ vanilla chests |
+|------|---------------|------------------|
+| Copper | 270 | 10 |
+| Iron | 540 | 20 |
+| Gold | 810 | 30 |
+| Emerald | 1350 | 50 |
+| Diamond | 2160 | 80 |
+| Netherite | 3510 | 130 |
+
+Servers and single-player can change each tier in the synced config (`copperSlots`, `ironSlots`, …, range 27–5400). New chests use the current value for their tier; already-placed chests keep the size they were created with.
 
 ## License
 

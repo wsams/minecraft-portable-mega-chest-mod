@@ -42,6 +42,7 @@ import org.jspecify.annotations.Nullable;
 public class MegaChestBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<MegaChestWood> WOOD = EnumProperty.create("wood", MegaChestWood.class);
+    public static final EnumProperty<MegaChestTier> TIER = EnumProperty.create("tier", MegaChestTier.class);
 
     /** Bedrock-tier blast resistance; still player-mineable via destroy time. */
     public static final float BLAST_RESISTANCE = 3_600_000.0F;
@@ -50,12 +51,13 @@ public class MegaChestBlock extends BaseEntityBlock {
         super(properties);
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(WOOD, MegaChestWood.OAK));
+                .setValue(WOOD, MegaChestWood.OAK)
+                .setValue(TIER, MegaChestTier.GOLD));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WOOD);
+        builder.add(FACING, WOOD, TIER);
     }
 
     @Override
@@ -190,7 +192,7 @@ public class MegaChestBlock extends BaseEntityBlock {
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         ItemStack stack = asItem().getDefaultInstance();
-        applyWoodToItem(stack, state);
+        applyStateToItem(stack, state);
         BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof MegaChestBlockEntity be) {
             be.writeToItem(stack);
@@ -201,23 +203,25 @@ public class MegaChestBlock extends BaseEntityBlock {
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
         ItemStack stack = asItem().getDefaultInstance();
-        applyWoodToItem(stack, state);
+        applyStateToItem(stack, state);
         if (includeData && level.getBlockEntity(pos) instanceof MegaChestBlockEntity be) {
             be.writeToItem(stack);
         }
         return stack;
     }
 
-    /** Stamp plank species onto the item so inventory/models match the placed block. */
-    public static void applyWoodToItem(ItemStack stack, BlockState state) {
+    /** Stamp wood + tier onto the item so inventory/models match the placed block. */
+    public static void applyStateToItem(ItemStack stack, BlockState state) {
         stack.set(
                 DataComponents.BLOCK_STATE,
-                BlockItemStateProperties.EMPTY.with(WOOD, state.getValue(WOOD)));
+                BlockItemStateProperties.EMPTY
+                        .with(WOOD, state.getValue(WOOD))
+                        .with(TIER, state.getValue(TIER)));
     }
 
     private static ItemStack createItemFromBlock(BlockState state, MegaChestBlockEntity be) {
         ItemStack stack = state.getBlock().asItem().getDefaultInstance();
-        applyWoodToItem(stack, state);
+        applyStateToItem(stack, state);
         be.writeToItem(stack);
         return stack;
     }

@@ -1,10 +1,26 @@
 {
   "block.portablemegachest.mega_chest": "Mega Chest",
+  "block.portablemegachest.mega_chest.copper": "Copper Mega Chest",
+  "block.portablemegachest.mega_chest.iron": "Iron Mega Chest",
+  "block.portablemegachest.mega_chest.gold": "Gold Mega Chest",
+  "block.portablemegachest.mega_chest.emerald": "Emerald Mega Chest",
+  "block.portablemegachest.mega_chest.diamond": "Diamond Mega Chest",
+  "block.portablemegachest.mega_chest.netherite": "Netherite Mega Chest",
   "item.portablemegachest.mega_chest": "Mega Chest",
   "itemGroup.portablemegachest": "Portable Mega Chest",
   "container.portablemegachest.mega_chest": "Mega Chest",
   "gui.portablemegachest.sort": "Sort",
   "gui.portablemegachest.search": "Search...",
-  "portablemegachest.configuration.slotCount": "Slot count",
-  "portablemegachest.configuration.slotCount.tooltip": "Inventory size. 27 = one chest, 2700 = one hundred chests."
+  "portablemegachest.configuration.copperSlots": "Copper slots",
+  "portablemegachest.configuration.copperSlots.tooltip": "Inventory size for Copper Mega Chests. 27 = one chest.",
+  "portablemegachest.configuration.ironSlots": "Iron slots",
+  "portablemegachest.configuration.ironSlots.tooltip": "Inventory size for Iron Mega Chests. 27 = one chest.",
+  "portablemegachest.configuration.goldSlots": "Gold slots",
+  "portablemegachest.configuration.goldSlots.tooltip": "Inventory size for Gold Mega Chests. 27 = one chest.",
+  "portablemegachest.configuration.emeraldSlots": "Emerald slots",
+  "portablemegachest.configuration.emeraldSlots.tooltip": "Inventory size for Emerald Mega Chests. 27 = one chest.",
+  "portablemegachest.configuration.diamondSlots": "Diamond slots",
+  "portablemegachest.configuration.diamondSlots.tooltip": "Inventory size for Diamond Mega Chests. 27 = one chest.",
+  "portablemegachest.configuration.netheriteSlots": "Netherite slots",
+  "portablemegachest.configuration.netheriteSlots.tooltip": "Inventory size for Netherite Mega Chests. 27 = one chest."
 }

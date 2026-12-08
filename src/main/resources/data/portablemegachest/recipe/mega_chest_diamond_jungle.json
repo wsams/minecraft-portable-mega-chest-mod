@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "mega_chest",
+  "pattern": [
+    "PGP",
+    "GCG",
+    "PGP"
+  ],
+  "key": {
+    "P": "minecraft:jungle_planks",
+    "G": "minecraft:diamond",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "portablemegachest:mega_chest",
+    "count": 1,
+    "components": {
+      "minecraft:block_state": {
+        "wood": "jungle",
+        "tier": "diamond"
+      }
+    }
+  }
+}

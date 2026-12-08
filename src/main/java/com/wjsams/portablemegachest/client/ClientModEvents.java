@@ -4,11 +4,13 @@ import java.util.List;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.PortableMegaChestMod;
+import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -33,11 +35,18 @@ public class ClientModEvents {
     }
 
     @SubscribeEvent
+    public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(
+                Identifier.fromNamespaceAndPath(PortableMegaChestMod.MOD_ID, "tier_or_dye"),
+                MegaChestItemTint.MAP_CODEC);
+    }
+
+    @SubscribeEvent
     public static void registerBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
         BlockTintSource tint = new BlockTintSource() {
             @Override
             public int color(BlockState state) {
-                return MegaChestBlockEntity.DEFAULT_COLOR;
+                return state.getValue(MegaChestBlock.TIER).defaultColor();
             }
 
             @Override
@@ -45,7 +54,7 @@ public class ClientModEvents {
                 if (level.getBlockEntity(pos) instanceof MegaChestBlockEntity be) {
                     return be.getTintColor();
                 }
-                return MegaChestBlockEntity.DEFAULT_COLOR;
+                return state.getValue(MegaChestBlock.TIER).defaultColor();
             }
         };
         event.register(List.of(tint), ModRegistries.MEGA_CHEST.get());

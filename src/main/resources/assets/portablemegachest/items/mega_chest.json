@@ -11,8 +11,7 @@
           "model": "portablemegachest:block/mega_chest_oak",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -24,8 +23,7 @@
           "model": "portablemegachest:block/mega_chest_spruce",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -37,8 +35,7 @@
           "model": "portablemegachest:block/mega_chest_birch",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -50,8 +47,7 @@
           "model": "portablemegachest:block/mega_chest_jungle",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -63,8 +59,7 @@
           "model": "portablemegachest:block/mega_chest_acacia",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -76,8 +71,7 @@
           "model": "portablemegachest:block/mega_chest_dark_oak",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -89,8 +83,7 @@
           "model": "portablemegachest:block/mega_chest_mangrove",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -102,8 +95,7 @@
           "model": "portablemegachest:block/mega_chest_cherry",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -115,8 +107,7 @@
           "model": "portablemegachest:block/mega_chest_bamboo",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -128,8 +119,7 @@
           "model": "portablemegachest:block/mega_chest_crimson",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -141,8 +131,7 @@
           "model": "portablemegachest:block/mega_chest_warped",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -154,8 +143,7 @@
           "model": "portablemegachest:block/mega_chest_pale_oak",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -167,8 +155,7 @@
           "model": "portablemegachest:block/mega_chest_poplar",
           "tints": [
             {
-              "type": "minecraft:dye",
-              "default": -1657822
+              "type": "portablemegachest:tier_or_dye"
             }
           ]
         }
@@ -179,8 +166,7 @@
       "model": "portablemegachest:block/mega_chest_oak",
       "tints": [
         {
-          "type": "minecraft:dye",
-          "default": -1657822
+          "type": "portablemegachest:tier_or_dye"
         }
       ]
     }

@@ -1,8 +1,11 @@
 package com.wjsams.portablemegachest.blockentity;
 
 import com.wjsams.portablemegachest.ModRegistries;
+import com.wjsams.portablemegachest.block.MegaChestBlock;
+import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.config.ModConfig;
+import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 
 import net.minecraft.core.BlockPos;
@@ -31,16 +34,13 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jspecify.annotations.Nullable;
 
 public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
-    /** Undyed metal tint — gold like the logo hardware; dye multiplies over grayscale trim. */
-    public static final int DEFAULT_COLOR = 0xFFE6B422;
-
     private ItemStacksResourceHandler inventory;
     private int slotCount;
     private int dyeColor = -1; // -1 = undyed
 
     public MegaChestBlockEntity(BlockPos pos, BlockState state) {
         super(ModRegistries.MEGA_CHEST_BE.get(), pos, state);
-        this.slotCount = ModConfig.slotCount();
+        this.slotCount = ModConfig.slotsFor(state.getValue(MegaChestBlock.TIER));
         this.inventory = createInventory(this.slotCount);
     }
 
@@ -69,12 +69,16 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         return slotCount;
     }
 
+    public MegaChestTier getTier() {
+        return getBlockState().getValue(MegaChestBlock.TIER);
+    }
+
     public boolean hasDyeColor() {
         return dyeColor >= 0;
     }
 
     public int getTintColor() {
-        return hasDyeColor() ? ARGB.opaque(dyeColor) : DEFAULT_COLOR;
+        return hasDyeColor() ? ARGB.opaque(dyeColor) : getTier().defaultColor();
     }
 
     public MegaContents toContents() {
@@ -87,7 +91,8 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
             resize(contents.size());
             contents.applyTo(inventory);
         } else {
-            resize(ModConfig.slotCount());
+            MegaChestTier tier = MegaChestItem.tierFromStack(stack);
+            resize(ModConfig.slotsFor(tier));
         }
         DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
         dyeColor = dyed != null ? dyed.rgb() : -1;
@@ -140,7 +145,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        int saved = input.getIntOr("SlotCount", ModConfig.slotCount());
+        int saved = input.getIntOr("SlotCount", ModConfig.slotsFor(getTier()));
         resize(saved);
         dyeColor = input.getIntOr("Color", -1);
         inventory.deserialize(input.childOrEmpty("Inventory"));
@@ -165,7 +170,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.portablemegachest.mega_chest");
+        return Component.translatable(getTier().translationKey());
     }
 
     @Override
