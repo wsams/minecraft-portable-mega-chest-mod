@@ -7,6 +7,7 @@ import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
@@ -79,6 +80,11 @@ public final class ModRegistries {
                             DataComponents.BLOCK_STATE,
                             MegaChestItem.stateFor(MegaChestWood.OAK, MegaChestTier.GOLD)));
 
+    public static final DeferredItem<MegaChestCompassItem> MEGA_CHEST_COMPASS = ITEMS.registerItem(
+            "mega_chest_compass",
+            MegaChestCompassItem::new,
+            props -> props.stacksTo(1));
+
     public static final Supplier<BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
             BLOCK_ENTITY_TYPES.register("mega_chest",
                     () -> new BlockEntityType<>(MegaChestBlockEntity::new, MEGA_CHEST.get()));
@@ -95,6 +101,7 @@ public final class ModRegistries {
                     .title(Component.translatable("itemGroup.portablemegachest"))
                     .icon(() -> MEGA_CHEST_ITEM.get().getDefaultInstance())
                     .displayItems((params, output) -> {
+                        output.accept(MEGA_CHEST_COMPASS.get().getDefaultInstance());
                         // Compact tab: each tier in oak, plus every wood in gold.
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(stack(MegaChestWood.OAK, tier));

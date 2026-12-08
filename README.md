@@ -116,6 +116,22 @@ Each Mega Chest can use a passcode like a small safe:
 
 Example: `Crafting Table | Chest A | Locked Chest | Chest B` — the table only sees **A** until the middle chest is unlocked.
 
+## Tracker compass
+
+Craft a **Mega Chest Compass** (compass + copper ingots) to find a chest again after a long trip:
+
+```
+  I
+I C I
+  I
+```
+
+`C` = compass, `I` = copper ingot.
+
+- Right-click a placed Mega Chest with the compass to bind it (works on locked chests too). The needle points there in the same dimension.
+- Right-click another Mega Chest to rebind. Tooltip shows the bound coords.
+- If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the compass.
+
 ## Networking
 
 Mega Chests of any tier or wood link into a **storage network** when they share a **face-adjacent** path (north/south/east/west/up/down — not diagonals) of **unlocked** Mega Chests and/or **crafting tables** as bridges. A locked Mega Chest cuts the path.
@@ -136,6 +152,7 @@ All tiers and woods share one item id. Set them with `minecraft:block_state`:
 ```
 /give @s portablemegachest:mega_chest[minecraft:block_state={tier:"copper",wood:"oak"}]
 /give @s portablemegachest:mega_chest[minecraft:block_state={tier:"netherite",wood:"cherry"}]
+/give @s portablemegachest:mega_chest_compass
 ```
 
 **`tier`:** `copper`, `iron`, `gold`, `emerald`, `diamond`, `netherite`  
