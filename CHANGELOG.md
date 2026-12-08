@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.5.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.4.0...v1.5.0) (2026-12-08)
+
+
+### Features
+
+* add crafting-table storage network console ([6ff2820](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/6ff28209d165a6bd9c9472de5870cf7ede6847b0))
+
 # [1.4.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.3.0...v1.4.0) (2026-12-08)
 
 
