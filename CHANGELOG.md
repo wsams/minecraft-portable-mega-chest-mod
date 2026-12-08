@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.7.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.6.0...v1.7.0) (2026-12-08)
+
+
+### Features
+
+* add Mega Chest Compass tracker ([cc6f1b1](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/cc6f1b122abcad265121c8ed7f17ad6db207d4d3))
+
 # [1.6.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.5.0...v1.6.0) (2026-12-08)
 
 
