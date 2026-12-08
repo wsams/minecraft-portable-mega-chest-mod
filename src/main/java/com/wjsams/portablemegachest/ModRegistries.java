@@ -51,7 +51,9 @@ public final class ModRegistries {
                     .instrument(NoteBlockInstrument.BASS)
                     .strength(2.5F, MegaChestBlock.BLAST_RESISTANCE)
                     .sound(SoundType.WOOD)
-                    .pushReaction(PushReaction.IMMOVEABLE));
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    // Model is inset 1px; without this, neighbors cull shared faces and you see through floors/walls.
+                    .noOcclusion());
 
     // Custom item: fire-resistant and immune to all ItemEntity damage (blast, cactus, …).
     public static final DeferredItem<MegaChestItem> MEGA_CHEST_ITEM = ITEMS.registerItem(
