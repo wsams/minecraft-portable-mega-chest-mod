@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.6.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.5.0...v1.6.0) (2026-12-08)
+
+
+### Features
+
+* add nametag passcode lock to Mega Chests ([a301fae](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/a301fae088cef8c530977f8123c00cc7ad5af795))
+
 # [1.5.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.4.0...v1.5.0) (2026-12-08)
 
 
