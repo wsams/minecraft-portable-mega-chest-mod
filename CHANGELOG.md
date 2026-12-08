@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.2.0...v1.2.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* keep inset trim opaque and stop floor/wall x-ray ([ba907b7](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/ba907b7887ebf767fadc9e7058f33cc8ea8d314a))
+
 # [1.2.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.1.0...v1.2.0) (2026-12-07)
 
 
