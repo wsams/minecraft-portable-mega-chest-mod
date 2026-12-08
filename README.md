@@ -29,9 +29,9 @@ A NeoForge mod that adds one oversized chest you can place, pick up, and carry l
 </p>
 
 <p align="center">
-  <img src="branding/in-game-open-chest-view.png" alt="Mega Chest GUI with search, sort, and fill meter" width="480" />
+  <img src="branding/in-game-open-chest-view.png" alt="Mega Chest GUI with search, sort, fill meter, and passcode lock" width="480" />
   <br />
-  <em>Open GUI — fill meter, search, sort, and scrolling inventory</em>
+  <em>Open GUI — fill meter, search, sort, scrolling inventory, and passcode lock</em>
 </p>
 
 <p align="center">
@@ -101,16 +101,27 @@ Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal
 - **Search** — type in the search box to filter slots.
 - **Sort** — use the Sort button in the GUI (also merges identical stacks up to normal stack limits).
 - **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
-- **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only, not the whole network).
+- **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only, not the whole network), unless the chest is locked.
 
 You can’t put a Mega Chest inside another Mega Chest.
 
+## Lock / passcode
+
+Each Mega Chest can use a passcode like a small safe:
+
+- Open the chest, type a code in the bottom **Code** field, click **Lock**. The GUI closes and the chest is locked.
+- While locked, empty-hand open is denied. Right-click with a **name tag** whose name matches the code to unlock and open. The name tag is not consumed. The code stays set.
+- The chest stays unlocked until you click **Lock** again from inside. **Clear** removes the passcode so you can set a new one. If a code is already set, the field shows `****`; Lock with that mask re-locks without retyping.
+- While locked: hoppers cannot insert or extract, and the chest is a wall in the storage network (not a member and not a bridge). Sneak-pickup and breaking still work; the lock travels with the item.
+
+Example: `Crafting Table | Chest A | Locked Chest | Chest B` — the table only sees **A** until the middle chest is unlocked.
+
 ## Networking
 
-Mega Chests of any tier or wood link into a **storage network** when they share a **face-adjacent** path (north/south/east/west/up/down — not diagonals) of Mega Chests and/or **crafting tables** as bridges.
+Mega Chests of any tier or wood link into a **storage network** when they share a **face-adjacent** path (north/south/east/west/up/down — not diagonals) of **unlocked** Mega Chests and/or **crafting tables** as bridges. A locked Mega Chest cuts the path.
 
 - **Open a Mega Chest** — that chest’s inventory only (local GUI, hoppers stay local too).
-- **Open a crafting table** that touches the network — opens the **console**: a sorted virtual view of every member chest, plus a normal 3×3 craft grid and your inventory. The recipe book button on the crafting panel opens the book to the left, the same way a vanilla crafting table does.
+- **Open a crafting table** that touches the network — opens the **console**: a sorted virtual view of every unlocked member chest, plus a normal 3×3 craft grid and your inventory. The recipe book button on the crafting panel opens the book to the left, the same way a vanilla crafting table does.
 - **Insert via the console** — deposits into the pooled network in fill order (stable chest position order). Items do not travel through intermediate chests.
 - **Craft / recipe book** — the book counts your inventory and the whole network. Placing a recipe pulls from your inventory first, then from the network.
 - **Cap** — default **32** Mega Chests per network (config `maxNetworkSize`, range 1–64). Crafting tables do not count toward the cap.

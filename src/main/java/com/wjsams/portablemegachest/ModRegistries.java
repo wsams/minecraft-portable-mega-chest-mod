@@ -6,6 +6,7 @@ import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
+import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
@@ -47,6 +48,12 @@ public final class ModRegistries {
                     .networkSynchronized(MegaContents.STREAM_CODEC)
                     .cacheEncoding());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MegaLock>> MEGA_LOCK =
+            DATA_COMPONENTS.registerComponentType("mega_lock", builder -> builder
+                    .persistent(MegaLock.CODEC)
+                    .networkSynchronized(MegaLock.STREAM_CODEC)
+                    .cacheEncoding());
+
     // NeoForge 26.3 requires Properties to have the block id set before the Block is constructed.
     // Axe-mineable like a chest, but bedrock-tier blast resist, immobile, and not lava-ignitable.
     public static final DeferredBlock<MegaChestBlock> MEGA_CHEST = BLOCKS.registerBlock(
@@ -67,6 +74,7 @@ public final class ModRegistries {
             props -> props.stacksTo(1)
                     .fireResistant()
                     .component(MEGA_CONTENTS.get(), MegaContents.EMPTY)
+                    .component(MEGA_LOCK.get(), MegaLock.EMPTY)
                     .component(
                             DataComponents.BLOCK_STATE,
                             MegaChestItem.stateFor(MegaChestWood.OAK, MegaChestTier.GOLD)));

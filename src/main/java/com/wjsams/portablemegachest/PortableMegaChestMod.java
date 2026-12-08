@@ -32,11 +32,16 @@ public class PortableMegaChestMod {
         event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
                 ModRegistries.MEGA_CHEST_BE.get(),
-                (MegaChestBlockEntity be, @Nullable Direction side) -> be.getInventory()
+                (MegaChestBlockEntity be, @Nullable Direction side) -> be.isLocked() ? null : be.getInventory()
         );
         event.registerBlock(
                 Capabilities.Item.BLOCK,
-                (level, pos, state, be, side) -> be instanceof MegaChestBlockEntity mega ? mega.getInventory() : null,
+                (level, pos, state, be, side) -> {
+                    if (be instanceof MegaChestBlockEntity mega && !mega.isLocked()) {
+                        return mega.getInventory();
+                    }
+                    return null;
+                },
                 ModRegistries.MEGA_CHEST.get()
         );
     }

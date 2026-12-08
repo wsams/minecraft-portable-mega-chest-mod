@@ -10,9 +10,12 @@ import java.util.Map;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.component.MegaLock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -33,12 +36,22 @@ public class MegaChestMenu extends AbstractContainerMenu {
     public static final int COUNT_ROW_HEIGHT = 14;
     /** Y of the first chest slot (vanilla 18, plus the count row). */
     public static final int CHEST_SLOT_Y = 18 + COUNT_ROW_HEIGHT;
-    /** Y of the player inventory (vanilla 140, plus the count row). */
-    public static final int PLAYER_INV_Y = 140 + COUNT_ROW_HEIGHT;
+    /** Strip between storage and player inventory for passcode controls. */
+    public static final int LOCK_ROW_HEIGHT = 18;
+    /** Top of the lock strip: directly under the last storage row. */
+    public static final int LOCK_STRIP_Y = CHEST_SLOT_Y + VISIBLE_ROWS * 18;
+    /** Vanilla gap under the lock strip for the Inventory label. */
+    public static final int INV_LABEL_GAP = 14;
+    /** Y of the player inventory (storage end + lock strip + label gap). */
+    public static final int PLAYER_INV_Y = LOCK_STRIP_Y + LOCK_ROW_HEIGHT + INV_LABEL_GAP;
+    /** Vanilla generic_54 body height before our extra strips. */
+    public static final int VANILLA_GUI_HEIGHT = 222;
+    public static final int IMAGE_HEIGHT = VANILLA_GUI_HEIGHT + COUNT_ROW_HEIGHT + LOCK_ROW_HEIGHT;
 
     private final ItemStacksResourceHandler handler;
     private final ContainerLevelAccess access;
     private final MegaChestBlockEntity blockEntity;
+    private final Player player;
     private int scrollRow;
     private String searchQuery = "";
     /**
@@ -53,13 +66,16 @@ public class MegaChestMenu extends AbstractContainerMenu {
     private final ItemStack[] clientView = new ItemStack[VISIBLE_SLOTS];
     private int filledSlots;
     private int totalItems;
+    private int hasPasscodeFlag;
 
     public MegaChestMenu(int containerId, Inventory playerInv, MegaChestBlockEntity blockEntity) {
         super(ModRegistries.MEGA_CHEST_MENU.get(), containerId);
         this.blockEntity = blockEntity;
+        this.player = playerInv.player;
         this.handler = blockEntity.getInventory();
         this.access = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
         this.scrollRow = 0;
+        this.hasPasscodeFlag = blockEntity.hasPasscode() ? 1 : 0;
         Arrays.fill(clientView, ItemStack.EMPTY);
 
         addDataSlot(new DataSlot() {
@@ -96,6 +112,17 @@ public class MegaChestMenu extends AbstractContainerMenu {
                 totalItems = Math.max(0, value);
             }
         });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return blockEntity.hasPasscode() ? 1 : 0;
+            }
+
+            @Override
+            public void set(int value) {
+                hasPasscodeFlag = value != 0 ? 1 : 0;
+            }
+        });
 
         for (int row = 0; row < VISIBLE_ROWS; row++) {
             for (int col = 0; col < COLUMNS; col++) {
@@ -112,10 +139,15 @@ public class MegaChestMenu extends AbstractContainerMenu {
     public static MegaChestMenu fromNetwork(int containerId, Inventory playerInv, RegistryFriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
         int savedSlots = buf.readableBytes() > 0 ? buf.readVarInt() : -1;
+        boolean hasPasscode = buf.readableBytes() > 0 && buf.readBoolean();
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         if (be instanceof MegaChestBlockEntity mega) {
             if (savedSlots > 0) {
                 mega.ensureSlotCount(savedSlots);
+            }
+            // Client BE may only know HasPasscode from the chunk tag; keep menu flag in sync.
+            if (hasPasscode && !mega.hasPasscode()) {
+                mega.applyLock(new MegaLock("?", false));
             }
             return new MegaChestMenu(containerId, playerInv, mega);
         }
@@ -163,6 +195,36 @@ public class MegaChestMenu extends AbstractContainerMenu {
 
     public String getSearchQuery() {
         return searchQuery;
+    }
+
+    public boolean hasPasscode() {
+        return isClientSide() ? hasPasscodeFlag != 0 : blockEntity.hasPasscode();
+    }
+
+    public void lockChest(String code) {
+        if (isClientSide()) {
+            return;
+        }
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        if (!blockEntity.lockWith(code)) {
+            serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.lock.need_code"));
+            return;
+        }
+        hasPasscodeFlag = 1;
+        serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.lock.locked_ok"));
+        serverPlayer.closeContainer();
+    }
+
+    public void clearLock() {
+        if (isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+        blockEntity.clearLock();
+        hasPasscodeFlag = 0;
+        serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.lock.cleared"));
+        broadcastChanges();
     }
 
     public void setSearchQuery(String query) {

@@ -88,6 +88,10 @@ public final class MegaChestNetwork {
             if (!isChest && !isTable) {
                 continue;
             }
+            // Locked chests are solid walls: not members and not bridges.
+            if (isChest && isLockedChest(level, pos)) {
+                continue;
+            }
             if (isChest && chests.size() < maxChests) {
                 BlockPos immutable = pos.immutable();
                 if (!chests.contains(immutable)) {
@@ -107,6 +111,10 @@ public final class MegaChestNetwork {
                 boolean nextChest = nextState.is(ModRegistries.MEGA_CHEST.get());
                 boolean nextTable = nextState.is(Blocks.CRAFTING_TABLE);
                 if (!nextChest && !nextTable) {
+                    continue;
+                }
+                // Locked chests block the path entirely (table|A|locked|B sees only A).
+                if (nextChest && isLockedChest(level, next)) {
                     continue;
                 }
                 // Soft-cap: do not expand into additional chests beyond maxNetworkSize.
@@ -142,5 +150,10 @@ public final class MegaChestNetwork {
             total += chest.getSlotCount();
         }
         return total;
+    }
+
+    private static boolean isLockedChest(Level level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        return be instanceof MegaChestBlockEntity mega && mega.isLocked();
     }
 }

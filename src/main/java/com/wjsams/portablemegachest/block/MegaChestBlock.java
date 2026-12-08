@@ -7,15 +7,18 @@ import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -145,12 +148,41 @@ public class MegaChestBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected InteractionResult useItemOn(
+            ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof MegaChestBlockEntity be)) {
+            return InteractionResult.PASS;
+        }
+        if (!stack.is(Items.NAME_TAG) || !stack.has(DataComponents.CUSTOM_NAME)) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        if (!be.isLocked()) {
+            // Named nametag is only a key while locked; otherwise fall through to open/pickup.
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        String key = stack.getHoverName().getString();
+        if (!be.matchesPasscode(key)) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.lock.wrong"));
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        if (level instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
+            be.unlock();
+            openChest(serverPlayer, be, pos);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof MegaChestBlockEntity be)) {
             return InteractionResult.PASS;
         }
 
-        // Sneak + empty hand: pick up with contents (same as breaking).
+        // Sneak + empty hand: pick up with contents (same as breaking). Allowed while locked.
         if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
             if (!level.isClientSide()) {
                 ItemStack stack = createItemFromBlock(state, be);
@@ -162,13 +194,25 @@ public class MegaChestBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
 
+        if (be.isLocked()) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.lock.locked"));
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         if (level instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(be, buf -> {
-                buf.writeBlockPos(pos);
-                buf.writeVarInt(be.getSlotCount());
-            });
+            openChest(serverPlayer, be, pos);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static void openChest(ServerPlayer serverPlayer, MegaChestBlockEntity be, BlockPos pos) {
+        serverPlayer.openMenu(be, buf -> {
+            buf.writeBlockPos(pos);
+            buf.writeVarInt(be.getSlotCount());
+            buf.writeBoolean(be.hasPasscode());
+        });
     }
 
     @Override

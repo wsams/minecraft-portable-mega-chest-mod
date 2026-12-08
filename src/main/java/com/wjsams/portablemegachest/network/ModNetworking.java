@@ -16,6 +16,8 @@ public final class ModNetworking {
         registrar.playToServer(ScrollPacket.TYPE, ScrollPacket.STREAM_CODEC, ScrollPacket::handle);
         registrar.playToServer(SortPacket.TYPE, SortPacket.STREAM_CODEC, SortPacket::handle);
         registrar.playToServer(SearchPacket.TYPE, SearchPacket.STREAM_CODEC, SearchPacket::handle);
+        registrar.playToServer(LockPacket.TYPE, LockPacket.STREAM_CODEC, LockPacket::handle);
+        registrar.playToServer(ClearLockPacket.TYPE, ClearLockPacket.STREAM_CODEC, ClearLockPacket::handle);
         registrar.playToServer(ConsoleScrollPacket.TYPE, ConsoleScrollPacket.STREAM_CODEC, ConsoleScrollPacket::handle);
         registrar.playToServer(ConsoleSearchPacket.TYPE, ConsoleSearchPacket.STREAM_CODEC, ConsoleSearchPacket::handle);
         registrar.playToClient(ConsoleStockPacket.TYPE, ConsoleStockPacket.STREAM_CODEC, ConsoleStockPacket::handle);

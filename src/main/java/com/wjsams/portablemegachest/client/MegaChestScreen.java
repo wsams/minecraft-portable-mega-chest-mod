@@ -2,6 +2,8 @@ package com.wjsams.portablemegachest.client;
 
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.ScrollingSlot;
+import com.wjsams.portablemegachest.network.ClearLockPacket;
+import com.wjsams.portablemegachest.network.LockPacket;
 import com.wjsams.portablemegachest.network.ScrollPacket;
 import com.wjsams.portablemegachest.network.SearchPacket;
 import com.wjsams.portablemegachest.network.SortPacket;
@@ -29,18 +31,24 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
     private static final int LABEL_COLOR = 0xFFE0E0E0;
     private static final int COUNT_ROW = MegaChestMenu.COUNT_ROW_HEIGHT;
-    private static final int VANILLA_GUI_HEIGHT = 222;
+    private static final int LOCK_ROW = MegaChestMenu.LOCK_ROW_HEIGHT;
     private static final int CHEST_PANEL_TOP = MegaChestMenu.CHEST_SLOT_Y;
     private static final int CHEST_PANEL_HEIGHT = MegaChestMenu.VISIBLE_ROWS * 18;
+    /** Texture V where the player-inventory section starts in generic_54. */
+    private static final int PLAYER_SECTION_V = 125;
+    private static final int PLAYER_SLOTS_V = 140;
 
     private EditBox searchBox;
+    private EditBox passcodeBox;
     private boolean scrolling;
     private float scrollOffs;
     private String lastSentQuery = "";
+    private boolean showedMask;
 
     public MegaChestScreen(MegaChestMenu menu, Inventory playerInv, Component title) {
-        super(menu, playerInv, title, 176, VANILLA_GUI_HEIGHT + COUNT_ROW);
-        this.inventoryLabelY = this.imageHeight - 94;
+        super(menu, playerInv, title, 176, MegaChestMenu.IMAGE_HEIGHT);
+        // Sit in the label gap under the lock strip, not under the passcode EditBox.
+        this.inventoryLabelY = MegaChestMenu.PLAYER_INV_Y - 11;
         this.titleLabelY = 1000; // hide default title; count + search use that space
     }
 
@@ -74,6 +82,37 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
                 ClientPacketDistributor.sendToServer(new SortPacket())
         ).bounds(leftPos + 132, controlsY, 36, 12).build());
 
+        int lockY = topPos + MegaChestMenu.LOCK_STRIP_Y + 3;
+        passcodeBox = new EditBox(this.font, leftPos + 8, lockY, 78, 12,
+                Component.translatable("gui.portablemegachest.passcode"));
+        passcodeBox.setMaxLength(32);
+        passcodeBox.setBordered(true);
+        passcodeBox.setHint(Component.translatable("gui.portablemegachest.passcode"));
+        showedMask = menu.hasPasscode();
+        if (showedMask) {
+            passcodeBox.setValue("****");
+        }
+        passcodeBox.setResponder(value -> {
+            if (showedMask && !"****".equals(value)) {
+                showedMask = false;
+            }
+        });
+        addRenderableWidget(passcodeBox);
+
+        addRenderableWidget(Button.builder(Component.translatable("gui.portablemegachest.lock"), b -> {
+            String code = passcodeBox.getValue();
+            if (showedMask && "****".equals(code)) {
+                code = "";
+            }
+            ClientPacketDistributor.sendToServer(new LockPacket(code));
+        }).bounds(leftPos + 90, lockY, 40, 12).build());
+
+        addRenderableWidget(Button.builder(Component.translatable("gui.portablemegachest.clear_lock"), b -> {
+            ClientPacketDistributor.sendToServer(new ClearLockPacket());
+            passcodeBox.setValue("");
+            showedMask = false;
+        }).bounds(leftPos + 134, lockY, 34, 12).build());
+
         updateScrollOffsFromMenu();
     }
 
@@ -104,7 +143,19 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         int y = topPos;
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, imageWidth, COUNT_ROW, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + COUNT_ROW, 0.0F, 0.0F, imageWidth, VANILLA_GUI_HEIGHT, 256, 256);
+        // Chest rows through the vanilla separator (texture V=0..125).
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + COUNT_ROW, 0.0F, 0.0F, imageWidth, PLAYER_SECTION_V, 256, 256);
+
+        // Passcode strip under the last storage row; Inventory label sits in the gap below this.
+        int lockStripY = y + MegaChestMenu.LOCK_STRIP_Y;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, lockStripY, 0.0F, (float) PLAYER_SECTION_V, imageWidth, LOCK_ROW, 256, 256);
+        graphics.fill(x + 7, lockStripY + 1, x + 169, lockStripY + LOCK_ROW - 1, 0x66000000);
+
+        // Label gap + player inventory: align texture V=140 to PLAYER_INV_Y.
+        int playerBlitY = y + MegaChestMenu.PLAYER_INV_Y - (PLAYER_SLOTS_V - PLAYER_SECTION_V);
+        int playerBlitHeight = imageHeight - MegaChestMenu.PLAYER_INV_Y + (PLAYER_SLOTS_V - PLAYER_SECTION_V);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, playerBlitY,
+                0.0F, (float) PLAYER_SECTION_V, imageWidth, playerBlitHeight, 256, 256);
 
         graphics.fill(x + 7, y + 2, x + 169, y + COUNT_ROW - 1, 0x66000000);
         graphics.fill(x + 7, y + COUNT_ROW + 3, x + 169, y + COUNT_ROW + 17, 0x66000000);
@@ -142,6 +193,14 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
                 return true;
             }
             if (searchBox.keyPressed(event)) {
+                return true;
+            }
+        }
+        if (passcodeBox != null && passcodeBox.isFocused()) {
+            if (this.minecraft.options.keyInventory.matches(event)) {
+                return true;
+            }
+            if (passcodeBox.keyPressed(event)) {
                 return true;
             }
         }

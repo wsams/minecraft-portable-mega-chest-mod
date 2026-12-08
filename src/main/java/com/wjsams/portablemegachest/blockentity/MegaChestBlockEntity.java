@@ -4,6 +4,7 @@ import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.component.MegaContents;
+import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.config.ModConfig;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
@@ -37,6 +38,8 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
     private ItemStacksResourceHandler inventory;
     private int slotCount;
     private int dyeColor = -1; // -1 = undyed
+    private String passcode = "";
+    private boolean locked;
     /** Bumps whenever a slot changes, so the console can resend crafting stock. */
     private int contentRevision;
 
@@ -76,6 +79,59 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         return contentRevision;
     }
 
+    public boolean isLocked() {
+        return locked && hasPasscode();
+    }
+
+    public boolean hasPasscode() {
+        return !passcode.isEmpty();
+    }
+
+    public boolean matchesPasscode(String attempt) {
+        return hasPasscode() && passcode.equals(MegaLock.normalize(attempt));
+    }
+
+    /** Unlock with a matching key; passcode stays set. */
+    public void unlock() {
+        if (locked) {
+            locked = false;
+            setChangedAndSync();
+        }
+    }
+
+    /**
+     * Set or keep the passcode and lock. Empty {@code newCode} reuses the existing passcode.
+     * Returns false if there is nothing to lock with.
+     */
+    public boolean lockWith(String newCode) {
+        String normalized = MegaLock.normalize(newCode);
+        if (!normalized.isEmpty()) {
+            passcode = normalized;
+        }
+        if (!hasPasscode()) {
+            return false;
+        }
+        locked = true;
+        setChangedAndSync();
+        return true;
+    }
+
+    public void clearLock() {
+        passcode = "";
+        locked = false;
+        setChangedAndSync();
+    }
+
+    public MegaLock toLock() {
+        return new MegaLock(passcode, locked);
+    }
+
+    public void applyLock(MegaLock lock) {
+        MegaLock value = lock == null ? MegaLock.EMPTY : lock;
+        passcode = MegaLock.normalize(value.passcode());
+        locked = value.locked() && !passcode.isEmpty();
+    }
+
     public MegaChestTier getTier() {
         return getBlockState().getValue(MegaChestBlock.TIER);
     }
@@ -103,11 +159,17 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         }
         DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
         dyeColor = dyed != null ? dyed.rgb() : -1;
+        applyLock(stack.getOrDefault(ModRegistries.MEGA_LOCK.get(), MegaLock.EMPTY));
         setChangedAndSync();
     }
 
     public void writeToItem(ItemStack stack) {
         stack.set(ModRegistries.MEGA_CONTENTS.get(), toContents());
+        if (hasPasscode() || locked) {
+            stack.set(ModRegistries.MEGA_LOCK.get(), toLock());
+        } else {
+            stack.remove(ModRegistries.MEGA_LOCK.get());
+        }
         if (hasDyeColor()) {
             stack.set(DataComponents.DYED_COLOR, new DyedItemColor(dyeColor));
         } else {
@@ -153,6 +215,8 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         super.saveAdditional(output);
         output.putInt("SlotCount", slotCount);
         output.putInt("Color", dyeColor);
+        output.putString("Passcode", passcode);
+        output.putBoolean("Locked", locked);
         inventory.serialize(output.child("Inventory"));
     }
 
@@ -162,6 +226,8 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         int saved = input.getIntOr("SlotCount", ModConfig.slotsFor(getTier()));
         resize(saved);
         dyeColor = input.getIntOr("Color", -1);
+        passcode = MegaLock.normalize(input.getStringOr("Passcode", ""));
+        locked = input.getBooleanOr("Locked", false) && !passcode.isEmpty();
         inventory.deserialize(input.childOrEmpty("Inventory"));
     }
 
@@ -175,6 +241,9 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Color", dyeColor);
         tag.putInt("SlotCount", slotCount);
+        // Never sync the plaintext passcode to nearby clients.
+        tag.putBoolean("Locked", isLocked());
+        tag.putBoolean("HasPasscode", hasPasscode());
         return tag;
     }
 
@@ -182,6 +251,15 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
     public void handleUpdateTag(ValueInput input) {
         dyeColor = input.getIntOr("Color", -1);
         ensureSlotCount(input.getIntOr("SlotCount", slotCount));
+        // Client only needs lock flags for hoppers/UI; passcode stays server-side.
+        locked = input.getBooleanOr("Locked", false);
+        if (!input.getBooleanOr("HasPasscode", false)) {
+            passcode = "";
+            locked = false;
+        } else if (passcode.isEmpty()) {
+            // Placeholder so isLocked()/hasPasscode() work on the client without the secret.
+            passcode = "?";
+        }
     }
 
     @Override
