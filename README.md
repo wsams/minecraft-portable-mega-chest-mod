@@ -17,7 +17,7 @@ A NeoForge mod that adds one oversized chest you can place, pick up, and carry l
 </p>
 
 <p align="center">
-  <img src="branding/in-game-chest-red-view.png" alt="Dyed Mega Chest placed in a base" width="720" />
+  <img src="branding/in-game-chest-red-view.jpg" alt="Dyed Mega Chest placed in a base" width="720" />
   <br />
   <em>Placed chest with dyed metal trim (corners, bands, and lock)</em>
 </p>
