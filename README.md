@@ -46,6 +46,18 @@ A NeoForge mod that adds one oversized chest you can place, pick up, and carry l
   <em>Crafting-table console — pooled network view, recipe book, and 3×3 craft</em>
 </p>
 
+<p align="center">
+  <img src="branding/in-game-storage-network-line.jpg" alt="Crafting table with a bent line of face-adjacent Mega Chests" width="720" />
+  <br />
+  <em>Chests do not have to cube up — a face-touching line through a crafting table is one network</em>
+</p>
+
+<p align="center">
+  <img src="branding/in-game-storage-console-line.png" alt="Storage Network console for a ten-chest line arrangement" width="720" />
+  <br />
+  <em>Same console on that line — ten chests, one pooled view</em>
+</p>
+
 ## Requirements
 
 - **Minecraft** 26.3
