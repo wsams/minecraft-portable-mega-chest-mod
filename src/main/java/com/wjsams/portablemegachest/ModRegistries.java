@@ -8,6 +8,7 @@ import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
+import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -76,6 +77,10 @@ public final class ModRegistries {
 
     public static final Supplier<MenuType<MegaChestMenu>> MEGA_CHEST_MENU = MENUS.register("mega_chest",
             () -> IMenuTypeExtension.create(MegaChestMenu::fromNetwork));
+
+    public static final Supplier<MenuType<MegaCraftingConsoleMenu>> MEGA_CRAFTING_CONSOLE = MENUS.register(
+            "mega_crafting_console",
+            () -> IMenuTypeExtension.create(MegaCraftingConsoleMenu::fromNetwork));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = CREATIVE_TABS.register("main",
             () -> CreativeModeTab.builder()

@@ -9,6 +9,7 @@
   "item.portablemegachest.mega_chest": "Mega Chest",
   "itemGroup.portablemegachest": "Portable Mega Chest",
   "container.portablemegachest.mega_chest": "Mega Chest",
+  "container.portablemegachest.console": "Storage Network",
   "gui.portablemegachest.sort": "Sort",
   "gui.portablemegachest.search": "Search...",
   "portablemegachest.configuration.copperSlots": "Copper slots",
@@ -22,5 +23,7 @@
   "portablemegachest.configuration.diamondSlots": "Diamond slots",
   "portablemegachest.configuration.diamondSlots.tooltip": "Inventory size for Diamond Mega Chests. 27 = one chest.",
   "portablemegachest.configuration.netheriteSlots": "Netherite slots",
-  "portablemegachest.configuration.netheriteSlots.tooltip": "Inventory size for Netherite Mega Chests. 27 = one chest."
+  "portablemegachest.configuration.netheriteSlots.tooltip": "Inventory size for Netherite Mega Chests. 27 = one chest.",
+  "portablemegachest.configuration.maxNetworkSize": "Max network size",
+  "portablemegachest.configuration.maxNetworkSize.tooltip": "Maximum Mega Chests in one crafting-table console network (1–64). Tables bridge but do not count."
 }

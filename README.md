@@ -34,6 +34,18 @@ A NeoForge mod that adds one oversized chest you can place, pick up, and carry l
   <em>Open GUI — fill meter, search, sort, and scrolling inventory</em>
 </p>
 
+<p align="center">
+  <img src="branding/in-game-storage-network.jpg" alt="Eight Mega Chests in a 2x2x2 cube next to a crafting table" width="720" />
+  <br />
+  <em>A 2×2×2 cluster of Mega Chests face-linked through a crafting table</em>
+</p>
+
+<p align="center">
+  <img src="branding/in-game-storage-console.png" alt="Storage Network console with recipe book, craft grid, and pooled inventory" width="720" />
+  <br />
+  <em>Crafting-table console — pooled network view, recipe book, and 3×3 craft</em>
+</p>
+
 ## Requirements
 
 - **Minecraft** 26.3
@@ -77,9 +89,42 @@ Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal
 - **Search** — type in the search box to filter slots.
 - **Sort** — use the Sort button in the GUI (also merges identical stacks up to normal stack limits).
 - **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
-- **Hoppers** — hoppers can insert and extract as with a normal chest.
+- **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only, not the whole network).
 
 You can’t put a Mega Chest inside another Mega Chest.
+
+## Networking
+
+Mega Chests of any tier or wood link into a **storage network** when they share a **face-adjacent** path (north/south/east/west/up/down — not diagonals) of Mega Chests and/or **crafting tables** as bridges.
+
+- **Open a Mega Chest** — that chest’s inventory only (local GUI, hoppers stay local too).
+- **Open a crafting table** that touches the network — opens the **console**: a sorted virtual view of every member chest, plus a normal 3×3 craft grid and your inventory. The recipe book button on the crafting panel opens the book to the left, the same way a vanilla crafting table does.
+- **Insert via the console** — deposits into the pooled network in fill order (stable chest position order). Items do not travel through intermediate chests.
+- **Craft / recipe book** — the book counts your inventory and the whole network. Placing a recipe pulls from your inventory first, then from the network.
+- **Cap** — default **32** Mega Chests per network (config `maxNetworkSize`, range 1–64). Crafting tables do not count toward the cap.
+- Vanilla crafting tables with **no** path to a Mega Chest stay vanilla.
+
+Example: `Mega Chest | Crafting Table | Mega Chest` is one network. Opening either chest is local; opening the table (or another table on the same net) shows the combined pool.
+
+## Cheats / commands
+
+All tiers and woods share one item id. Set them with `minecraft:block_state`:
+
+```
+/give @s portablemegachest:mega_chest[minecraft:block_state={tier:"copper",wood:"oak"}]
+/give @s portablemegachest:mega_chest[minecraft:block_state={tier:"netherite",wood:"cherry"}]
+```
+
+**`tier`:** `copper`, `iron`, `gold`, `emerald`, `diamond`, `netherite`  
+**`wood`:** `oak`, `spruce`, `birch`, `jungle`, `acacia`, `dark_oak`, `mangrove`, `cherry`, `bamboo`, `crimson`, `warped`, `pale_oak`, `poplar`
+
+Dyed trim (RGB int, e.g. red = `16711680`):
+
+```
+/give @s portablemegachest:mega_chest[minecraft:block_state={tier:"gold",wood:"oak"},minecraft:dyed_color=16711680]
+```
+
+The creative **Portable Mega Chest** tab lists oak×tiers and gold×woods; `/give` is for exact combos.
 
 ## Troubleshooting
 

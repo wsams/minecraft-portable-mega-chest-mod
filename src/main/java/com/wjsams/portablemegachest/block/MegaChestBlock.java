@@ -163,7 +163,10 @@ public class MegaChestBlock extends BaseEntityBlock {
         }
 
         if (level instanceof ServerLevel && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(be, buf -> buf.writeBlockPos(pos));
+            serverPlayer.openMenu(be, buf -> {
+                buf.writeBlockPos(pos);
+                buf.writeVarInt(be.getSlotCount());
+            });
         }
         return InteractionResult.SUCCESS;
     }

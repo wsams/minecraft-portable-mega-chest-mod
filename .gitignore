@@ -42,3 +42,6 @@ repo/
 ### Node (semantic-release) ###
 node_modules/
 npm-debug.log*
+
+### CurseForge page copy (not project docs) ###
+CURSEFORGE.md

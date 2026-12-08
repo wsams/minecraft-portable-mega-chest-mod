@@ -37,6 +37,8 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
     private ItemStacksResourceHandler inventory;
     private int slotCount;
     private int dyeColor = -1; // -1 = undyed
+    /** Bumps whenever a slot changes, so the console can resend crafting stock. */
+    private int contentRevision;
 
     public MegaChestBlockEntity(BlockPos pos, BlockState state) {
         super(ModRegistries.MEGA_CHEST_BE.get(), pos, state);
@@ -48,6 +50,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         return new ItemStacksResourceHandler(size) {
             @Override
             protected void onContentsChanged(int index, ItemStack previousStack) {
+                contentRevision++;
                 setChanged();
             }
 
@@ -67,6 +70,10 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
 
     public int getSlotCount() {
         return slotCount;
+    }
+
+    public int contentRevision() {
+        return contentRevision;
     }
 
     public MegaChestTier getTier() {
@@ -105,6 +112,13 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
             stack.set(DataComponents.DYED_COLOR, new DyedItemColor(dyeColor));
         } else {
             stack.remove(DataComponents.DYED_COLOR);
+        }
+    }
+
+    /** Client menus and chunk sync call this so the handler matches the saved size. */
+    public void ensureSlotCount(int slots) {
+        if (slots > 0 && slots != slotCount) {
+            resize(slots);
         }
     }
 
@@ -160,12 +174,14 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Color", dyeColor);
+        tag.putInt("SlotCount", slotCount);
         return tag;
     }
 
     @Override
     public void handleUpdateTag(ValueInput input) {
         dyeColor = input.getIntOr("Color", -1);
+        ensureSlotCount(input.getIntOr("SlotCount", slotCount));
     }
 
     @Override

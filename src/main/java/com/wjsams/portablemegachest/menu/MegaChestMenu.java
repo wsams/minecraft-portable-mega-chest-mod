@@ -111,8 +111,12 @@ public class MegaChestMenu extends AbstractContainerMenu {
 
     public static MegaChestMenu fromNetwork(int containerId, Inventory playerInv, RegistryFriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
+        int savedSlots = buf.readableBytes() > 0 ? buf.readVarInt() : -1;
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         if (be instanceof MegaChestBlockEntity mega) {
+            if (savedSlots > 0) {
+                mega.ensureSlotCount(savedSlots);
+            }
             return new MegaChestMenu(containerId, playerInv, mega);
         }
         MegaChestBlockEntity dummy = new MegaChestBlockEntity(pos,

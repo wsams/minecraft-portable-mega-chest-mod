@@ -32,6 +32,7 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModRegistries.MEGA_CHEST_MENU.get(), MegaChestScreen::new);
+        event.register(ModRegistries.MEGA_CRAFTING_CONSOLE.get(), MegaCraftingConsoleScreen::new);
     }
 
     @SubscribeEvent

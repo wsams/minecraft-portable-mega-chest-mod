@@ -33,6 +33,15 @@ public final class ModConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Storage network (crafting-table console).").push("network");
+    }
+
+    public static final ModConfigSpec.IntValue MAX_NETWORK_SIZE = BUILDER
+            .comment("Max Mega Chests in one network (crafting tables bridge but do not count). Default 32.")
+            .defineInRange("maxNetworkSize", 32, 1, 64);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
@@ -48,5 +57,9 @@ public final class ModConfig {
             case DIAMOND -> DIAMOND_SLOTS.getAsInt();
             case NETHERITE -> NETHERITE_SLOTS.getAsInt();
         };
+    }
+
+    public static int maxNetworkSize() {
+        return MAX_NETWORK_SIZE.getAsInt();
     }
 }
