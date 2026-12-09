@@ -5,10 +5,12 @@ import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.component.MegaChestMap;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestItem;
+import com.wjsams.portablemegachest.item.MegaChestMapItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 
@@ -19,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -55,6 +58,12 @@ public final class ModRegistries {
                     .networkSynchronized(MegaLock.STREAM_CODEC)
                     .cacheEncoding());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MegaChestMap>> MEGA_CHEST_MAP =
+            DATA_COMPONENTS.registerComponentType("mega_chest_map", builder -> builder
+                    .persistent(MegaChestMap.CODEC)
+                    .networkSynchronized(MegaChestMap.STREAM_CODEC)
+                    .cacheEncoding());
+
     // NeoForge 26.3 requires Properties to have the block id set before the Block is constructed.
     // Axe-mineable like a chest, but bedrock-tier blast resist, immobile, and not lava-ignitable.
     public static final DeferredBlock<MegaChestBlock> MEGA_CHEST = BLOCKS.registerBlock(
@@ -85,6 +94,12 @@ public final class ModRegistries {
             MegaChestCompassItem::new,
             props -> props.stacksTo(1));
 
+    public static final DeferredItem<MegaChestMapItem> MEGA_CHEST_MAP_ITEM = ITEMS.registerItem(
+            "mega_chest_map",
+            MegaChestMapItem::new,
+            props -> props.stacksTo(1)
+                    .component(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY));
+
     public static final Supplier<BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
             BLOCK_ENTITY_TYPES.register("mega_chest",
                     () -> new BlockEntityType<>(MegaChestBlockEntity::new, MEGA_CHEST.get()));
@@ -102,6 +117,7 @@ public final class ModRegistries {
                     .icon(() -> MEGA_CHEST_ITEM.get().getDefaultInstance())
                     .displayItems((params, output) -> {
                         output.accept(MEGA_CHEST_COMPASS.get().getDefaultInstance());
+                        output.accept(MEGA_CHEST_MAP_ITEM.get().getDefaultInstance());
                         // Compact tab: each tier in oak, plus every wood in gold.
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(stack(MegaChestWood.OAK, tier));

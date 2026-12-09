@@ -1,0 +1,129 @@
+package com.wjsams.portablemegachest.item;
+
+import java.util.function.Consumer;
+
+import com.wjsams.portablemegachest.ModRegistries;
+import com.wjsams.portablemegachest.component.MegaChestMap;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.MapDecorations;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Treasure-map-style tracker that marks a bound Mega Chest with a red X.
+ * Extends {@link MapItem} so NeoForge map data lookup and held-map rendering work.
+ */
+public class MegaChestMapItem extends MapItem {
+    private static final byte ZOOM = 2;
+    private static final Component BOUND_NAME = Component.translatable("item.portablemegachest.mega_chest_map.bound");
+
+    public MegaChestMapItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return stack.has(ModRegistries.MEGA_CHEST_MAP.get()) || super.isFoil(stack);
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return stack.has(ModRegistries.MEGA_CHEST_MAP.get()) ? BOUND_NAME : super.getName(stack);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+        MegaChestMap bound = stack.get(ModRegistries.MEGA_CHEST_MAP.get());
+        if (bound != null) {
+            GlobalPos target = bound.target();
+            if (target.dimension() == level.dimension()) {
+                BlockPos pos = target.pos();
+                if (level.isInWorldBounds(pos) && level.isLoaded(pos)
+                        && !level.getBlockState(pos).is(ModRegistries.MEGA_CHEST.get())) {
+                    clearBinding(stack);
+                }
+            }
+        }
+        super.inventoryTick(stack, level, owner, slot);
+    }
+
+    @Override
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        MegaChestMap bound = stack.get(ModRegistries.MEGA_CHEST_MAP.get());
+        if (bound == null) {
+            tooltip.accept(Component.translatable("item.portablemegachest.mega_chest_map.tooltip.unbound")
+                    .withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        GlobalPos target = bound.target();
+        BlockPos pos = target.pos();
+        tooltip.accept(Component.translatable(
+                        "item.portablemegachest.mega_chest_map.tooltip.bound",
+                        target.dimension().identifier().toString(),
+                        pos.getX(),
+                        pos.getY(),
+                        pos.getZ())
+                .withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Bind this map to a Mega Chest. Called from the block interaction path. */
+    public static InteractionResult bindToChest(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack) {
+        if (!state.is(ModRegistries.MEGA_CHEST.get())) {
+            return InteractionResult.PASS;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.SUCCESS;
+        }
+
+        MapItem.applyNewSavedData(serverLevel, stack, pos.getX(), pos.getZ(), ZOOM, true, true);
+        MapItem.renderBiomePreviewMap(serverLevel, stack);
+        MapItemSavedData.addTargetDecoration(stack, pos, "+", MapDecorationTypes.RED_X);
+        lockMap(stack, serverLevel);
+
+        stack.set(ModRegistries.MEGA_CHEST_MAP.get(), new MegaChestMap(GlobalPos.of(level.dimension(), pos.immutable())));
+        level.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 1.0F, 1.0F);
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.map.bound"));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    private static void lockMap(ItemStack map, ServerLevel level) {
+        MapItemSavedData mapData = MapItem.getSavedData(map, level);
+        if (mapData == null) {
+            return;
+        }
+        MapId id = level.getFreeMapId();
+        level.setMapData(id, mapData.locked());
+        map.set(DataComponents.MAP_ID, id);
+    }
+
+    private static void clearBinding(ItemStack stack) {
+        stack.remove(ModRegistries.MEGA_CHEST_MAP.get());
+        stack.remove(DataComponents.MAP_ID);
+        stack.set(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY);
+    }
+}

@@ -5,6 +5,7 @@ import java.util.List;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
+import com.wjsams.portablemegachest.item.MegaChestMapItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -157,6 +158,9 @@ public class MegaChestBlock extends BaseEntityBlock {
         }
         if (stack.is(ModRegistries.MEGA_CHEST_COMPASS.get())) {
             return MegaChestCompassItem.bindToChest(level, pos, state, player, stack);
+        }
+        if (stack.is(ModRegistries.MEGA_CHEST_MAP_ITEM.get())) {
+            return MegaChestMapItem.bindToChest(level, pos, state, player, stack);
         }
         if (!stack.is(Items.NAME_TAG) || !stack.has(DataComponents.CUSTOM_NAME)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
