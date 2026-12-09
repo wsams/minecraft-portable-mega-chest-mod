@@ -62,7 +62,7 @@
       {
         "assets": [
           {
-            "path": "build/libs/portablemegachest-*.jar",
+            "path": "build/libs/portablemegachest-neoforge-*.jar",
             "label": "Portable Mega Chest (NeoForge)"
           }
         ],

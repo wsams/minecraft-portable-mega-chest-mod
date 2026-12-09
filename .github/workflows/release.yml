@@ -152,7 +152,7 @@ jobs:
           RELEASE_CHANNEL: ${{ steps.version.outputs.channel }}
         run: |
           TAG="v${RELEASE_VERSION}"
-          JAR=$(ls build/libs/portablemegachest-*.jar | grep -vE 'sources|javadoc|dev|slim' | head -1)
+          JAR=$(ls build/libs/portablemegachest-neoforge-*.jar | grep -vE 'sources|javadoc|dev|slim' | head -1)
           NOTES=$(python3 - <<'PY'
           import os, re, pathlib
           ver = os.environ["RELEASE_VERSION"]
