@@ -58,6 +58,12 @@ A NeoForge mod that adds tiers of oversized chest you can place, pick up, and ca
   <em>Same console on that line — ten chests, one pooled view</em>
 </p>
 
+<p align="center">
+  <img src="branding/holding-mega-chest-map.jpg" alt="First-person view at night holding a bound Mega Chest Map with a red X marking the chest location" width="720" />
+  <br />
+  <em>Bound Mega Chest Map — hold it like a treasure map; the red X marks the chest</em>
+</p>
+
 ## Requirements
 
 This mod ships separate jars per Minecraft line. Pick the release that matches your game version:
@@ -79,25 +85,19 @@ This mod ships separate jars per Minecraft line. Pick the release that matches y
 
 ## Recipe
 
-Shaped crafting (any tier):
+Shaped crafting (any tier). Use planks of **one** type (the wood body matches that plank), four of the tier metal (copper / iron / gold ingot, emerald, diamond, or netherite ingot), and a chest in the center. Craft any tier directly; there is no upgrade path. The undyed trim matches that metal until you dye it.
 
-```
-P G P
-G C G
-P G P
-```
-
-| Key | Ingredient |
-|-----|------------|
-| P   | Planks of **one** type (oak, cherry, …) — the chest wood matches that plank |
-| G   | Tier metal — copper / iron / gold ingot, emerald, diamond, or netherite ingot (4 total) |
-| C   | Chest |
-
-Craft any tier directly; there is no upgrade path between tiers. The undyed trim matches that metal until you dye it.
+<p align="center">
+  <img src="branding/recipe-mega-chest.png" alt="Crafting recipe for a Mega Chest: planks in the four corners, copper ingots on the four edges, and a chest in the center. Swap the copper for iron, gold, emerald, diamond, or netherite for other tiers, and use any single plank type for the wood." width="358" />
+</p>
 
 ## Coloring
 
 Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the plank wood and tier stay put. Color stays when you place or pick it up. Contents are kept when you dye it.
+
+<p align="center">
+  <img src="branding/recipe-dye-map.png" alt="Crafting recipe to dye a Mega Chest: place the Mega Chest in the crafting grid with any dye beside it. The output is the same chest with dyed metal trim." width="358" />
+</p>
 
 ## How to use
 
@@ -124,19 +124,28 @@ Example: `Crafting Table | Chest A | Locked Chest | Chest B` — the table only 
 
 ## Tracker compass
 
-Craft a **Mega Chest Compass** (compass + copper ingots) to find a chest again after a long trip:
+Craft a **Mega Chest Compass** to find a chest again after a long trip:
 
-```
-  I
-I C I
-  I
-```
-
-`C` = compass, `I` = copper ingot.
+<p align="center">
+  <img src="branding/recipe-mega-chest-compass.png" alt="Crafting recipe for a Mega Chest Compass: a compass in the center with copper ingots on the four edges (top, bottom, left, and right). The four corners are empty." width="357" />
+</p>
 
 - Right-click a placed Mega Chest with the compass to bind it (works on locked chests too). The needle points there in the same dimension.
 - Right-click another Mega Chest to rebind. Tooltip shows the bound coords.
 - If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the compass.
+
+## Tracker map
+
+Craft a **Mega Chest Map** to share a chest’s location like a treasure map:
+
+<p align="center">
+  <img src="branding/recipe-mega-chest-key.png" alt="Crafting recipe for a Mega Chest Map: an empty map in the center with copper ingots on the four edges (top, bottom, left, and right). The four corners are empty." width="356" />
+</p>
+
+- Right-click a placed Mega Chest with the map to lock it (works on locked chests too). The map centers on that chest with a red X, frozen like a treasure map.
+- Right-click another Mega Chest to rebind. Tooltip shows the bound coords.
+- Give the bound map to other players; they can hold it like a normal filled map to find the chest.
+- If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the map.
 
 ## Networking
 
@@ -159,6 +168,7 @@ All tiers and woods share one item id. Set them with `minecraft:block_state`:
 /give @s portablemegachest:mega_chest[minecraft:block_state={tier:"copper",wood:"oak"}]
 /give @s portablemegachest:mega_chest[minecraft:block_state={tier:"netherite",wood:"cherry"}]
 /give @s portablemegachest:mega_chest_compass
+/give @s portablemegachest:mega_chest_map
 ```
 
 **`tier`:** `copper`, `iron`, `gold`, `emerald`, `diamond`, `netherite`  
