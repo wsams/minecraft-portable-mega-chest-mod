@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.8.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.7.0...v1.8.0-beta.1) (2026-12-09)
+
+
+### Features
+
+* support Minecraft 26.4 NeoForge beta ([eb40e10](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/eb40e108e6b7a65755758dc4ec66f6d71ca81a4d))
+
 # [1.7.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.6.0...v1.7.0) (2026-12-08)
 
 
