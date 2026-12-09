@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.8.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.7.0...v1.8.0) (2026-12-09)
+
+
+### Features
+
+* add Mega Chest Map tracker and recipe screenshots ([ab10de9](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/ab10de95e18247608f854f682b22d73c4e7692d3))
+
 # [1.7.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.6.0...v1.7.0) (2026-12-08)
 
 
