@@ -66,20 +66,36 @@ jobs:
             semantic-release-replace-plugin
           # GitHub rejects semantic-release git-notes pushes with "missing necessary objects"
           # (especially after history rewrites). Notes are optional bookkeeping — disable them.
+          # Without notes, prerelease tags get channels:[null] and get-last-release ignores them,
+          # so beta/alpha retry the same -beta.1 tag. Accept null channel when the version
+          # prerelease id already matches the branch (see semantic-release get-last-release.js).
           node -e '
           const fs = require("fs");
-          const path = "node_modules/semantic-release/lib/git.js";
-          const src = fs.readFileSync(path, "utf8");
-          const next = src.replace(
+          const gitPath = "node_modules/semantic-release/lib/git.js";
+          const gitSrc = fs.readFileSync(gitPath, "utf8");
+          const gitNext = gitSrc.replace(
             /export async function pushNotes\([\s\S]*?\n\}/,
             "export async function pushNotes() {\n  /* no-op: GitHub git-notes pushes are unreliable */\n}"
           );
-          if (next === src) {
+          if (gitNext === gitSrc) {
             console.error("Could not patch semantic-release pushNotes");
             process.exit(1);
           }
-          fs.writeFileSync(path, next);
+          fs.writeFileSync(gitPath, gitNext);
           console.log("Patched semantic-release pushNotes to no-op");
+
+          const lastPath = "node_modules/semantic-release/lib/get-last-release.js";
+          const lastSrc = fs.readFileSync(lastPath, "utf8");
+          const lastNext = lastSrc.replace(
+            "tag.channels.some((channel) => isSameChannel(branch.channel, channel))",
+            "tag.channels.some((channel) => channel == null || isSameChannel(branch.channel, channel))"
+          );
+          if (lastNext === lastSrc) {
+            console.error("Could not patch semantic-release get-last-release channel filter");
+            process.exit(1);
+          }
+          fs.writeFileSync(lastPath, lastNext);
+          console.log("Patched semantic-release get-last-release to accept null tag channels");
           '
 
       - name: Run semantic-release
