@@ -60,15 +60,21 @@ A NeoForge mod that adds tiers of oversized chest you can place, pick up, and ca
 
 ## Requirements
 
-- **Minecraft** 26.3
-- **NeoForge** 26.3.0.117 or newer for that version
-- **Java** 25 (ships with the 26.3 game)
+This mod ships separate jars per Minecraft line. Pick the release that matches your game version:
+
+| Line | Branch | Minecraft | NeoForge | Channel |
+|------|--------|-----------|----------|---------|
+| Stable | `main` | 26.3 | 26.3.0.117 or newer | Release |
+| Preview | `beta` | 26.4 | 26.4.0.0-beta (NeoForge still in beta) | Beta / prerelease |
+
+- **Java** 25 (ships with the game)
+- Jar name: `portablemegachest-neoforge-<version>+<minecraft>.jar` (the `neoforge` marker is for future Forge/Fabric builds)
 
 ## Install
 
-1. Install NeoForge for Minecraft 26.3 (Prism, CurseForge app, or the official installer).
-2. Download the latest `portablemegachest-*.jar` from the [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases) page or CurseForge.
-3. Drop the jar into your instance’s `mods` folder.
+1. Install NeoForge for your Minecraft version (Prism, CurseForge app, or the official installer). For 26.4, use a NeoForge **beta** build until that line is marked stable.
+2. Download the matching `portablemegachest-neoforge-*.jar` from the [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases) page or CurseForge (`+26.3` for stable, `+26.4` / beta for the preview line).
+3. Drop the jar into your instance’s `mods` folder (only one Portable Mega Chest jar).
 4. Launch the game.
 
 ## Recipe

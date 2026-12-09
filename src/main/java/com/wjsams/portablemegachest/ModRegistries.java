@@ -19,8 +19,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -63,7 +63,7 @@ public final class ModRegistries {
             props -> props.mapColor(MapColor.WOOD)
                     .instrument(NoteBlockInstrument.BASS)
                     .strength(2.5F, MegaChestBlock.BLAST_RESISTANCE)
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .pushReaction(PushReaction.IMMOVEABLE)
                     // Model is inset 1px; without this, neighbors cull shared faces and you see through floors/walls.
                     .noOcclusion());
@@ -89,10 +89,10 @@ public final class ModRegistries {
             BLOCK_ENTITY_TYPES.register("mega_chest",
                     () -> new BlockEntityType<>(MegaChestBlockEntity::new, MEGA_CHEST.get()));
 
-    public static final Supplier<MenuType<MegaChestMenu>> MEGA_CHEST_MENU = MENUS.register("mega_chest",
+    public static final DeferredHolder<MenuType<?>, MenuType<MegaChestMenu>> MEGA_CHEST_MENU = MENUS.register("mega_chest",
             () -> IMenuTypeExtension.create(MegaChestMenu::fromNetwork));
 
-    public static final Supplier<MenuType<MegaCraftingConsoleMenu>> MEGA_CRAFTING_CONSOLE = MENUS.register(
+    public static final DeferredHolder<MenuType<?>, MenuType<MegaCraftingConsoleMenu>> MEGA_CRAFTING_CONSOLE = MENUS.register(
             "mega_crafting_console",
             () -> IMenuTypeExtension.create(MegaCraftingConsoleMenu::fromNetwork));
 

@@ -147,7 +147,7 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
         addResultSlot(this.player, CRAFT_OFFSET_X + 124, RESULT_SLOT_Y);
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                addSlot(new Slot(this.craftSlots, col + row * 3, CRAFT_OFFSET_X + 30 + col * 18, CRAFT_SLOT_Y + row * 18));
+                addSlot(new Slot(this.craftSlots, col + row * 3, CRAFT_OFFSET_X + 30 + col * 18, CRAFT_SLOT_Y + row * 18, Slot.Section.INPUT));
             }
         }
 

@@ -1,6 +1,7 @@
 package com.wjsams.portablemegachest.menu;
 
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.world.inventory.StackCopySlot;
 
@@ -11,7 +12,7 @@ public class ConsoleScrollingSlot extends StackCopySlot {
     private int lastAbsolute = Integer.MIN_VALUE;
 
     public ConsoleScrollingSlot(MegaCraftingConsoleMenu menu, int localIndex, int x, int y) {
-        super(localIndex, x, y);
+        super(localIndex, x, y, Slot.Section.CONTAINER);
         this.menu = menu;
         this.localIndex = localIndex;
     }

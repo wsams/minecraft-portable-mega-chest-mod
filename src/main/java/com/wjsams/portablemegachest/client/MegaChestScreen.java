@@ -1,7 +1,9 @@
 package com.wjsams.portablemegachest.client;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
-import com.wjsams.portablemegachest.menu.ScrollingSlot;
 import com.wjsams.portablemegachest.network.ClearLockPacket;
 import com.wjsams.portablemegachest.network.LockPacket;
 import com.wjsams.portablemegachest.network.ScrollPacket;
@@ -9,23 +11,19 @@ import com.wjsams.portablemegachest.network.SearchPacket;
 import com.wjsams.portablemegachest.network.SortPacket;
 import com.wjsams.portablemegachest.util.CountFormat;
 
-import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.ItemSlotMouseAction;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.jspecify.annotations.Nullable;
 
 public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -52,16 +50,14 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         this.titleLabelY = 1000; // hide default title; count + search use that space
     }
 
-    /**
-     * Bundle hover UI steals mouse-wheel scrolling and can crash when selecting
-     * items inside our scrolling slots. Treat bundles as plain items here.
-     */
     @Override
-    protected void addItemSlotMouseAction(ItemSlotMouseAction action) {
-        if (action instanceof BundleMouseActions) {
-            return;
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new MegaChestSlotWidget(
+                    slot, this.minecraft, this.imageWidth, this.leftPos, this.topPos, SlotWidget.defaultTooltip(this.minecraft)));
         }
-        super.addItemSlotMouseAction(action);
+        this.setSlotWidgets(widgets);
     }
 
     @Override
@@ -137,24 +133,24 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int x = leftPos;
         int y = topPos;
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, imageWidth, COUNT_ROW, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, imageWidth, COUNT_ROW, 256, 256);
         // Chest rows through the vanilla separator (texture V=0..125).
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + COUNT_ROW, 0.0F, 0.0F, imageWidth, PLAYER_SECTION_V, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + COUNT_ROW, 0.0F, 0.0F, imageWidth, PLAYER_SECTION_V, 256, 256);
 
         // Passcode strip under the last storage row; Inventory label sits in the gap below this.
         int lockStripY = y + MegaChestMenu.LOCK_STRIP_Y;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, lockStripY, 0.0F, (float) PLAYER_SECTION_V, imageWidth, LOCK_ROW, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, lockStripY, 0.0F, (float) PLAYER_SECTION_V, imageWidth, LOCK_ROW, 256, 256);
         graphics.fill(x + 7, lockStripY + 1, x + 169, lockStripY + LOCK_ROW - 1, 0x66000000);
 
         // Label gap + player inventory: align texture V=140 to PLAYER_INV_Y.
         int playerBlitY = y + MegaChestMenu.PLAYER_INV_Y - (PLAYER_SLOTS_V - PLAYER_SECTION_V);
         int playerBlitHeight = imageHeight - MegaChestMenu.PLAYER_INV_Y + (PLAYER_SLOTS_V - PLAYER_SECTION_V);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, playerBlitY,
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, playerBlitY,
                 0.0F, (float) PLAYER_SECTION_V, imageWidth, playerBlitHeight, 256, 256);
 
         graphics.fill(x + 7, y + 2, x + 169, y + COUNT_ROW - 1, 0x66000000);
@@ -174,16 +170,8 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -12566464, false);
-    }
-
-    @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack itemStack, Slot slot, @Nullable String itemCount) {
-        if (slot instanceof ScrollingSlot && !itemStack.isEmpty() && itemCount == null && itemStack.getCount() != 1) {
-            itemCount = CountFormat.compact(itemStack.getCount());
-        }
-        super.renderSlotContents(graphics, itemStack, slot, itemCount);
     }
 
     @Override
@@ -211,7 +199,7 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int max = menu.maxScrollRow();
         if (max > 0) {
-            int newRow = Mth.clamp(menu.getScrollRow() - (int) Math.signum(scrollY), 0, max);
+            int newRow = Math.clamp(menu.getScrollRow() - (int) Math.signum(scrollY), 0, max);
             if (newRow != menu.getScrollRow()) {
                 ClientPacketDistributor.sendToServer(new ScrollPacket(newRow));
                 menu.setScrollRow(newRow);
@@ -250,7 +238,7 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         if (scrolling && menu.maxScrollRow() > 0) {
             float top = topPos + CHEST_PANEL_TOP;
             float bottom = top + CHEST_PANEL_HEIGHT - 13;
-            scrollOffs = Mth.clamp((float) ((event.y() - top - 6.5) / (bottom - top)), 0f, 1f);
+            scrollOffs = Math.clamp((float) ((event.y() - top - 6.5) / (bottom - top)), 0f, 1f);
             int newRow = Math.round(scrollOffs * menu.maxScrollRow());
             if (newRow != menu.getScrollRow()) {
                 ClientPacketDistributor.sendToServer(new ScrollPacket(newRow));

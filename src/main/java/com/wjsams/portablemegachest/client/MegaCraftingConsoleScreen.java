@@ -1,15 +1,18 @@
 package com.wjsams.portablemegachest.client;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.network.ConsoleScrollPacket;
 import com.wjsams.portablemegachest.network.ConsoleSearchPacket;
 import com.wjsams.portablemegachest.util.CountFormat;
 
-import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.ItemSlotMouseAction;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
@@ -18,16 +21,15 @@ import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.jspecify.annotations.Nullable;
 
 public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraftingConsoleMenu> implements RecipeUpdateListener {
     private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -54,21 +56,29 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
     }
 
     @Override
-    protected void addItemSlotMouseAction(ItemSlotMouseAction action) {
-        if (action instanceof BundleMouseActions) {
-            return;
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = new ArrayList<>();
+        for (Slot slot : this.menu.slots) {
+            widgets.add(new MegaChestSlotWidget(
+                    slot,
+                    this.minecraft,
+                    this.imageWidth,
+                    this.leftPos,
+                    this.topPos,
+                    SlotWidget.defaultTooltipWithCustomEmpty(this.minecraft, this.recipeBook::getGhostSlotTooltip)));
         }
-        super.addItemSlotMouseAction(action);
+        this.setSlotWidgets(widgets);
     }
 
     @Override
     protected void init() {
         super.init();
         placeConsole();
+        this.updateScreenPositions();
         // The book computes its own origin from the size passed here, and that math
         // centers a 166-tall book on the screen. Feed it a size whose origin lands on
         // the crafting panel instead, so the book sits beside that panel at any GUI scale.
-        this.recipeBook.init(recipeBookWidth(), recipeBookHeight(), this.minecraft, false);
+        this.recipeBook.init(recipeBookWidth(), recipeBookHeight(), this.minecraft);
 
         int controlsY = topPos + COUNT_ROW + 4;
         searchBox = new EditBox(this.font, leftPos + 8, controlsY, searchWidth(), 12,
@@ -84,7 +94,8 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
         recipeButton = new ImageButton(buttonPos.x(), buttonPos.y(), 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
             this.recipeBook.toggleVisibility();
             placeConsole();
-            this.recipeBook.init(recipeBookWidth(), recipeBookHeight(), this.minecraft, false);
+            this.updateScreenPositions();
+            this.recipeBook.init(recipeBookWidth(), recipeBookHeight(), this.minecraft);
             ScreenPosition updated = recipeButtonPosition();
             button.setPosition(updated.x(), updated.y());
             moveSearchBox();
@@ -163,8 +174,8 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int x = leftPos;
         int y = topPos;
         int storageWidth = MegaCraftingConsoleMenu.GUI_WIDTH - 6;
@@ -181,12 +192,12 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
 
         int craftX = x + MegaCraftingConsoleMenu.CRAFT_OFFSET_X;
         int craftY = y + MegaCraftingConsoleMenu.CRAFT_PANEL_Y;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CRAFT_TEXTURE, craftX, craftY, 0.0F, 0.0F, 176, 84, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, CRAFT_TEXTURE, craftX, craftY, 0.0F, 0.0F, 176, 84, 256, 256);
 
         int playerBlitY = y + MegaCraftingConsoleMenu.PLAYER_INV_Y - (PLAYER_SLOTS_V - PLAYER_SECTION_V);
         int playerBlitHeight = MegaCraftingConsoleMenu.IMAGE_HEIGHT - MegaCraftingConsoleMenu.PLAYER_INV_Y
                 + (PLAYER_SLOTS_V - PLAYER_SECTION_V);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, craftX, playerBlitY,
+        graphics.blit(GuiPipeline.TEXTURED, CHEST_TEXTURE, craftX, playerBlitY,
                 0.0F, (float) PLAYER_SECTION_V, 176, playerBlitHeight, 256, 256);
 
         int barTop = slotsY;
@@ -209,40 +220,38 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
 
     /** Tile a 176-wide container texture across a wider panel, keeping the left and right borders. */
     private void blitWide(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int srcV, int height, int destWidth) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, srcV, 7, height, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, srcV, 7, height, 256, 256);
         int mid = destWidth - 14;
         int cursor = x + 7;
         while (mid > 0) {
             int w = Math.min(18, mid);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, cursor, y, 7.0F, srcV, w, height, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, cursor, y, 7.0F, srcV, w, height, 256, 256);
             cursor += w;
             mid -= w;
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + destWidth - 7, y, 169.0F, srcV, 7, height, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x + destWidth - 7, y, 169.0F, srcV, 7, height, 256, 256);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -12566464, false);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        this.extractContents(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        this.extractContents(graphics);
         graphics.nextStratum();
-        this.recipeBook.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        this.recipeBook.extractRenderState(graphics);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                new net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground(this, graphics, mouseX, mouseY, partialTick));
+                new net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground(this, graphics));
         graphics.nextStratum();
-        this.extractCarriedItem(graphics, mouseX, mouseY);
-        this.extractTooltip(graphics, mouseX, mouseY);
-        this.recipeBook.extractTooltip(graphics, mouseX, mouseY, this.hoveredSlot);
+        this.extractCarriedItem(graphics);
     }
 
     @Override
-    protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractSlots(graphics, mouseX, mouseY);
-        this.recipeBook.extractGhostRecipe(graphics, true);
+    protected void extractSlots(GuiGraphicsExtractor graphics) {
+        super.extractSlots(graphics);
+        this.recipeBook.extractGhostRecipe(graphics, this.leftPos, this.topPos, true);
     }
 
     @Override
@@ -277,7 +286,7 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (menu.maxScrollRow() > 0) {
-            int newRow = Mth.clamp(menu.getScrollRow() - (int) Math.signum(scrollY), 0, menu.maxScrollRow());
+            int newRow = Math.clamp(menu.getScrollRow() - (int) Math.signum(scrollY), 0, menu.maxScrollRow());
             if (newRow != menu.getScrollRow()) {
                 menu.setScrollRow(newRow);
                 ClientPacketDistributor.sendToServer(new ConsoleScrollPacket(newRow));
@@ -315,8 +324,8 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
     }
 
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
-        boolean outside = super.hasClickedOutside(mx, my, xo, yo);
+    protected boolean hasClickedOutside(double mx, double my) {
+        boolean outside = super.hasClickedOutside(mx, my);
         // The book sits left of the crafting panel, not left of the wide storage panel.
         return this.recipeBook.hasClickedOutside(
                 mx, my,
@@ -327,9 +336,9 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int buttonNum, ContainerInput containerInput) {
-        super.slotClicked(slot, slotId, buttonNum, containerInput);
-        this.recipeBook.slotClicked(slot);
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput) {
+        super.slotClicked(slotWidget, slotId, buttonNum, containerInput);
+        this.recipeBook.slotClicked(slotWidget);
     }
 
     @Override
@@ -353,7 +362,7 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
         if (scrolling && menu.maxScrollRow() > 0) {
             int top = topPos + MegaCraftingConsoleMenu.NETWORK_SLOT_Y;
             int bottom = top + MegaCraftingConsoleMenu.VISIBLE_ROWS * 18;
-            scrollOffs = Mth.clamp((float) ((event.y() - top - 6.5) / (bottom - top)), 0f, 1f);
+            scrollOffs = Math.clamp((float) ((event.y() - top - 6.5) / (bottom - top)), 0f, 1f);
             int newRow = Math.round(scrollOffs * menu.maxScrollRow());
             if (newRow != menu.getScrollRow()) {
                 menu.setScrollRow(newRow);

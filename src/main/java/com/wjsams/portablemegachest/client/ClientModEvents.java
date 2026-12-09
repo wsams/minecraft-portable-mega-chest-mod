@@ -2,44 +2,48 @@ package com.wjsams.portablemegachest.client;
 
 import java.util.List;
 
+import com.mojang.serialization.MapCodec;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.PortableMegaChestMod;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(value = PortableMegaChestMod.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = PortableMegaChestMod.MOD_ID, value = Dist.CLIENT)
 public class ClientModEvents {
-    public ClientModEvents(ModContainer container) {
+    private static final DeferredClientRegister.MenuScreen MENU_SCREENS =
+            new DeferredClientRegister.MenuScreen(PortableMegaChestMod.MOD_ID);
+
+    private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =
+            DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, PortableMegaChestMod.MOD_ID);
+
+    public ClientModEvents(IEventBus modEventBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-    }
 
-    @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModRegistries.MEGA_CHEST_MENU.get(), MegaChestScreen::new);
-        event.register(ModRegistries.MEGA_CRAFTING_CONSOLE.get(), MegaCraftingConsoleScreen::new);
-    }
+        MENU_SCREENS.register(modEventBus);
+        ITEM_TINT_SOURCES.register(modEventBus);
 
-    @SubscribeEvent
-    public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(
-                Identifier.fromNamespaceAndPath(PortableMegaChestMod.MOD_ID, "tier_or_dye"),
-                MegaChestItemTint.MAP_CODEC);
+        MENU_SCREENS.registerScreen(ModRegistries.MEGA_CHEST_MENU, MegaChestScreen::new);
+        MENU_SCREENS.registerScreen(ModRegistries.MEGA_CRAFTING_CONSOLE, MegaCraftingConsoleScreen::new);
+        ITEM_TINT_SOURCES.register("tier_or_dye", () -> MegaChestItemTint.MAP_CODEC);
     }
 
     @SubscribeEvent
