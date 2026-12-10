@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "portablemegachest:mega_chest"
+    "portablemegachest:mega_chest",
+    "portablemegachest:mega_ender_chest"
   ]
 }

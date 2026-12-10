@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.config.ModConfig;
 
 import net.minecraft.core.Direction;
@@ -43,6 +44,23 @@ public class PortableMegaChestMod {
                     return null;
                 },
                 ModRegistries.MEGA_CHEST.get()
+        );
+
+        event.registerBlockEntity(
+                Capabilities.Item.BLOCK,
+                ModRegistries.MEGA_ENDER_CHEST_BE.get(),
+                (MegaEnderChestBlockEntity be, @Nullable Direction side) ->
+                        be.isLocked() ? null : be.getOwnerInventory()
+        );
+        event.registerBlock(
+                Capabilities.Item.BLOCK,
+                (level, pos, state, be, side) -> {
+                    if (be instanceof MegaEnderChestBlockEntity ender && !ender.isLocked()) {
+                        return ender.getOwnerInventory();
+                    }
+                    return null;
+                },
+                ModRegistries.MEGA_ENDER_CHEST.get()
         );
     }
 }

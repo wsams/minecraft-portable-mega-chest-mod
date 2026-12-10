@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "portablemegachest:block/mega_ender_chest",
+    "tints": [
+      {
+        "type": "portablemegachest:ender_diamond_or_dye"
+      }
+    ]
+  }
+}

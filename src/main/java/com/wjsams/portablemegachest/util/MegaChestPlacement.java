@@ -4,9 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import java.util.UUID;
+
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
+import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,6 +44,9 @@ public final class MegaChestPlacement {
      * @return {@code true} if the block and block entity were written
      */
     public static boolean placeFromItem(ServerLevel level, BlockPos pos, ItemStack stack, Direction facing) {
+        if (stack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
+            return placeEnderFromItem(level, pos, stack, facing, null);
+        }
         if (!stack.is(ModRegistries.MEGA_CHEST_ITEM.get())) {
             return false;
         }
@@ -61,6 +68,36 @@ public final class MegaChestPlacement {
             return false;
         }
         be.loadFromItem(stack);
+        return true;
+    }
+
+    /**
+     * Place a Mega Ender Chest terminal. Optional {@code owner} is stored for hopper access.
+     */
+    public static boolean placeEnderFromItem(
+            ServerLevel level, BlockPos pos, ItemStack stack, Direction facing, @Nullable UUID owner) {
+        if (!stack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
+            return false;
+        }
+        if (!level.isInValidBounds(pos) || !level.isLoaded(pos)) {
+            return false;
+        }
+
+        Direction horizontal = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
+        BlockState state = ModRegistries.MEGA_ENDER_CHEST.get().defaultBlockState()
+                .setValue(MegaEnderChestBlock.FACING, horizontal);
+
+        if (!level.setBlock(pos, state, Block.UPDATE_ALL)) {
+            return false;
+        }
+        if (!(level.getBlockEntity(pos) instanceof MegaEnderChestBlockEntity be)) {
+            level.removeBlock(pos, false);
+            return false;
+        }
+        be.loadFromItem(stack);
+        if (owner != null) {
+            be.setOwner(owner);
+        }
         return true;
     }
 

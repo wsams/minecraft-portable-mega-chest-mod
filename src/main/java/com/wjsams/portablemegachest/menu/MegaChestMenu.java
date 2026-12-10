@@ -10,12 +10,16 @@ import java.util.Map;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.storage.MegaEnderInventories;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -23,6 +27,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
@@ -50,7 +55,9 @@ public class MegaChestMenu extends AbstractContainerMenu {
 
     private final ItemStacksResourceHandler handler;
     private final ContainerLevelAccess access;
-    private final MegaChestBlockEntity blockEntity;
+    private final MegaLockHost lockHost;
+    private final Block validBlock;
+    private final boolean enderCloseSound;
     private final Player player;
     private int scrollRow;
     private String searchQuery = "";
@@ -69,13 +76,43 @@ public class MegaChestMenu extends AbstractContainerMenu {
     private int hasPasscodeFlag;
 
     public MegaChestMenu(int containerId, Inventory playerInv, MegaChestBlockEntity blockEntity) {
+        this(
+                containerId,
+                playerInv,
+                blockEntity.getInventory(),
+                blockEntity,
+                ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()),
+                ModRegistries.MEGA_CHEST.get(),
+                false);
+    }
+
+    public MegaChestMenu(
+            int containerId,
+            Inventory playerInv,
+            ItemStacksResourceHandler handler,
+            MegaLockHost lockHost,
+            ContainerLevelAccess access,
+            Block validBlock) {
+        this(containerId, playerInv, handler, lockHost, access, validBlock, validBlock == ModRegistries.MEGA_ENDER_CHEST.get());
+    }
+
+    private MegaChestMenu(
+            int containerId,
+            Inventory playerInv,
+            ItemStacksResourceHandler handler,
+            MegaLockHost lockHost,
+            ContainerLevelAccess access,
+            Block validBlock,
+            boolean enderCloseSound) {
         super(ModRegistries.MEGA_CHEST_MENU.get(), containerId);
-        this.blockEntity = blockEntity;
+        this.lockHost = lockHost;
         this.player = playerInv.player;
-        this.handler = blockEntity.getInventory();
-        this.access = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
+        this.handler = handler;
+        this.access = access;
+        this.validBlock = validBlock;
+        this.enderCloseSound = enderCloseSound;
         this.scrollRow = 0;
-        this.hasPasscodeFlag = blockEntity.hasPasscode() ? 1 : 0;
+        this.hasPasscodeFlag = lockHost.hasPasscode() ? 1 : 0;
         Arrays.fill(clientView, ItemStack.EMPTY);
 
         addDataSlot(new DataSlot() {
@@ -115,7 +152,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
         addDataSlot(new DataSlot() {
             @Override
             public int get() {
-                return blockEntity.hasPasscode() ? 1 : 0;
+                return lockHost.hasPasscode() ? 1 : 0;
             }
 
             @Override
@@ -141,6 +178,22 @@ public class MegaChestMenu extends AbstractContainerMenu {
         int savedSlots = buf.readableBytes() > 0 ? buf.readVarInt() : -1;
         boolean hasPasscode = buf.readableBytes() > 0 && buf.readBoolean();
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
+        ContainerLevelAccess access = ContainerLevelAccess.create(playerInv.player.level(), pos);
+        if (be instanceof MegaEnderChestBlockEntity ender) {
+            if (hasPasscode && !ender.hasPasscode()) {
+                ender.applyLock(new MegaLock("?", false));
+            }
+            int slots = savedSlots > 0 ? savedSlots : MegaEnderInventories.slotCount();
+            ItemStacksResourceHandler clientHandler = new ItemStacksResourceHandler(slots);
+            return new MegaChestMenu(
+                    containerId,
+                    playerInv,
+                    clientHandler,
+                    ender,
+                    access,
+                    ModRegistries.MEGA_ENDER_CHEST.get(),
+                    true);
+        }
         if (be instanceof MegaChestBlockEntity mega) {
             if (savedSlots > 0) {
                 mega.ensureSlotCount(savedSlots);
@@ -160,12 +213,8 @@ public class MegaChestMenu extends AbstractContainerMenu {
         return handler;
     }
 
-    public MegaChestBlockEntity getBlockEntity() {
-        return blockEntity;
-    }
-
     public boolean isClientSide() {
-        return blockEntity.getLevel() != null && blockEntity.getLevel().isClientSide();
+        return player.level().isClientSide();
     }
 
     public ItemStack getClientView(int localIndex) {
@@ -198,7 +247,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
     }
 
     public boolean hasPasscode() {
-        return isClientSide() ? hasPasscodeFlag != 0 : blockEntity.hasPasscode();
+        return isClientSide() ? hasPasscodeFlag != 0 : lockHost.hasPasscode();
     }
 
     public void lockChest(String code) {
@@ -208,7 +257,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        if (!blockEntity.lockWith(code)) {
+        if (!lockHost.lockWith(code)) {
             serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.lock.need_code"));
             return;
         }
@@ -221,7 +270,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
         if (isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        blockEntity.clearLock();
+        lockHost.clearLock();
         hasPasscodeFlag = 0;
         serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.lock.cleared"));
         broadcastChanges();
@@ -394,13 +443,27 @@ public class MegaChestMenu extends AbstractContainerMenu {
             handler.set(i, ItemResource.of(stack), stack.getCount());
         }
         rebuildView();
-        blockEntity.setChanged();
+        lockHost.markStorageChanged();
         broadcastChanges();
     }
 
     @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (!player.level().isClientSide()) {
+            access.execute((level, pos) -> level.playSound(
+                    null,
+                    pos,
+                    enderCloseSound ? SoundEvents.ENDER_CHEST_CLOSE : SoundEvents.CHEST_CLOSE,
+                    SoundSource.BLOCKS,
+                    0.5F,
+                    player.getRandom().nextFloat() * 0.1F + 0.9F));
+        }
+    }
+
+    @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, ModRegistries.MEGA_CHEST.get());
+        return stillValid(access, player, validBlock);
     }
 
     @Override

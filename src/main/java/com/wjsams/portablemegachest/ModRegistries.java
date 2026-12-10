@@ -4,13 +4,16 @@ import java.util.function.Supplier;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
+import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaChestMap;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.item.MegaChestMapItem;
+import com.wjsams.portablemegachest.item.MegaEnderChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 
@@ -89,6 +92,23 @@ public final class ModRegistries {
                             DataComponents.BLOCK_STATE,
                             MegaChestItem.stateFor(MegaChestWood.OAK, MegaChestTier.GOLD)));
 
+    public static final DeferredBlock<MegaEnderChestBlock> MEGA_ENDER_CHEST = BLOCKS.registerBlock(
+            "mega_ender_chest",
+            MegaEnderChestBlock::new,
+            props -> props.mapColor(MapColor.COLOR_BLACK)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .strength(2.5F, MegaEnderChestBlock.BLAST_RESISTANCE)
+                    .sound(SoundType.STONE)
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    .noOcclusion());
+
+    public static final DeferredItem<MegaEnderChestItem> MEGA_ENDER_CHEST_ITEM = ITEMS.registerItem(
+            "mega_ender_chest",
+            props -> new MegaEnderChestItem(MEGA_ENDER_CHEST.get(), props),
+            props -> props.stacksTo(1)
+                    .fireResistant()
+                    .component(MEGA_LOCK.get(), MegaLock.EMPTY));
+
     public static final DeferredItem<MegaChestCompassItem> MEGA_CHEST_COMPASS = ITEMS.registerItem(
             "mega_chest_compass",
             MegaChestCompassItem::new,
@@ -104,6 +124,10 @@ public final class ModRegistries {
             BLOCK_ENTITY_TYPES.register("mega_chest",
                     () -> new BlockEntityType<>(MegaChestBlockEntity::new, MEGA_CHEST.get()));
 
+    public static final Supplier<BlockEntityType<MegaEnderChestBlockEntity>> MEGA_ENDER_CHEST_BE =
+            BLOCK_ENTITY_TYPES.register("mega_ender_chest",
+                    () -> new BlockEntityType<>(MegaEnderChestBlockEntity::new, MEGA_ENDER_CHEST.get()));
+
     public static final Supplier<MenuType<MegaChestMenu>> MEGA_CHEST_MENU = MENUS.register("mega_chest",
             () -> IMenuTypeExtension.create(MegaChestMenu::fromNetwork));
 
@@ -118,6 +142,7 @@ public final class ModRegistries {
                     .displayItems((params, output) -> {
                         output.accept(MEGA_CHEST_COMPASS.get().getDefaultInstance());
                         output.accept(MEGA_CHEST_MAP_ITEM.get().getDefaultInstance());
+                        output.accept(MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance());
                         // Compact tab: each tier in oak, plus every wood in gold.
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(stack(MegaChestWood.OAK, tier));

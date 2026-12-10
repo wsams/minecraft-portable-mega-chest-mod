@@ -60,9 +60,11 @@ public class MegaChestMapItem extends MapItem {
             GlobalPos target = bound.target();
             if (target.dimension() == level.dimension()) {
                 BlockPos pos = target.pos();
-                if (level.isInWorldBounds(pos) && level.isLoaded(pos)
-                        && !level.getBlockState(pos).is(ModRegistries.MEGA_CHEST.get())) {
-                    clearBinding(stack);
+                if (level.isInWorldBounds(pos) && level.isLoaded(pos)) {
+                    var at = level.getBlockState(pos);
+                    if (!at.is(ModRegistries.MEGA_CHEST.get()) && !at.is(ModRegistries.MEGA_ENDER_CHEST.get())) {
+                        clearBinding(stack);
+                    }
                 }
             }
         }
@@ -91,7 +93,7 @@ public class MegaChestMapItem extends MapItem {
 
     /** Bind this map to a Mega Chest. Called from the block interaction path. */
     public static InteractionResult bindToChest(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack) {
-        if (!state.is(ModRegistries.MEGA_CHEST.get())) {
+        if (!state.is(ModRegistries.MEGA_CHEST.get()) && !state.is(ModRegistries.MEGA_ENDER_CHEST.get())) {
             return InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel serverLevel)) {

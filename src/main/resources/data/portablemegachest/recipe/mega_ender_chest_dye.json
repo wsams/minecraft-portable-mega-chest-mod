@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_dye",
+  "category": "misc",
+  "group": "dyed_mega_ender_chest",
+  "dye": "#minecraft:dyes",
+  "target": "portablemegachest:mega_ender_chest",
+  "result": {
+    "id": "portablemegachest:mega_ender_chest"
+  }
+}
