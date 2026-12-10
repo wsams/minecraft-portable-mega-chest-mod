@@ -29,6 +29,12 @@ A NeoForge mod that adds tiers of oversized chest you can place, pick up, and ca
 </p>
 
 <p align="center">
+  <img src="branding/in-game-mega-ender-chest.jpg" alt="Portable Mega Ender Chest on a beach with portal particles" width="720" />
+  <br />
+  <em>Mega Ender Chest — obsidian body, diamond trim, and ender portal particles</em>
+</p>
+
+<p align="center">
   <img src="branding/in-game-open-chest-view.png" alt="Mega Chest GUI with search, sort, fill meter, and passcode lock" width="480" />
   <br />
   <em>Open GUI — fill meter, search, sort, scrolling inventory, and passcode lock</em>
