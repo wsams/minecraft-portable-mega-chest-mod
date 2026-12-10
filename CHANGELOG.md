@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.10.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.9.0...v1.10.0) (2026-12-10)
+
+
+### Features
+
+* add Portable Mega Ender Chest with crafting-console support ([a342f62](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/a342f62516ada8fe24b28b269585b17e4d99c096))
+
 # [1.9.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.8.0...v1.9.0) (2026-12-10)
 
 
