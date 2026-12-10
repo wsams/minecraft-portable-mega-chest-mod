@@ -149,13 +149,22 @@ Craft a **Mega Chest Map** to share a chest’s location like a treasure map:
 
 ## Death recovery
 
-If you die while carrying Mega Chests (and `keepInventory` is off):
+If you die while carrying Mega Chests (and the `keepInventory` gamerule is **off**):
 
-- Each Mega Chest is **placed** on a safe nearby block near the death site (solid support, not in lava/fire/void) instead of dropping as an item.
-- You respawn with **one bound Mega Chest Map per placed chest** already in your inventory, so you can navigate back from your bed.
-- All other items still drop at the death site as usual — only Mega Chests are handled specially.
-- Chat reports placed chest coordinates; if no safe spot exists, that chest falls back to an item drop (no map for it).
-- Locked/unlocked state and contents are preserved. Toggle with synced config `deathPlaceChests` (default `true`).
+1. Each Mega Chest is **removed from normal death drops** and **placed** on a safe block near where you died.
+2. When you respawn (bed, world spawn, etc.), you get **one bound Mega Chest Map per successfully placed chest** in your inventory — hold it like a treasure map to find your way back.
+3. Everything else you were carrying still drops at the death site as usual.
+
+**Safe placement** means: replaceable space (air or water is fine), solid support underneath, and **not** lava, fire, or the void. Magma blocks count as valid floors. The search checks nearby spots within a short radius.
+
+**Notes:**
+
+- One map per chest you died with (if that chest could be placed).
+- Locked / unlocked state, contents, dye, wood, and tier are preserved on the placed chest.
+- Chat reports the placed coordinates on success.
+- If no safe spot is found for a chest, that chest falls back to dropping as an item (still blast/lava-proof) and **no map** is created for it.
+- With `keepInventory` on, nothing special happens — chests stay in your inventory like any other item.
+- Servers can disable this with synced config `deathPlaceChests` (default `true`).
 
 ## Networking
 
@@ -205,7 +214,7 @@ The Mega Chest is built to keep your stuff:
 - **Piston-proof** — pistons can’t push or pull it
 - **Fire / lava safe** — the block won’t burn; the item won’t burn or get blown up on the ground
 - **Creative-safe** — breaking in creative still drops the filled chest instead of voiding it
-- **Death-place** — dying with a Mega Chest plants it nearby and drops a bound map (see Death recovery)
+- **Death-place** — dying with a Mega Chest plants it nearby; you respawn with a bound map (see Death recovery)
 
 You can still break it on purpose (or sneak + empty hand) to pick it up with everything inside.
 
