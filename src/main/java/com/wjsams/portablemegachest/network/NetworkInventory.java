@@ -24,7 +24,7 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * Flat view over all Mega Chests in a {@link MegaChestNetwork}.
  * Absolute index walks chests in BlockPos order, local slots 0..size-1 each.
  */
-public final class NetworkInventory {
+public final class NetworkInventory implements ConsoleStorage {
     public record SlotRef(MegaChestBlockEntity chest, int localSlot) {}
 
     private final MegaChestNetwork network;
@@ -113,7 +113,8 @@ public final class NetworkInventory {
                 if (!handler.isValid(ref.localSlot, ItemResource.of(remaining))) {
                     continue;
                 }
-                if (remaining.is(ModRegistries.MEGA_CHEST_ITEM.get())) {
+                if (remaining.is(ModRegistries.MEGA_CHEST_ITEM.get())
+                        || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
                     continue;
                 }
                 int max = Math.min(remaining.getMaxStackSize(),
@@ -275,6 +276,7 @@ public final class NetworkInventory {
         return stock;
     }
 
+    @Override
     public int filledSlots() {
         int filled = 0;
         for (int i = 0; i < slots.size(); i++) {
@@ -283,6 +285,11 @@ public final class NetworkInventory {
             }
         }
         return filled;
+    }
+
+    @Override
+    public int terminalCount() {
+        return network.chestCount();
     }
 
     /**
@@ -309,7 +316,8 @@ public final class NetworkInventory {
         nonEmpty.sort(Comparator
                 .comparing((Integer i) -> getStack(i).typeHolder().getRegisteredName())
                 .thenComparing(i -> getStack(i).getHoverName().getString())
-                .thenComparing(i -> getStack(i).getCount(), Comparator.reverseOrder()));
+                .thenComparing(i -> getStack(i).getCount(), Comparator.reverseOrder())
+                .thenComparingInt(i -> i));
         List<Integer> view = new ArrayList<>(nonEmpty.size() + empty.size());
         view.addAll(nonEmpty);
         if (query.isEmpty()) {

@@ -6,12 +6,16 @@ import java.util.Locale;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.network.ConsoleStockPacket;
+import com.wjsams.portablemegachest.network.ConsoleStorage;
+import com.wjsams.portablemegachest.network.HandlerConsoleStorage;
 import com.wjsams.portablemegachest.network.MegaChestNetwork;
 import com.wjsams.portablemegachest.network.NetworkInventory;
+import com.wjsams.portablemegachest.storage.MegaEnderInventories;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.recipebook.PlaceRecipeHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -75,9 +79,10 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
     public static final int NETWORK_SLOT_START = CRAFT_SLOT_END;
     public static final int NETWORK_SLOT_END = NETWORK_SLOT_START + VISIBLE_SLOTS;
 
-    private final NetworkInventory network;
+    private final ConsoleStorage network;
     private final ContainerLevelAccess access;
     private final Player player;
+    private final boolean enderConsole;
     private int scrollRow;
     private String searchQuery = "";
     private int[] viewIndices = new int[0];
@@ -91,10 +96,16 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
     private boolean placingRecipe;
 
     public MegaCraftingConsoleMenu(int containerId, Inventory playerInv, MegaChestNetwork net) {
+        this(containerId, playerInv, new NetworkInventory(net),
+                ContainerLevelAccess.create(net.level(), net.openedFrom()), false);
+    }
+
+    public MegaCraftingConsoleMenu(int containerId, Inventory playerInv, ConsoleStorage storage, ContainerLevelAccess access, boolean enderConsole) {
         super(ModRegistries.MEGA_CRAFTING_CONSOLE.get(), containerId, 3, 3);
         this.player = playerInv.player;
-        this.network = new NetworkInventory(net);
-        this.access = ContainerLevelAccess.create(net.level(), net.openedFrom());
+        this.network = storage;
+        this.access = access;
+        this.enderConsole = enderConsole;
         Arrays.fill(clientView, ItemStack.EMPTY);
 
         addDataSlot(new DataSlot() {
@@ -166,6 +177,29 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
 
     public static MegaCraftingConsoleMenu fromNetwork(int containerId, Inventory playerInv, RegistryFriendlyByteBuf buf) {
         BlockPos tablePos = buf.readBlockPos();
+        boolean ender = buf.readBoolean();
+        if (ender) {
+            int slots = buf.readVarInt();
+            if (slots <= 0) {
+                slots = MegaEnderInventories.slotCount();
+            }
+            // Client uses an empty handler; slot contents sync through the visible window.
+            HandlerConsoleStorage storage = new HandlerConsoleStorage(
+                    new net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler(slots),
+                    () -> 0,
+                    1);
+            MegaCraftingConsoleMenu menu = new MegaCraftingConsoleMenu(
+                    containerId,
+                    playerInv,
+                    storage,
+                    ContainerLevelAccess.create(playerInv.player.level(), tablePos),
+                    true);
+            // Open payload carries initial recipe-book stock (avoids ConsoleStockPacket race).
+            if (buf.readableBytes() > 0) {
+                menu.setClientCraftingStock(ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buf));
+            }
+            return menu;
+        }
         // Prefer the server's membership list so client capacity matches face-adjacent discovery.
         int members = buf.readVarInt();
         if (members < 0 || members > 64) {
@@ -178,7 +212,11 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
         MegaChestNetwork net = members == 0
                 ? MegaChestNetwork.discoverFrom(playerInv.player.level(), tablePos)
                 : MegaChestNetwork.fromMembers(playerInv.player.level(), tablePos, chests);
-        return new MegaCraftingConsoleMenu(containerId, playerInv, net);
+        MegaCraftingConsoleMenu menu = new MegaCraftingConsoleMenu(containerId, playerInv, net);
+        if (buf.readableBytes() > 0) {
+            menu.setClientCraftingStock(ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buf));
+        }
+        return menu;
     }
 
     public boolean isClientSide() {
@@ -240,7 +278,8 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
 
     public boolean mayPlaceAbsolute(int absoluteIndex, ItemStack stack) {
         return network.mayPlace(absoluteIndex, stack)
-                && !stack.is(ModRegistries.MEGA_CHEST_ITEM.get());
+                && !stack.is(ModRegistries.MEGA_CHEST_ITEM.get())
+                && !stack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get());
     }
 
     public int maxScrollRow() {
@@ -283,7 +322,7 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
         this.filledSlots = network.filledSlots();
         // Same source as a single-chest GUI: each member's inventory handler size.
         this.totalCapacity = network.size();
-        this.chestCount = network.network().chestCount();
+        this.chestCount = network.terminalCount();
     }
 
     private void rebuildView() {
@@ -377,20 +416,47 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
             boolean useMaxItems, boolean allowDroppingItemsToClear, RecipeHolder<?> recipe, ServerLevel level, Inventory inventory) {
         @SuppressWarnings("unchecked")
         RecipeHolder<CraftingRecipe> typed = (RecipeHolder<CraftingRecipe>) recipe;
+        // Free player-inv space first so top-up from storage can land, then place.
+        returnCraftGridToStorage(inventory);
         topUpPlayerFromNetwork(typed, useMaxItems);
-        return super.handlePlacement(useMaxItems, allowDroppingItemsToClear, recipe, level, inventory);
+        RecipeBookMenu.PostPlaceAction action =
+                super.handlePlacement(useMaxItems, allowDroppingItemsToClear, recipe, level, inventory);
+        // If vanilla placement still only ghosted (full inv / race), pull storage straight into the grid.
+        if (action == RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE) {
+            if (placeRecipeFromNetwork(typed, useMaxItems)) {
+                return RecipeBookMenu.PostPlaceAction.NOTHING;
+            }
+        }
+        return action;
     }
 
     private int countInPlayer(Ingredient ingredient) {
         Inventory inv = player.getInventory();
         int have = 0;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
+        for (ItemStack stack : inv.getNonEquipmentItems()) {
             if (!stack.isEmpty() && ingredient.test(stack)) {
                 have += stack.getCount();
             }
         }
         return have;
+    }
+
+    /** Move craft-grid items back into player inventory, then console storage. */
+    private void returnCraftGridToStorage(Inventory inventory) {
+        for (int i = 0; i < this.craftSlots.getContainerSize(); i++) {
+            ItemStack stack = this.craftSlots.removeItemNoUpdate(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            inventory.placeItemBackInInventory(stack, false, Prediction.SERVER_ONLY);
+            if (!stack.isEmpty()) {
+                ItemStack leftover = network.insert(stack);
+                if (!leftover.isEmpty()) {
+                    player.drop(leftover, false, Prediction.SERVER_ONLY);
+                }
+            }
+        }
+        this.resultSlots.clearContent();
     }
 
     private void topUpPlayerFromNetwork(RecipeHolder<CraftingRecipe> recipe, boolean useMaxItems) {
@@ -428,7 +494,8 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
                     break;
                 }
                 int before = extracted.getCount();
-                inv.add(extracted);
+                // Drops leftover at the player's feet if the inventory is completely full.
+                inv.placeItemBackInInventory(extracted, false, Prediction.SERVER_ONLY);
                 int placed = before - extracted.getCount();
                 if (!extracted.isEmpty()) {
                     network.insert(extracted);
@@ -441,6 +508,107 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
         }
     }
 
+    /**
+     * Last-resort placement: put ingredients into the 3×3 directly from player inv, then console storage.
+     * Used when {@link #topUpPlayerFromNetwork} could not free enough player-inventory space.
+     */
+    private boolean placeRecipeFromNetwork(RecipeHolder<CraftingRecipe> recipe, boolean useMaxItems) {
+        PlacementInfo info = recipe.value().placementInfo();
+        if (info.isImpossibleToPlace()) {
+            return false;
+        }
+        List<Ingredient> ingredients = info.ingredients();
+        if (ingredients.isEmpty()) {
+            return false;
+        }
+
+        StackedItemContents available = new StackedItemContents();
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+            if (!stack.isEmpty() && Inventory.isUsableForCrafting(stack)) {
+                available.accountStack(stack, stack.getCount());
+            }
+        }
+        for (ItemStack stack : network.craftingStock()) {
+            if (!stack.isEmpty() && Inventory.isUsableForCrafting(stack)) {
+                available.accountStack(stack, stack.getCount());
+            }
+        }
+        if (!available.canCraft(recipe.value(), null)) {
+            return false;
+        }
+
+        final int amount;
+        if (useMaxItems) {
+            amount = Math.max(1, available.getBiggestCraftableStack(recipe.value(), null));
+        } else {
+            amount = 1;
+        }
+
+        beginPlacingRecipe();
+        try {
+            returnCraftGridToStorage(player.getInventory());
+            List<Slot> inputSlots = getInputGridSlots();
+            PlaceRecipeHelper.placeRecipe(
+                    getGridWidth(),
+                    getGridHeight(),
+                    recipe.value(),
+                    info.slotsToIngredientIndex(),
+                    (ingredientIndex, gridIndex, gridXPos, gridYPos) -> {
+                        if (ingredientIndex == null || ingredientIndex == PlacementInfo.EMPTY_SLOT) {
+                            return;
+                        }
+                        if (ingredientIndex < 0 || ingredientIndex >= ingredients.size()) {
+                            return;
+                        }
+                        Ingredient ingredient = ingredients.get(ingredientIndex);
+                        Slot target = inputSlots.get(gridIndex);
+                        int need = amount;
+                        while (need > 0) {
+                            ItemStack taken = takeOneIngredient(ingredient);
+                            if (taken.isEmpty()) {
+                                break;
+                            }
+                            ItemStack existing = target.getItem();
+                            if (existing.isEmpty()) {
+                                target.set(taken);
+                            } else if (ItemStack.isSameItemSameComponents(existing, taken)) {
+                                existing.grow(taken.getCount());
+                                target.setChanged();
+                            } else {
+                                network.insert(taken);
+                                break;
+                            }
+                            need -= taken.getCount();
+                        }
+                    });
+            return !this.craftSlots.isEmpty();
+        } finally {
+            // Outside AbstractCraftingMenu's place path — update the result ourselves.
+            if (player.level() instanceof ServerLevel serverLevel) {
+                finishPlacingRecipe(serverLevel, recipe);
+            } else {
+                this.placingRecipe = false;
+            }
+        }
+    }
+
+    private ItemStack takeOneIngredient(Ingredient ingredient) {
+        Inventory inv = player.getInventory();
+        var items = inv.getNonEquipmentItems();
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack stack = items.get(i);
+            if (!stack.isEmpty() && ingredient.test(stack) && Inventory.isUsableForCrafting(stack)) {
+                return inv.removeItem(i, 1);
+            }
+        }
+        ItemStack fromNetwork = network.extractMatching(ingredient, 1);
+        if (!fromNetwork.isEmpty() && !Inventory.isUsableForCrafting(fromNetwork)) {
+            network.insert(fromNetwork);
+            return ItemStack.EMPTY;
+        }
+        return fromNetwork;
+    }
+
     @Override
     public void removed(Player player) {
         super.removed(player);
@@ -449,7 +617,10 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(this.access, player, Blocks.CRAFTING_TABLE) && network.network().chestCount() > 0;
+        if (!stillValid(this.access, player, Blocks.CRAFTING_TABLE)) {
+            return false;
+        }
+        return enderConsole || network.terminalCount() > 0;
     }
 
     @Override

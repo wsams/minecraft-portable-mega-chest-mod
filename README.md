@@ -91,9 +91,19 @@ Shaped crafting (any tier). Use planks of **one** type (the wood body matches th
   <img src="branding/recipe-mega-chest.png" alt="Crafting recipe for a Mega Chest: planks in the four corners, copper ingots on the four edges, and a chest in the center. Swap the copper for iron, gold, emerald, diamond, or netherite for other tiers, and use any single plank type for the wood." width="358" />
 </p>
 
+### Mega Ender Chest
+
+Shaped crafting: **obsidian** in the four corners, **diamonds** on the four edges (cross), and an **ender chest** in the center. Obsidian body with diamond-colored trim (dyeable). Capacity matches the diamond Mega Chest tier (config `diamondSlots`).
+
+```
+O D O
+D E D
+O D O
+```
+
 ## Coloring
 
-Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the plank wood and tier stay put. Color stays when you place or pick it up. Contents are kept when you dye it.
+Craft a Mega Chest (or Mega Ender Chest) with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the plank wood and tier stay put on Mega Chests. Color stays when you place or pick it up. Mega Chest contents are kept when you dye it; Mega Ender contents live in your personal storage, not on the item.
 
 <p align="center">
   <img src="branding/recipe-dye-map.png" alt="Crafting recipe to dye a Mega Chest: place the Mega Chest in the crafting grid with any dye beside it. The output is the same chest with dyed metal trim." width="358" />
@@ -108,8 +118,18 @@ Craft a Mega Chest with any **dye** (same idea as leather armor). Only the metal
 - **Sort** — use the Sort button in the GUI (also merges identical stacks up to normal stack limits).
 - **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
 - **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only, not the whole network), unless the chest is locked.
+- **Sounds** — Mega Chests open/close like a normal chest; Mega Ender Chests use ender-chest sounds and portal particles (with diamond-tint dust).
 
-You can’t put a Mega Chest inside another Mega Chest.
+You can’t put a Mega Chest or Mega Ender Chest inside either inventory.
+
+## Mega Ender Chest
+
+Like a vanilla ender chest, but mega-sized: **every Mega Ender Chest you open shows your same personal inventory** (across dimensions). The item never carries contents — pick up/break drops an empty terminal.
+
+- **Not networked** with other Mega Ender Chests or with wood Mega Chests (no multi-chest BFS merge).
+- **Crafting table** — if a table has no Mega Chest network but is face-adjacent to an unlocked Mega Ender Chest, it opens a console against **your** mega-ender inventory (same craft/search/sort flow).
+- **Hoppers** — use the **placer’s** mega-ender inventory (owner UUID stored on place). Locked terminals block hoppers.
+- **Lock / compass / map / death-place** — same as Mega Chests; death placement sets you as owner.
 
 ## Lock / passcode
 
@@ -130,8 +150,8 @@ Craft a **Mega Chest Compass** to find a chest again after a long trip:
   <img src="branding/recipe-mega-chest-compass.png" alt="Crafting recipe for a Mega Chest Compass: a compass in the center with copper ingots on the four edges (top, bottom, left, and right). The four corners are empty." width="357" />
 </p>
 
-- Right-click a placed Mega Chest with the compass to bind it (works on locked chests too). The needle points there in the same dimension.
-- Right-click another Mega Chest to rebind. Tooltip shows the bound coords.
+- Right-click a placed Mega Chest or Mega Ender Chest with the compass to bind it (works on locked chests too). The needle points there in the same dimension.
+- Right-click another chest to rebind. Tooltip shows the bound coords.
 - If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the compass.
 
 ## Tracker map
@@ -142,16 +162,16 @@ Craft a **Mega Chest Map** to share a chest’s location like a treasure map:
   <img src="branding/recipe-mega-chest-key.png" alt="Crafting recipe for a Mega Chest Map: an empty map in the center with copper ingots on the four edges (top, bottom, left, and right). The four corners are empty." width="356" />
 </p>
 
-- Right-click a placed Mega Chest with the map to lock it (works on locked chests too). The map centers on that chest with a red X, frozen like a treasure map.
-- Right-click another Mega Chest to rebind. Tooltip shows the bound coords.
+- Right-click a placed Mega Chest or Mega Ender Chest with the map to lock it (works on locked chests too). The map centers on that chest with a red X, frozen like a treasure map.
+- Right-click another chest to rebind. Tooltip shows the bound coords.
 - Give the bound map to other players; they can hold it like a normal filled map to find the chest.
 - If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the map.
 
 ## Death recovery
 
-If you die while carrying Mega Chests (and the `keepInventory` gamerule is **off**):
+If you die while carrying Mega Chests or Mega Ender Chests (and the `keepInventory` gamerule is **off**):
 
-1. Each Mega Chest is **removed from normal death drops** and **placed** on a safe block near where you died.
+1. Each chest is **removed from normal death drops** and **placed** on a safe block near where you died (Mega Ender terminals are owned by you for hoppers; contents stay in personal storage).
 2. When you respawn (bed, world spawn, etc.), you get **one bound Mega Chest Map per successfully placed chest** in your inventory — hold it like a treasure map to find your way back.
 3. Everything else you were carrying still drops at the death site as usual.
 
@@ -175,7 +195,8 @@ Mega Chests of any tier or wood link into a **storage network** when they share 
 - **Insert via the console** — deposits into the pooled network in fill order (stable chest position order). Items do not travel through intermediate chests.
 - **Craft / recipe book** — the book counts your inventory and the whole network. Placing a recipe pulls from your inventory first, then from the network.
 - **Cap** — default **32** Mega Chests per network (config `maxNetworkSize`, range 1–64). Crafting tables do not count toward the cap.
-- Vanilla crafting tables with **no** path to a Mega Chest stay vanilla.
+- Vanilla crafting tables with **no** path to a Mega Chest stay vanilla — unless a Mega Ender Chest is face-adjacent, in which case the table opens your mega-ender console instead.
+- Mega Ender Chests never join this BFS network.
 
 Example: `Mega Chest | Crafting Table | Mega Chest` is one network. Opening either chest is local; opening the table (or another table on the same net) shows the combined pool.
 

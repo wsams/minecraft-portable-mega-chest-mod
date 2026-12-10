@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "mega_ender_chest",
+  "pattern": [
+    "ODO",
+    "DED",
+    "ODO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "D": "minecraft:diamond",
+    "E": "minecraft:ender_chest"
+  },
+  "result": {
+    "id": "portablemegachest:mega_ender_chest",
+    "count": 1
+  }
+}

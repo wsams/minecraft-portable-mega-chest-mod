@@ -8,6 +8,7 @@ import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.config.ModConfig;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
+import com.wjsams.portablemegachest.menu.MegaLockHost;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jspecify.annotations.Nullable;
 
-public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
+public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, MegaLockHost {
     private ItemStacksResourceHandler inventory;
     private int slotCount;
     private int dyeColor = -1; // -1 = undyed
@@ -62,9 +63,15 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
                 if (resource.isEmpty()) {
                     return true;
                 }
-                return !resource.is(ModRegistries.MEGA_CHEST_ITEM.get());
+                return !resource.is(ModRegistries.MEGA_CHEST_ITEM.get())
+                        && !resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get());
             }
         };
+    }
+
+    @Override
+    public void markStorageChanged() {
+        setChanged();
     }
 
     public ItemStacksResourceHandler getInventory() {
@@ -83,6 +90,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         return locked && hasPasscode();
     }
 
+    @Override
     public boolean hasPasscode() {
         return !passcode.isEmpty();
     }
@@ -103,6 +111,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
      * Set or keep the passcode and lock. Empty {@code newCode} reuses the existing passcode.
      * Returns false if there is nothing to lock with.
      */
+    @Override
     public boolean lockWith(String newCode) {
         String normalized = MegaLock.normalize(newCode);
         if (!normalized.isEmpty()) {
@@ -116,6 +125,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
+    @Override
     public void clearLock() {
         passcode = "";
         locked = false;

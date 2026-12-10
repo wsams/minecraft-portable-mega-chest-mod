@@ -13,6 +13,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -217,6 +219,9 @@ public class MegaChestBlock extends BaseEntityBlock {
     }
 
     private static void openChest(ServerPlayer serverPlayer, MegaChestBlockEntity be, BlockPos pos) {
+        serverPlayer.level().playSound(
+                null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F,
+                serverPlayer.getRandom().nextFloat() * 0.1F + 0.9F);
         serverPlayer.openMenu(be, buf -> {
             buf.writeBlockPos(pos);
             buf.writeVarInt(be.getSlotCount());

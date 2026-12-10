@@ -6,7 +6,9 @@ import com.mojang.serialization.MapCodec;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.PortableMegaChestMod;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
+import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
@@ -44,6 +46,7 @@ public class ClientModEvents {
         MENU_SCREENS.registerScreen(ModRegistries.MEGA_CHEST_MENU, MegaChestScreen::new);
         MENU_SCREENS.registerScreen(ModRegistries.MEGA_CRAFTING_CONSOLE, MegaCraftingConsoleScreen::new);
         ITEM_TINT_SOURCES.register("tier_or_dye", () -> MegaChestItemTint.MAP_CODEC);
+        ITEM_TINT_SOURCES.register("ender_diamond_or_dye", () -> MegaEnderChestItemTint.MAP_CODEC);
     }
 
     @SubscribeEvent
@@ -63,5 +66,21 @@ public class ClientModEvents {
             }
         };
         event.register(List.of(tint), ModRegistries.MEGA_CHEST.get());
+
+        BlockTintSource enderTint = new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return MegaChestTier.DIAMOND.defaultColor();
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                if (level.getBlockEntity(pos) instanceof MegaEnderChestBlockEntity be) {
+                    return be.getTintColor();
+                }
+                return MegaChestTier.DIAMOND.defaultColor();
+            }
+        };
+        event.register(List.of(enderTint), ModRegistries.MEGA_ENDER_CHEST.get());
     }
 }
