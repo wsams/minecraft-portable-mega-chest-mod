@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.10.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.9.0-beta.1...v1.10.0-beta.1) (2026-12-10)
+
+
+### Features
+
+* place Mega Chests on death and restore bound maps on respawn ([1797a6c](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/1797a6c88918c327e59b2a300664f93de4fdc7ff))
+
 # [1.9.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.8.0-beta.1...v1.9.0-beta.1) (2026-12-09)
 
 
