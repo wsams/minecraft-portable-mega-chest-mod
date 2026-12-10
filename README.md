@@ -95,11 +95,9 @@ Shaped crafting (any tier). Use planks of **one** type (the wood body matches th
 
 Shaped crafting: **obsidian** in the four corners, **diamonds** on the four edges (cross), and an **ender chest** in the center. Obsidian body with diamond-colored trim (dyeable). Capacity matches the diamond Mega Chest tier (config `diamondSlots`).
 
-```
-O D O
-D E D
-O D O
-```
+<p align="center">
+  <img src="branding/recipe-mega-ender-chest.png" alt="Crafting recipe for a Mega Ender Chest: obsidian in the four corners, diamonds on the four edges, and an ender chest in the center." width="358" />
+</p>
 
 ## Coloring
 
