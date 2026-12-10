@@ -42,6 +42,16 @@ public final class ModConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Death behavior.").push("death");
+    }
+
+    public static final ModConfigSpec.BooleanValue DEATH_PLACE_CHESTS = BUILDER
+            .comment(
+                    "When a player dies carrying Mega Chests, place them on a safe nearby block and put one bound Mega Chest Map per chest into their inventory on respawn. Other death drops are unchanged. If no safe spot is found, that chest still drops as an item. Default true.")
+            .define("deathPlaceChests", true);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
@@ -61,5 +71,9 @@ public final class ModConfig {
 
     public static int maxNetworkSize() {
         return MAX_NETWORK_SIZE.getAsInt();
+    }
+
+    public static boolean deathPlaceChests() {
+        return DEATH_PLACE_CHESTS.getAsBoolean();
     }
 }

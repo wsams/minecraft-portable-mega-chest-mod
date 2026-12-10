@@ -147,6 +147,16 @@ Craft a **Mega Chest Map** to share a chest’s location like a treasure map:
 - Give the bound map to other players; they can hold it like a normal filled map to find the chest.
 - If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the map.
 
+## Death recovery
+
+If you die while carrying Mega Chests (and `keepInventory` is off):
+
+- Each Mega Chest is **placed** on a safe nearby block near the death site (solid support, not in lava/fire/void) instead of dropping as an item.
+- You respawn with **one bound Mega Chest Map per placed chest** already in your inventory, so you can navigate back from your bed.
+- All other items still drop at the death site as usual — only Mega Chests are handled specially.
+- Chat reports placed chest coordinates; if no safe spot exists, that chest falls back to an item drop (no map for it).
+- Locked/unlocked state and contents are preserved. Toggle with synced config `deathPlaceChests` (default `true`).
+
 ## Networking
 
 Mega Chests of any tier or wood link into a **storage network** when they share a **face-adjacent** path (north/south/east/west/up/down — not diagonals) of **unlocked** Mega Chests and/or **crafting tables** as bridges. A locked Mega Chest cuts the path.
@@ -195,6 +205,7 @@ The Mega Chest is built to keep your stuff:
 - **Piston-proof** — pistons can’t push or pull it
 - **Fire / lava safe** — the block won’t burn; the item won’t burn or get blown up on the ground
 - **Creative-safe** — breaking in creative still drops the filled chest instead of voiding it
+- **Death-place** — dying with a Mega Chest plants it nearby and drops a bound map (see Death recovery)
 
 You can still break it on purpose (or sneak + empty hand) to pick it up with everything inside.
 
@@ -211,7 +222,7 @@ Size depends on the metal tier (each “chest” = 27 slots). Defaults:
 | Diamond | 2160 | 80 |
 | Netherite | 3510 | 130 |
 
-Servers and single-player can change each tier in the synced config (`copperSlots`, `ironSlots`, …, range 27–5400). New chests use the current value for their tier; already-placed chests keep the size they were created with.
+Servers and single-player can change each tier in the synced config (`copperSlots`, `ironSlots`, …, range 27–5400). New chests use the current value for their tier; already-placed chests keep the size they were created with. Network size is `maxNetworkSize` (default 32). Death placement is `deathPlaceChests` (default true).
 
 ## License
 

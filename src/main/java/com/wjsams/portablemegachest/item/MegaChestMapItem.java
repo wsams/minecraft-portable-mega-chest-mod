@@ -98,17 +98,24 @@ public class MegaChestMapItem extends MapItem {
             return InteractionResult.SUCCESS;
         }
 
-        MapItem.applyNewSavedData(serverLevel, stack, pos.getX(), pos.getZ(), ZOOM, true, true);
-        MapItem.renderBiomePreviewMap(serverLevel, stack);
-        MapItemSavedData.addTargetDecoration(stack, pos, "+", MapDecorationTypes.RED_X);
-        lockMap(stack, serverLevel);
-
-        stack.set(ModRegistries.MEGA_CHEST_MAP.get(), new MegaChestMap(GlobalPos.of(level.dimension(), pos.immutable())));
+        bindMapData(serverLevel, pos, stack);
         level.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 1.0F, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.map.bound"));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Programmatic bind (no sound / overlay). Used when creating death-drop maps
+     * after a Mega Chest has already been placed in the world.
+     */
+    public static void bindMapData(ServerLevel level, BlockPos pos, ItemStack stack) {
+        MapItem.applyNewSavedData(level, stack, pos.getX(), pos.getZ(), ZOOM, true, true);
+        MapItem.renderBiomePreviewMap(level, stack);
+        MapItemSavedData.addTargetDecoration(stack, pos, "+", MapDecorationTypes.RED_X);
+        lockMap(stack, level);
+        stack.set(ModRegistries.MEGA_CHEST_MAP.get(), new MegaChestMap(GlobalPos.of(level.dimension(), pos.immutable())));
     }
 
     private static void lockMap(ItemStack map, ServerLevel level) {
