@@ -4,7 +4,9 @@
   <img src="branding/portable-mega-chest-logo.png" alt="Portable Mega Chest logo" width="320" />
 </p>
 
-A NeoForge mod that adds tiers of oversized chest you can place, pick up, and carry like a shulker box — with room for multiple normal chests** of stuff.
+Portable Mega Chest is a NeoForge storage suite built around chests you can actually live with: place them, fill them, pick them up, and take the whole vault with you.
+
+**Mega Chests** are the warehouse core — six metal tiers from copper to netherite, every plank wood, dyeable trim, scrolling search/sort GUIs, passcode locks, hopper support, and blast-proof pickup. Link unlocked chests through face-adjacent crafting tables into a pooled **storage network** with a full craft console and recipe book. **Mega Ender Chests** are your personal synced vault (ender-chest style across dimensions, no networking required). **Mega Shulker Boxes** are end-game carry storage: open from the hotbar, dual shell/trim dye, optional **vacuum** pickup and **nesting** for Mega Chests inside, plus the same lock/network/death-recovery parity. Find anything again with tracker **compasses** and treasure-style **maps**, and when you die the mod can place your mega storage nearby and hand you bound maps on respawn.
 
 > **Disclaimer:** This is a new mod still in development. Back up your world before using it.
 
