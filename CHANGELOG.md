@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.0-beta.1...v1.12.1-beta.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* adapt to NeoForge 26.4.0.16-beta client and menu APIs ([d33cd4c](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/d33cd4cdfa832767e07b5dc96177cd5dccecbac5))
+
 # [1.12.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.11.0-beta.1...v1.12.0-beta.1) (2026-12-11)
 
 
