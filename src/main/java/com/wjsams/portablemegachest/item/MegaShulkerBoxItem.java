@@ -15,6 +15,7 @@ import com.wjsams.portablemegachest.menu.MegaChestMenu;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,12 +23,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -148,28 +151,28 @@ public class MegaShulkerBoxItem extends BlockItem {
                 SoundSource.PLAYERS,
                 0.5F,
                 serverPlayer.getRandom().nextFloat() * 0.1F + 0.9F);
-        serverPlayer.openMenu(
-                new net.minecraft.world.MenuProvider() {
-                    @Override
-                    public Component getDisplayName() {
-                        return stack.getHoverName();
-                    }
+        serverPlayer.openMenu(new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return stack.getHoverName();
+            }
 
-                    @Override
-                    public net.minecraft.world.inventory.AbstractContainerMenu createMenu(
-                            int containerId, net.minecraft.world.entity.player.Inventory inv, Player p) {
-                        return MegaChestMenu.forHeldShulker(containerId, inv, handler, host);
-                    }
-                },
-                buf -> {
-                    buf.writeBlockPos(serverPlayer.blockPosition());
-                    buf.writeVarInt(slots);
-                    buf.writeBoolean(hasPasscode);
-                    buf.writeBoolean(true); // held
-                    buf.writeVarInt(slot);
-                    buf.writeBoolean(mods.vacuum());
-                    buf.writeBoolean(mods.nesting());
-                });
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, Inventory inv, Player p) {
+                return MegaChestMenu.forHeldShulker(containerId, inv, handler, host);
+            }
+
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buf) {
+                buf.writeBlockPos(serverPlayer.blockPosition());
+                buf.writeVarInt(slots);
+                buf.writeBoolean(hasPasscode);
+                buf.writeBoolean(true); // held
+                buf.writeVarInt(slot);
+                buf.writeBoolean(mods.vacuum());
+                buf.writeBoolean(mods.nesting());
+            }
+        });
         return InteractionResult.SUCCESS;
     }
 

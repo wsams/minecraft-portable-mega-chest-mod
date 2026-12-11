@@ -11,12 +11,16 @@ import com.wjsams.portablemegachest.storage.MegaEnderInventories;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -66,22 +70,31 @@ public final class CraftingTableConsoleEvents {
 
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             NetworkInventory storage = new NetworkInventory(network);
-            serverPlayer.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, player) -> new MegaCraftingConsoleMenu(id, inv, storage,
-                                    ContainerLevelAccess.create(level, pos), false),
-                            Component.translatable("container.portablemegachest.console")),
-                    buf -> {
-                        buf.writeBlockPos(pos);
-                        buf.writeBoolean(false);
-                        var chests = network.chestPositions();
-                        buf.writeVarInt(chests.size());
-                        for (BlockPos chestPos : chests) {
-                            buf.writeBlockPos(chestPos);
-                        }
-                        // Initial recipe-book stock in the open payload so it cannot race ConsoleStockPacket.
-                        ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buf, storage.craftingStock());
-                    });
+            serverPlayer.openMenu(new MenuProvider() {
+                @Override
+                public Component getDisplayName() {
+                    return Component.translatable("container.portablemegachest.console");
+                }
+
+                @Override
+                public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
+                    return new MegaCraftingConsoleMenu(
+                            id, inv, storage, ContainerLevelAccess.create(level, pos), false);
+                }
+
+                @Override
+                public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buf) {
+                    buf.writeBlockPos(pos);
+                    buf.writeBoolean(false);
+                    var chests = network.chestPositions();
+                    buf.writeVarInt(chests.size());
+                    for (BlockPos chestPos : chests) {
+                        buf.writeBlockPos(chestPos);
+                    }
+                    // Initial recipe-book stock in the open payload so it cannot race ConsoleStockPacket.
+                    ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buf, storage.craftingStock());
+                }
+            });
         }
     }
 
@@ -101,17 +114,26 @@ public final class CraftingTableConsoleEvents {
                 () -> MegaEnderInventories.get(level).contentRevision(serverPlayer.getUUID()),
                 1);
         ContainerLevelAccess access = ContainerLevelAccess.create(level, pos);
-        serverPlayer.openMenu(
-                new SimpleMenuProvider(
-                        (id, inv, player) -> new MegaCraftingConsoleMenu(id, inv, storage, access, true),
-                        Component.translatable("container.portablemegachest.ender_console")),
-                buf -> {
-                    buf.writeBlockPos(pos);
-                    buf.writeBoolean(true);
-                    buf.writeVarInt(handler.size());
-                    // Initial recipe-book stock in the open payload so it cannot race ConsoleStockPacket.
-                    ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buf, storage.craftingStock());
-                });
+        serverPlayer.openMenu(new MenuProvider() {
+            @Override
+            public Component getDisplayName() {
+                return Component.translatable("container.portablemegachest.ender_console");
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
+                return new MegaCraftingConsoleMenu(id, inv, storage, access, true);
+            }
+
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buf) {
+                buf.writeBlockPos(pos);
+                buf.writeBoolean(true);
+                buf.writeVarInt(handler.size());
+                // Initial recipe-book stock in the open payload so it cannot race ConsoleStockPacket.
+                ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buf, storage.craftingStock());
+            }
+        });
     }
 
     private static boolean hasAdjacentUnlockedEnder(ServerLevel level, BlockPos tablePos) {

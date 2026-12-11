@@ -133,12 +133,12 @@ public class MegaChestBlock extends BaseEntityBlock {
     }
 
     @Override
-    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
     @Override
-    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
@@ -222,11 +222,7 @@ public class MegaChestBlock extends BaseEntityBlock {
         serverPlayer.level().playSound(
                 null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F,
                 serverPlayer.getRandom().nextFloat() * 0.1F + 0.9F);
-        serverPlayer.openMenu(be, buf -> {
-            buf.writeBlockPos(pos);
-            buf.writeVarInt(be.getSlotCount());
-            buf.writeBoolean(be.hasPasscode());
-        });
+        serverPlayer.openMenu(be);
     }
 
     @Override

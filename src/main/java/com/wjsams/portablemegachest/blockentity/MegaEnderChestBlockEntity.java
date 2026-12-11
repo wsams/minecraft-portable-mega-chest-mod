@@ -14,6 +14,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -222,5 +223,12 @@ public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvid
                 this,
                 ContainerLevelAccess.create(level, worldPosition),
                 ModRegistries.MEGA_ENDER_CHEST.get());
+    }
+
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buf) {
+        buf.writeBlockPos(worldPosition);
+        buf.writeVarInt(MegaEnderInventories.slotCount());
+        buf.writeBoolean(hasPasscode());
     }
 }

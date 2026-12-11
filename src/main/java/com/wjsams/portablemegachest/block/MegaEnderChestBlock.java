@@ -6,8 +6,6 @@ import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestMapItem;
-import com.wjsams.portablemegachest.storage.MegaEnderInventories;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -155,12 +153,12 @@ public class MegaEnderChestBlock extends BaseEntityBlock {
     }
 
     @Override
-    public int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getIgniteOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
     @Override
-    public int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    public int getBurnOdds(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
@@ -242,11 +240,7 @@ public class MegaEnderChestBlock extends BaseEntityBlock {
         serverPlayer.level().playSound(
                 null, pos, SoundEvents.ENDER_CHEST_OPEN, SoundSource.BLOCKS, 0.5F,
                 serverPlayer.getRandom().nextFloat() * 0.1F + 0.9F);
-        serverPlayer.openMenu(be, buf -> {
-            buf.writeBlockPos(pos);
-            buf.writeVarInt(MegaEnderInventories.slotCount());
-            buf.writeBoolean(be.hasPasscode());
-        });
+        serverPlayer.openMenu(be);
     }
 
     @Override

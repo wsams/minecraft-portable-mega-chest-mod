@@ -30,14 +30,14 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(value = PortableMegaChestMod.MOD_ID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = PortableMegaChestMod.MOD_ID, value = Dist.CLIENT)
 public class ClientModEvents {
-    private static final DeferredClientRegister.MenuScreen MENU_SCREENS =
-            new DeferredClientRegister.MenuScreen(PortableMegaChestMod.MOD_ID);
+    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS =
+            DependentDeferredRegister.createMenuScreens(PortableMegaChestMod.MOD_ID);
 
     private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =
             DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, PortableMegaChestMod.MOD_ID);
