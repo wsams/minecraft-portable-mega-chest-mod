@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,tier=copper": {
+      "model": "portablemegachest:block/mega_shulker_box"
+    },
+    "facing=north,tier=iron": {
+      "model": "portablemegachest:block/mega_shulker_box"
+    },
+    "facing=north,tier=gold": {
+      "model": "portablemegachest:block/mega_shulker_box"
+    },
+    "facing=north,tier=emerald": {
+      "model": "portablemegachest:block/mega_shulker_box"
+    },
+    "facing=north,tier=diamond": {
+      "model": "portablemegachest:block/mega_shulker_box"
+    },
+    "facing=north,tier=netherite": {
+      "model": "portablemegachest:block/mega_shulker_box"
+    },
+    "facing=south,tier=copper": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 180
+    },
+    "facing=south,tier=iron": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 180
+    },
+    "facing=south,tier=gold": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 180
+    },
+    "facing=south,tier=emerald": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 180
+    },
+    "facing=south,tier=diamond": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 180
+    },
+    "facing=south,tier=netherite": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 180
+    },
+    "facing=west,tier=copper": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 270
+    },
+    "facing=west,tier=iron": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 270
+    },
+    "facing=west,tier=gold": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 270
+    },
+    "facing=west,tier=emerald": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 270
+    },
+    "facing=west,tier=diamond": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 270
+    },
+    "facing=west,tier=netherite": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 270
+    },
+    "facing=east,tier=copper": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 90
+    },
+    "facing=east,tier=iron": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 90
+    },
+    "facing=east,tier=gold": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 90
+    },
+    "facing=east,tier=emerald": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 90
+    },
+    "facing=east,tier=diamond": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 90
+    },
+    "facing=east,tier=netherite": {
+      "model": "portablemegachest:block/mega_shulker_box",
+      "y": 90
+    }
+  }
+}

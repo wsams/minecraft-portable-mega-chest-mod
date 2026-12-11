@@ -11,7 +11,10 @@ import java.util.Map;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.component.MegaShulkerMods;
+import com.wjsams.portablemegachest.item.MegaShulkerBoxItem;
 import com.wjsams.portablemegachest.storage.MegaEnderInventories;
 
 import net.minecraft.core.BlockPos;
@@ -32,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
+import org.jspecify.annotations.Nullable;
 
 public class MegaChestMenu extends AbstractContainerMenu {
     public static final int COLUMNS = 9;
@@ -57,7 +61,8 @@ public class MegaChestMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final MegaLockHost lockHost;
     private final Block validBlock;
-    private final boolean enderCloseSound;
+    private final CloseSound closeSound;
+    private final @Nullable HeldMegaShulkerHost heldHost;
     private final Player player;
     private int scrollRow;
     private String searchQuery = "";
@@ -74,6 +79,14 @@ public class MegaChestMenu extends AbstractContainerMenu {
     private int filledSlots;
     private int totalItems;
     private int hasPasscodeFlag;
+    private boolean vacuumUpgrade;
+    private boolean nestingUpgrade;
+
+    private enum CloseSound {
+        CHEST,
+        ENDER,
+        SHULKER
+    }
 
     public MegaChestMenu(int containerId, Inventory playerInv, MegaChestBlockEntity blockEntity) {
         this(
@@ -83,7 +96,20 @@ public class MegaChestMenu extends AbstractContainerMenu {
                 blockEntity,
                 ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()),
                 ModRegistries.MEGA_CHEST.get(),
-                false);
+                CloseSound.CHEST,
+                null);
+    }
+
+    public MegaChestMenu(int containerId, Inventory playerInv, MegaShulkerBoxBlockEntity blockEntity) {
+        this(
+                containerId,
+                playerInv,
+                blockEntity.getInventory(),
+                blockEntity,
+                ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos()),
+                ModRegistries.MEGA_SHULKER_BOX.get(),
+                CloseSound.SHULKER,
+                null);
     }
 
     public MegaChestMenu(
@@ -93,7 +119,35 @@ public class MegaChestMenu extends AbstractContainerMenu {
             MegaLockHost lockHost,
             ContainerLevelAccess access,
             Block validBlock) {
-        this(containerId, playerInv, handler, lockHost, access, validBlock, validBlock == ModRegistries.MEGA_ENDER_CHEST.get());
+        this(
+                containerId,
+                playerInv,
+                handler,
+                lockHost,
+                access,
+                validBlock,
+                validBlock == ModRegistries.MEGA_ENDER_CHEST.get()
+                        ? CloseSound.ENDER
+                        : validBlock == ModRegistries.MEGA_SHULKER_BOX.get()
+                                ? CloseSound.SHULKER
+                                : CloseSound.CHEST,
+                null);
+    }
+
+    public static MegaChestMenu forHeldShulker(
+            int containerId,
+            Inventory playerInv,
+            ItemStacksResourceHandler handler,
+            HeldMegaShulkerHost host) {
+        return new MegaChestMenu(
+                containerId,
+                playerInv,
+                handler,
+                host,
+                ContainerLevelAccess.NULL,
+                ModRegistries.MEGA_SHULKER_BOX.get(),
+                CloseSound.SHULKER,
+                host);
     }
 
     private MegaChestMenu(
@@ -103,16 +157,26 @@ public class MegaChestMenu extends AbstractContainerMenu {
             MegaLockHost lockHost,
             ContainerLevelAccess access,
             Block validBlock,
-            boolean enderCloseSound) {
+            CloseSound closeSound,
+            @Nullable HeldMegaShulkerHost heldHost) {
         super(ModRegistries.MEGA_CHEST_MENU.get(), containerId);
         this.lockHost = lockHost;
         this.player = playerInv.player;
         this.handler = handler;
         this.access = access;
         this.validBlock = validBlock;
-        this.enderCloseSound = enderCloseSound;
+        this.closeSound = closeSound;
+        this.heldHost = heldHost;
         this.scrollRow = 0;
         this.hasPasscodeFlag = lockHost.hasPasscode() ? 1 : 0;
+        if (heldHost != null) {
+            MegaShulkerMods mods = MegaShulkerBoxItem.modsFrom(heldHost.stack());
+            this.vacuumUpgrade = mods.vacuum();
+            this.nestingUpgrade = mods.nesting();
+        } else if (lockHost instanceof MegaShulkerBoxBlockEntity shulker) {
+            this.vacuumUpgrade = shulker.hasVacuum();
+            this.nestingUpgrade = shulker.hasNesting();
+        }
         Arrays.fill(clientView, ItemStack.EMPTY);
 
         addDataSlot(new DataSlot() {
@@ -177,6 +241,28 @@ public class MegaChestMenu extends AbstractContainerMenu {
         BlockPos pos = buf.readBlockPos();
         int savedSlots = buf.readableBytes() > 0 ? buf.readVarInt() : -1;
         boolean hasPasscode = buf.readableBytes() > 0 && buf.readBoolean();
+        boolean held = buf.readableBytes() > 0 && buf.readBoolean();
+        if (held && buf.readableBytes() > 0) {
+            buf.readVarInt(); // inventory slot; client uses empty handler host
+        }
+        boolean vacuum = buf.readableBytes() > 0 && buf.readBoolean();
+        boolean nesting = buf.readableBytes() > 0 && buf.readBoolean();
+        if (held) {
+            int slots = savedSlots > 0 ? savedSlots : 27;
+            ItemStacksResourceHandler clientHandler = new ItemStacksResourceHandler(slots);
+            MegaLockHost host = HeldMegaShulkerHost.clientHost(hasPasscode);
+            MegaChestMenu menu = new MegaChestMenu(
+                    containerId,
+                    playerInv,
+                    clientHandler,
+                    host,
+                    ContainerLevelAccess.NULL,
+                    ModRegistries.MEGA_SHULKER_BOX.get(),
+                    CloseSound.SHULKER,
+                    null);
+            menu.applyUpgradeFlags(vacuum, nesting);
+            return menu;
+        }
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         ContainerLevelAccess access = ContainerLevelAccess.create(playerInv.player.level(), pos);
         if (be instanceof MegaEnderChestBlockEntity ender) {
@@ -192,7 +278,19 @@ public class MegaChestMenu extends AbstractContainerMenu {
                     ender,
                     access,
                     ModRegistries.MEGA_ENDER_CHEST.get(),
-                    true);
+                    CloseSound.ENDER,
+                    null);
+        }
+        if (be instanceof MegaShulkerBoxBlockEntity shulker) {
+            if (savedSlots > 0) {
+                shulker.ensureSlotCount(savedSlots);
+            }
+            if (hasPasscode && !shulker.hasPasscode()) {
+                shulker.applyLock(new MegaLock("?", false));
+            }
+            MegaChestMenu menu = new MegaChestMenu(containerId, playerInv, shulker);
+            menu.applyUpgradeFlags(vacuum, nesting);
+            return menu;
         }
         if (be instanceof MegaChestBlockEntity mega) {
             if (savedSlots > 0) {
@@ -207,6 +305,11 @@ public class MegaChestMenu extends AbstractContainerMenu {
         MegaChestBlockEntity dummy = new MegaChestBlockEntity(pos,
                 ModRegistries.MEGA_CHEST.get().defaultBlockState());
         return new MegaChestMenu(containerId, playerInv, dummy);
+    }
+
+    private void applyUpgradeFlags(boolean vacuum, boolean nesting) {
+        this.vacuumUpgrade = vacuum;
+        this.nestingUpgrade = nesting;
     }
 
     public ItemStacksResourceHandler getHandler() {
@@ -248,6 +351,14 @@ public class MegaChestMenu extends AbstractContainerMenu {
 
     public boolean hasPasscode() {
         return isClientSide() ? hasPasscodeFlag != 0 : lockHost.hasPasscode();
+    }
+
+    public boolean hasVacuumUpgrade() {
+        return vacuumUpgrade;
+    }
+
+    public boolean hasNestingUpgrade() {
+        return nestingUpgrade;
     }
 
     public void lockChest(String code) {
@@ -451,18 +562,39 @@ public class MegaChestMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         if (!player.level().isClientSide()) {
-            access.execute((level, pos) -> level.playSound(
-                    null,
-                    pos,
-                    enderCloseSound ? SoundEvents.ENDER_CHEST_CLOSE : SoundEvents.CHEST_CLOSE,
-                    SoundSource.BLOCKS,
-                    0.5F,
-                    player.getRandom().nextFloat() * 0.1F + 0.9F));
+            if (heldHost != null) {
+                heldHost.writeContents(handler);
+            }
+            var sound = switch (closeSound) {
+                case ENDER -> SoundEvents.ENDER_CHEST_CLOSE;
+                case SHULKER -> SoundEvents.SHULKER_BOX_CLOSE;
+                case CHEST -> SoundEvents.CHEST_CLOSE;
+            };
+            if (heldHost != null) {
+                player.level().playSound(
+                        null,
+                        player.blockPosition(),
+                        sound,
+                        SoundSource.PLAYERS,
+                        0.5F,
+                        player.getRandom().nextFloat() * 0.1F + 0.9F);
+            } else {
+                access.execute((level, pos) -> level.playSound(
+                        null,
+                        pos,
+                        sound,
+                        SoundSource.BLOCKS,
+                        0.5F,
+                        player.getRandom().nextFloat() * 0.1F + 0.9F));
+            }
         }
     }
 
     @Override
     public boolean stillValid(Player player) {
+        if (heldHost != null) {
+            return heldHost.stillHolding() && heldHost.stack().getItem() == ModRegistries.MEGA_SHULKER_BOX_ITEM.get();
+        }
         return stillValid(access, player, validBlock);
     }
 

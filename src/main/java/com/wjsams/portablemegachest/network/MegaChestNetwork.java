@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.wjsams.portablemegachest.ModRegistries;
-import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaStorageBlockEntity;
 import com.wjsams.portablemegachest.config.ModConfig;
 
 import net.minecraft.core.BlockPos;
@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Face-adjacent network of Mega Chests bridged by crafting tables.
- * Only the six orthogonal faces count (no diagonals). Only chests count toward
+ * Face-adjacent network of Mega Chests / Mega Shulkers bridged by crafting tables.
+ * Only the six orthogonal faces count (no diagonals). Only storage members count toward
  * {@link ModConfig#maxNetworkSize()}; tables are connectors/terminals.
  */
 public final class MegaChestNetwork {
@@ -83,7 +83,7 @@ public final class MegaChestNetwork {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
-            boolean isChest = state.is(ModRegistries.MEGA_CHEST.get());
+            boolean isChest = isNetworkMember(state);
             boolean isTable = state.is(Blocks.CRAFTING_TABLE);
             if (!isChest && !isTable) {
                 continue;
@@ -108,7 +108,7 @@ public final class MegaChestNetwork {
                     continue;
                 }
                 BlockState nextState = level.getBlockState(next);
-                boolean nextChest = nextState.is(ModRegistries.MEGA_CHEST.get());
+                boolean nextChest = isNetworkMember(nextState);
                 boolean nextTable = nextState.is(Blocks.CRAFTING_TABLE);
                 if (!nextChest && !nextTable) {
                     continue;
@@ -130,14 +130,14 @@ public final class MegaChestNetwork {
         return new MegaChestNetwork(level, chests, origin);
     }
 
-    public List<MegaChestBlockEntity> chests() {
-        List<MegaChestBlockEntity> list = new ArrayList<>(chestPositions.size());
+    public List<MegaStorageBlockEntity> chests() {
+        List<MegaStorageBlockEntity> list = new ArrayList<>(chestPositions.size());
         for (BlockPos pos : chestPositions) {
             if (!level.isLoaded(pos)) {
                 continue;
             }
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof MegaChestBlockEntity mega) {
+            if (be instanceof MegaStorageBlockEntity mega) {
                 list.add(mega);
             }
         }
@@ -146,14 +146,18 @@ public final class MegaChestNetwork {
 
     public int totalSlots() {
         int total = 0;
-        for (MegaChestBlockEntity chest : chests()) {
+        for (MegaStorageBlockEntity chest : chests()) {
             total += chest.getSlotCount();
         }
         return total;
     }
 
+    private static boolean isNetworkMember(BlockState state) {
+        return state.is(ModRegistries.MEGA_CHEST.get()) || state.is(ModRegistries.MEGA_SHULKER_BOX.get());
+    }
+
     private static boolean isLockedChest(Level level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
-        return be instanceof MegaChestBlockEntity mega && mega.isLocked();
+        return be instanceof MegaStorageBlockEntity mega && mega.isLocked();
     }
 }

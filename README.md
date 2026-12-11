@@ -35,9 +35,21 @@ A NeoForge mod that adds tiers of oversized chest you can place, pick up, and ca
 </p>
 
 <p align="center">
+  <img src="branding/in-game-mega-shulker-network.jpg" alt="Crafting table between a gold Mega Shulker Box and a diamond Mega Shulker Box" width="720" />
+  <br />
+  <em>Mega Shulker Boxes join the face-adjacent crafting-table network like Mega Chests</em>
+</p>
+
+<p align="center">
   <img src="branding/in-game-open-chest-view.png" alt="Mega Chest GUI with search, sort, fill meter, and passcode lock" width="480" />
   <br />
   <em>Open GUI — fill meter, search, sort, scrolling inventory, and passcode lock</em>
+</p>
+
+<p align="center">
+  <img src="branding/in-game-mega-shulker-gui.png" alt="Mega Shulker Box GUI with vacuum and nesting upgrade icons on the fill meter" width="480" />
+  <br />
+  <em>Mega Shulker GUI — vacuum and nesting icons appear on the top-right of the fill meter when those upgrades are active</em>
 </p>
 
 <p align="center">
@@ -105,9 +117,36 @@ Shaped crafting: **obsidian** in the four corners, **diamonds** on the four edge
   <img src="branding/recipe-mega-ender-chest.png" alt="Crafting recipe for a Mega Ender Chest: obsidian in the four corners, diamonds on the four edges, and an ender chest in the center." width="358" />
 </p>
 
+### Mega Shulker Box
+
+Shaped crafting: **shulker shells** in the four corners, four of the tier metal on the edges (same metals as Mega Chests), and any **vanilla shulker box** in the center. The shulker’s color becomes the initial shell dye. Capacity matches that metal tier.
+
+<p align="center">
+  <img src="branding/recipe-mega-shulker-box.png" alt="Crafting recipe for a Mega Shulker Box: shulker shells in the four corners, diamonds on the four edges, and a shulker box in the center. Swap the diamonds for copper, iron, gold, emerald, or netherite for other tiers." width="358" />
+</p>
+
+**Upgrades** (stackable, either order — craft again with the same box):
+
+- **Vacuum** — mega shulker + 4 **popped chorus fruit** (shapeless). While held in the selected hotbar slot, pulls nearby item entities into its contents.
+- **Nesting** — mega shulker + 4 **ender pearls** (shapeless). Allows storing **Mega Chests** inside (one level). Still cannot nest Mega Shulkers or Mega Ender Chests.
+
+<p align="center">
+  <img src="branding/recipe-mega-shulker-box-vacuum.png" alt="Vacuum upgrade recipe: a Mega Shulker Box in the center with popped chorus fruit on the four edges" width="358" />
+  <br />
+  <em>Vacuum upgrade — 4 popped chorus fruit</em>
+</p>
+
+<p align="center">
+  <img src="branding/recipe-mega-shulker-box-nesting.png" alt="Nesting upgrade recipe: a Mega Shulker Box in the center with ender pearls on the four edges" width="358" />
+  <br />
+  <em>Nesting upgrade — 4 ender pearls</em>
+</p>
+
 ## Coloring
 
-Craft a Mega Chest (or Mega Ender Chest) with any **dye** (same idea as leather armor). Only the metal trim (corners, bands, and lock) changes color — the plank wood and tier stay put on Mega Chests. Color stays when you place or pick it up. Mega Chest contents are kept when you dye it; Mega Ender contents live in your personal storage, not on the item.
+Craft a Mega Chest or Mega Ender Chest with any **dye** (same idea as leather armor). Only the metal trim changes color on those — plank wood and tier stay put on Mega Chests. Mega Chest contents are kept when you dye it; Mega Ender contents live in your personal storage, not on the item.
+
+**Mega Shulker Box:** dye beside it (same crafting_dye recipe) colors the **shell**. A dye **cross** (four dyes around the box) colors the **metal trim** separately.
 
 <p align="center">
   <img src="branding/recipe-dye-map.png" alt="Crafting recipe to dye a Mega Chest: place the Mega Chest in the crafting grid with any dye beside it. The output is the same chest with dyed metal trim." width="358" />
@@ -115,16 +154,16 @@ Craft a Mega Chest (or Mega Ender Chest) with any **dye** (same idea as leather 
 
 ## How to use
 
-- **Open** — right-click the placed chest.
-- **Pick up** — sneak + right-click with an empty main hand, or break it with an axe / by hand. Items stay inside the Mega Chest item.
+- **Open** — right-click the placed chest. Mega Shulker Boxes also open from the **selected hotbar** (right-click air, or a block without sneaking). Sneak + use a Mega Shulker on a block to place it.
+- **Pick up** — sneak + right-click with an empty main hand, or break it with an axe / by hand. Items stay inside the Mega Chest / Mega Shulker item.
 - **Scroll** — mouse wheel in the GUI to move through the inventory.
 - **Search** — type in the search box to filter slots.
 - **Sort** — use the Sort button in the GUI (also merges identical stacks up to normal stack limits).
 - **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
 - **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only, not the whole network), unless the chest is locked.
-- **Sounds** — Mega Chests open/close like a normal chest; Mega Ender Chests use ender-chest sounds and portal particles (with diamond-tint dust).
+- **Sounds** — Mega Chests open/close like a normal chest; Mega Ender Chests use ender-chest sounds and portal particles; Mega Shulker Boxes use shulker-box sounds.
 
-You can’t put a Mega Chest or Mega Ender Chest inside either inventory.
+You can’t put a Mega Chest, Mega Ender Chest, or Mega Shulker Box inside a Mega Chest or Mega Ender inventory. A Mega Shulker with the nesting upgrade can hold Mega Chests only.
 
 ## Mega Ender Chest
 
@@ -135,9 +174,18 @@ Like a vanilla ender chest, but mega-sized: **every Mega Ender Chest you open sh
 - **Hoppers** — use the **placer’s** mega-ender inventory (owner UUID stored on place). Locked terminals block hoppers.
 - **Lock / compass / map / death-place** — same as Mega Chests; death placement sets you as owner.
 
+## Mega Shulker Box
+
+End-game **carry** storage with mega capacity: contents stay on the item, open from your hotbar, and join the same face-adjacent Mega Chest crafting-table network when placed.
+
+- **Vacuum upgrade** — only while the upgraded box is selected in the hotbar (not while placed or while a GUI is open).
+- **Nesting upgrade** — Mega Chests only inside; never shulker-in-shulker or Mega Ender nesting.
+- **Upgrade indicators** — enchanted glint + tooltip lines on the item; in the open GUI, vacuum/nesting icons show on the top-right of the fill meter when active.
+- **Lock / compass / map / death-place / hoppers / blast-proof** — same parity as Mega Chests.
+
 ## Lock / passcode
 
-Each Mega Chest can use a passcode like a small safe:
+Each Mega Chest (and Mega Shulker / Mega Ender) can use a passcode like a small safe:
 
 - Open the chest, type a code in the bottom **Code** field, click **Lock**. The GUI closes and the chest is locked.
 - While locked, empty-hand open is denied. Right-click with a **name tag** whose name matches the code to unlock and open. The name tag is not consumed. The code stays set.
@@ -154,7 +202,7 @@ Craft a **Mega Chest Compass** to find a chest again after a long trip:
   <img src="branding/recipe-mega-chest-compass.png" alt="Crafting recipe for a Mega Chest Compass: a compass in the center with copper ingots on the four edges (top, bottom, left, and right). The four corners are empty." width="357" />
 </p>
 
-- Right-click a placed Mega Chest or Mega Ender Chest with the compass to bind it (works on locked chests too). The needle points there in the same dimension.
+- Right-click a placed Mega Chest, Mega Ender Chest, or Mega Shulker Box with the compass to bind it (works on locked chests too). The needle points there in the same dimension.
 - Right-click another chest to rebind. Tooltip shows the bound coords.
 - If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the compass.
 
@@ -166,16 +214,16 @@ Craft a **Mega Chest Map** to share a chest’s location like a treasure map:
   <img src="branding/recipe-mega-chest-key.png" alt="Crafting recipe for a Mega Chest Map: an empty map in the center with copper ingots on the four edges (top, bottom, left, and right). The four corners are empty." width="356" />
 </p>
 
-- Right-click a placed Mega Chest or Mega Ender Chest with the map to lock it (works on locked chests too). The map centers on that chest with a red X, frozen like a treasure map.
+- Right-click a placed Mega Chest, Mega Ender Chest, or Mega Shulker Box with the map to lock it (works on locked chests too). The map centers on that chest with a red X, frozen like a treasure map.
 - Right-click another chest to rebind. Tooltip shows the bound coords.
 - Give the bound map to other players; they can hold it like a normal filled map to find the chest.
 - If that chest is picked up or broken, the bind clears. Binding does not open the chest or consume the map.
 
 ## Death recovery
 
-If you die while carrying Mega Chests or Mega Ender Chests (and the `keepInventory` gamerule is **off**):
+If you die while carrying Mega Chests, Mega Ender Chests, or Mega Shulker Boxes (and the `keepInventory` gamerule is **off**):
 
-1. Each chest is **removed from normal death drops** and **placed** on a safe block near where you died (Mega Ender terminals are owned by you for hoppers; contents stay in personal storage).
+1. Each chest is **removed from normal death drops** and **placed** on a safe block near where you died (Mega Ender terminals are owned by you for hoppers; contents stay in personal storage; Mega Shulkers keep contents on the placed block).
 2. When you respawn (bed, world spawn, etc.), you get **one bound Mega Chest Map per successfully placed chest** in your inventory — hold it like a treasure map to find your way back.
 3. Everything else you were carrying still drops at the death site as usual.
 
@@ -200,7 +248,7 @@ Mega Chests of any tier or wood link into a **storage network** when they share 
 - **Craft / recipe book** — the book counts your inventory and the whole network. Placing a recipe pulls from your inventory first, then from the network.
 - **Cap** — default **32** Mega Chests per network (config `maxNetworkSize`, range 1–64). Crafting tables do not count toward the cap.
 - Vanilla crafting tables with **no** path to a Mega Chest stay vanilla — unless a Mega Ender Chest is face-adjacent, in which case the table opens your mega-ender console instead.
-- Mega Ender Chests never join this BFS network.
+- Mega Ender Chests never join this BFS network. Mega Shulker Boxes **do** join when unlocked (same rules as Mega Chests).
 
 Example: `Mega Chest | Crafting Table | Mega Chest` is one network. Opening either chest is local; opening the table (or another table on the same net) shows the combined pool.
 

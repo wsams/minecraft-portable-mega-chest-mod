@@ -5,17 +5,23 @@ import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
+import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.component.MegaChestMap;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.component.MegaShulkerMods;
+import com.wjsams.portablemegachest.component.MegaTrimColor;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.item.MegaChestMapItem;
 import com.wjsams.portablemegachest.item.MegaEnderChestItem;
+import com.wjsams.portablemegachest.item.MegaShulkerBoxItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
+import com.wjsams.portablemegachest.recipe.ModRecipes;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -67,6 +73,18 @@ public final class ModRegistries {
                     .networkSynchronized(MegaChestMap.STREAM_CODEC)
                     .cacheEncoding());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MegaShulkerMods>> MEGA_SHULKER_MODS =
+            DATA_COMPONENTS.registerComponentType("mega_shulker_mods", builder -> builder
+                    .persistent(MegaShulkerMods.CODEC)
+                    .networkSynchronized(MegaShulkerMods.STREAM_CODEC)
+                    .cacheEncoding());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MegaTrimColor>> MEGA_TRIM_COLOR =
+            DATA_COMPONENTS.registerComponentType("mega_trim_color", builder -> builder
+                    .persistent(MegaTrimColor.CODEC)
+                    .networkSynchronized(MegaTrimColor.STREAM_CODEC)
+                    .cacheEncoding());
+
     // NeoForge 26.3 requires Properties to have the block id set before the Block is constructed.
     // Axe-mineable like a chest, but bedrock-tier blast resist, immobile, and not lava-ignitable.
     public static final DeferredBlock<MegaChestBlock> MEGA_CHEST = BLOCKS.registerBlock(
@@ -109,6 +127,27 @@ public final class ModRegistries {
                     .fireResistant()
                     .component(MEGA_LOCK.get(), MegaLock.EMPTY));
 
+    public static final DeferredBlock<MegaShulkerBoxBlock> MEGA_SHULKER_BOX = BLOCKS.registerBlock(
+            "mega_shulker_box",
+            MegaShulkerBoxBlock::new,
+            props -> props.mapColor(MapColor.COLOR_PURPLE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .strength(2.5F, MegaShulkerBoxBlock.BLAST_RESISTANCE)
+                    .sound(BlockSoundSets.STONE)
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    .noOcclusion());
+
+    public static final DeferredItem<MegaShulkerBoxItem> MEGA_SHULKER_BOX_ITEM = ITEMS.registerItem(
+            "mega_shulker_box",
+            props -> new MegaShulkerBoxItem(MEGA_SHULKER_BOX.get(), props),
+            props -> props.stacksTo(1)
+                    .fireResistant()
+                    .component(MEGA_CONTENTS.get(), MegaContents.EMPTY)
+                    .component(MEGA_LOCK.get(), MegaLock.EMPTY)
+                    .component(
+                            DataComponents.BLOCK_STATE,
+                            MegaShulkerBoxItem.stateFor(MegaChestTier.GOLD)));
+
     public static final DeferredItem<MegaChestCompassItem> MEGA_CHEST_COMPASS = ITEMS.registerItem(
             "mega_chest_compass",
             MegaChestCompassItem::new,
@@ -128,6 +167,10 @@ public final class ModRegistries {
             BLOCK_ENTITY_TYPES.register("mega_ender_chest",
                     () -> new BlockEntityType<>(MegaEnderChestBlockEntity::new, MEGA_ENDER_CHEST.get()));
 
+    public static final Supplier<BlockEntityType<MegaShulkerBoxBlockEntity>> MEGA_SHULKER_BOX_BE =
+            BLOCK_ENTITY_TYPES.register("mega_shulker_box",
+                    () -> new BlockEntityType<>(MegaShulkerBoxBlockEntity::new, MEGA_SHULKER_BOX.get()));
+
     public static final DeferredHolder<MenuType<?>, MenuType<MegaChestMenu>> MEGA_CHEST_MENU = MENUS.register("mega_chest",
             () -> IMenuTypeExtension.create(MegaChestMenu::fromNetwork));
 
@@ -143,6 +186,9 @@ public final class ModRegistries {
                         output.accept(MEGA_CHEST_COMPASS.get().getDefaultInstance());
                         output.accept(MEGA_CHEST_MAP_ITEM.get().getDefaultInstance());
                         output.accept(MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance());
+                        for (MegaChestTier tier : MegaChestTier.values()) {
+                            output.accept(shulkerStack(tier));
+                        }
                         // Compact tab: each tier in oak, plus every wood in gold.
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(stack(MegaChestWood.OAK, tier));
@@ -162,6 +208,12 @@ public final class ModRegistries {
         return stack;
     }
 
+    private static ItemStack shulkerStack(MegaChestTier tier) {
+        ItemStack stack = MEGA_SHULKER_BOX_ITEM.get().getDefaultInstance();
+        stack.set(DataComponents.BLOCK_STATE, MegaShulkerBoxItem.stateFor(tier));
+        return stack;
+    }
+
     private ModRegistries() {}
 
     public static void register(IEventBus bus) {
@@ -171,5 +223,6 @@ public final class ModRegistries {
         BLOCK_ENTITY_TYPES.register(bus);
         MENUS.register(bus);
         CREATIVE_TABS.register(bus);
+        ModRecipes.register(bus);
     }
 }

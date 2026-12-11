@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "portablemegachest:block/mega_shulker_box",
+    "tints": [
+      {
+        "type": "portablemegachest:shulker_trim_or_tier"
+      },
+      {
+        "type": "portablemegachest:shulker_shell_or_purple"
+      }
+    ]
+  }
+}

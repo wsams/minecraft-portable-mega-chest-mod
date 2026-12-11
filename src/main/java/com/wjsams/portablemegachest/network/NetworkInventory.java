@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import com.wjsams.portablemegachest.ModRegistries;
-import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaStorageBlockEntity;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,7 +25,7 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * Absolute index walks chests in BlockPos order, local slots 0..size-1 each.
  */
 public final class NetworkInventory implements ConsoleStorage {
-    public record SlotRef(MegaChestBlockEntity chest, int localSlot) {}
+    public record SlotRef(MegaStorageBlockEntity chest, int localSlot) {}
 
     private final MegaChestNetwork network;
     private final List<SlotRef> slots = new ArrayList<>();
@@ -41,7 +41,7 @@ public final class NetworkInventory implements ConsoleStorage {
 
     public void rebuildSlotMap() {
         slots.clear();
-        for (MegaChestBlockEntity chest : network.chests()) {
+        for (MegaStorageBlockEntity chest : network.chests()) {
             int size = chest.getInventory().size();
             for (int i = 0; i < size; i++) {
                 slots.add(new SlotRef(chest, i));
@@ -114,7 +114,8 @@ public final class NetworkInventory implements ConsoleStorage {
                     continue;
                 }
                 if (remaining.is(ModRegistries.MEGA_CHEST_ITEM.get())
-                        || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
+                        || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
+                        || remaining.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())) {
                     continue;
                 }
                 int max = Math.min(remaining.getMaxStackSize(),
@@ -233,7 +234,7 @@ public final class NetworkInventory implements ConsoleStorage {
     /** Sum of per-chest content revisions. Changes when any member slot changes. */
     public int contentRevision() {
         int revision = 0;
-        for (MegaChestBlockEntity chest : network.chests()) {
+        for (MegaStorageBlockEntity chest : network.chests()) {
             revision += chest.contentRevision();
         }
         return revision;
@@ -247,7 +248,7 @@ public final class NetworkInventory implements ConsoleStorage {
     public List<ItemStack> craftingStock() {
         Map<Holder<Item>, Integer> counts = new LinkedHashMap<>();
         Map<Holder<Item>, ItemStack> sample = new HashMap<>();
-        for (MegaChestBlockEntity chest : network.chests()) {
+        for (MegaStorageBlockEntity chest : network.chests()) {
             ItemStacksResourceHandler handler = chest.getInventory();
             int size = handler.size();
             for (int i = 0; i < size; i++) {

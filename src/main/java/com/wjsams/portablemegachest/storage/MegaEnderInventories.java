@@ -102,7 +102,8 @@ public final class MegaEnderInventories extends SavedData {
                     return true;
                 }
                 return !resource.is(ModRegistries.MEGA_CHEST_ITEM.get())
-                        && !resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get());
+                        && !resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
+                        && !resource.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get());
             }
         };
         if (contents.size() > 0) {
@@ -131,7 +132,8 @@ public final class MegaEnderInventories extends SavedData {
                     return true;
                 }
                 return !resource.is(ModRegistries.MEGA_CHEST_ITEM.get())
-                        && !resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get());
+                        && !resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
+                        && !resource.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get());
             }
         };
         int copy = Math.min(old.size(), resized.size());

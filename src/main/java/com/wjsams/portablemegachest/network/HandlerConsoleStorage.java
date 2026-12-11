@@ -92,7 +92,8 @@ public final class HandlerConsoleStorage implements ConsoleStorage {
                     continue;
                 }
                 if (remaining.is(ModRegistries.MEGA_CHEST_ITEM.get())
-                        || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
+                        || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
+                        || remaining.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())) {
                     continue;
                 }
                 int max = Math.min(remaining.getMaxStackSize(),

@@ -64,7 +64,9 @@ public class MegaChestCompassItem extends Item {
             return;
         }
         BlockState at = level.getBlockState(pos);
-        if (!at.is(ModRegistries.MEGA_CHEST.get()) && !at.is(ModRegistries.MEGA_ENDER_CHEST.get())) {
+        if (!at.is(ModRegistries.MEGA_CHEST.get())
+                && !at.is(ModRegistries.MEGA_ENDER_CHEST.get())
+                && !at.is(ModRegistries.MEGA_SHULKER_BOX.get())) {
             stack.remove(DataComponents.LODESTONE_TRACKER);
         }
     }
@@ -91,7 +93,9 @@ public class MegaChestCompassItem extends Item {
 
     /** Bind this compass to a Mega Chest. Called from the block interaction path. */
     public static InteractionResult bindToChest(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack) {
-        if (!state.is(ModRegistries.MEGA_CHEST.get()) && !state.is(ModRegistries.MEGA_ENDER_CHEST.get())) {
+        if (!state.is(ModRegistries.MEGA_CHEST.get())
+                && !state.is(ModRegistries.MEGA_ENDER_CHEST.get())
+                && !state.is(ModRegistries.MEGA_SHULKER_BOX.get())) {
             return InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel)) {
