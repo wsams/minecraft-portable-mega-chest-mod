@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.12.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.11.0-beta.1...v1.12.0-beta.1) (2026-12-11)
+
+
+### Features
+
+* add Portable Mega Shulker Box with vacuum and nesting upgrades ([75f2da2](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/75f2da278667f88e47a4b942ab4af0f75413de53))
+
 # [1.11.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.10.0-beta.1...v1.11.0-beta.1) (2026-12-10)
 
 
