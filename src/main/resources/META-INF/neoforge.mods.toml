@@ -6,9 +6,9 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="wjsams"
 description='''
-An oversized portable chest. Place it, fill it, pick it up with contents intact.
-Default size is 100 chests (2700 slots), configurable. Scrolling GUI with search,
-sort, dye coloring, and grouped stack counts.
+NeoForge storage suite: Mega Chests (tiers, woods, dyeable trim), personal Mega Ender
+vaults, and hotbar Mega Shulkers with vacuum & nesting. Passcode locks, tracker maps,
+death recovery, and crafting-table storage networks with a pooled craft console.
 '''
 
 [[dependencies.${mod_id}]]
