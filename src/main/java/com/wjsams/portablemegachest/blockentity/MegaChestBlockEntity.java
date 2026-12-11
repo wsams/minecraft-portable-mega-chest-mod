@@ -35,7 +35,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jspecify.annotations.Nullable;
 
-public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, MegaLockHost {
+public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, MegaStorageBlockEntity {
     private ItemStacksResourceHandler inventory;
     private int slotCount;
     private int dyeColor = -1; // -1 = undyed
@@ -64,7 +64,8 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, M
                     return true;
                 }
                 return !resource.is(ModRegistries.MEGA_CHEST_ITEM.get())
-                        && !resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get());
+                        && !resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
+                        && !resource.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get());
             }
         };
     }

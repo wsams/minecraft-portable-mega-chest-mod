@@ -59,7 +59,8 @@ public final class MegaChestDeathEvents {
             ItemEntity drop = it.next();
             ItemStack stack = drop.getItem();
             if (stack.is(ModRegistries.MEGA_CHEST_ITEM.get())
-                    || stack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
+                    || stack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
+                    || stack.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())) {
                 chestStacks.add(stack.copy());
                 it.remove();
             }
@@ -80,10 +81,15 @@ public final class MegaChestDeathEvents {
         for (ItemStack chestStack : chestStacks) {
             BlockPos placePos = null;
             for (BlockPos candidate : MegaChestPlacement.safeSpotsNear(level, origin, occupied)) {
-                boolean placed = chestStack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
-                        ? MegaChestPlacement.placeEnderFromItem(
-                                level, candidate, chestStack, facing, player.getUUID())
-                        : MegaChestPlacement.placeFromItem(level, candidate, chestStack, facing);
+                boolean placed;
+                if (chestStack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
+                    placed = MegaChestPlacement.placeEnderFromItem(
+                            level, candidate, chestStack, facing, player.getUUID());
+                } else if (chestStack.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())) {
+                    placed = MegaChestPlacement.placeShulkerFromItem(level, candidate, chestStack, facing);
+                } else {
+                    placed = MegaChestPlacement.placeFromItem(level, candidate, chestStack, facing);
+                }
                 if (placed) {
                     placePos = candidate;
                     occupied.add(candidate.immutable());

@@ -9,8 +9,10 @@ import java.util.UUID;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
+import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,6 +66,32 @@ public final class MegaChestPlacement {
             return false;
         }
         if (!(level.getBlockEntity(pos) instanceof MegaChestBlockEntity be)) {
+            level.removeBlock(pos, false);
+            return false;
+        }
+        be.loadFromItem(stack);
+        return true;
+    }
+
+    /** Place a Mega Shulker Box from an item stack at {@code pos}. */
+    public static boolean placeShulkerFromItem(ServerLevel level, BlockPos pos, ItemStack stack, Direction facing) {
+        if (!stack.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())) {
+            return false;
+        }
+        if (!level.isInValidBounds(pos) || !level.isLoaded(pos)) {
+            return false;
+        }
+
+        Direction horizontal = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
+        BlockState state = ModRegistries.MEGA_SHULKER_BOX.get().defaultBlockState()
+                .setValue(MegaShulkerBoxBlock.FACING, horizontal);
+        BlockItemStateProperties props = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        state = props.apply(state);
+
+        if (!level.setBlock(pos, state, Block.UPDATE_ALL)) {
+            return false;
+        }
+        if (!(level.getBlockEntity(pos) instanceof MegaShulkerBoxBlockEntity be)) {
             level.removeBlock(pos, false);
             return false;
         }

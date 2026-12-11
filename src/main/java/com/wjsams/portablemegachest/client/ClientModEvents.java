@@ -6,8 +6,10 @@ import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.PortableMegaChestMod;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -45,6 +47,12 @@ public class ClientModEvents {
         event.register(
                 Identifier.fromNamespaceAndPath(PortableMegaChestMod.MOD_ID, "ender_diamond_or_dye"),
                 MegaEnderChestItemTint.MAP_CODEC);
+        event.register(
+                Identifier.fromNamespaceAndPath(PortableMegaChestMod.MOD_ID, "shulker_trim_or_tier"),
+                MegaShulkerTrimItemTint.MAP_CODEC);
+        event.register(
+                Identifier.fromNamespaceAndPath(PortableMegaChestMod.MOD_ID, "shulker_shell_or_purple"),
+                MegaShulkerShellItemTint.MAP_CODEC);
     }
 
     @SubscribeEvent
@@ -80,5 +88,38 @@ public class ClientModEvents {
             }
         };
         event.register(List.of(enderTint), ModRegistries.MEGA_ENDER_CHEST.get());
+
+        BlockTintSource shulkerTrim = new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return state.getValue(MegaShulkerBoxBlock.TIER).defaultColor();
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                if (level.getBlockEntity(pos) instanceof MegaShulkerBoxBlockEntity be) {
+                    return be.getTrimTintColor();
+                }
+                return state.getValue(MegaShulkerBoxBlock.TIER).defaultColor();
+            }
+        };
+        BlockTintSource shulkerShell = new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return net.minecraft.util.ARGB.opaque(
+                        net.minecraft.world.item.DyeColor.PURPLE.getTextureDiffuseColor());
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                if (level.getBlockEntity(pos) instanceof MegaShulkerBoxBlockEntity be) {
+                    return be.getShellTintColor();
+                }
+                return net.minecraft.util.ARGB.opaque(
+                        net.minecraft.world.item.DyeColor.PURPLE.getTextureDiffuseColor());
+            }
+        };
+        // tintindex 0 = trim, tintindex 1 = shell
+        event.register(List.of(shulkerTrim, shulkerShell), ModRegistries.MEGA_SHULKER_BOX.get());
     }
 }

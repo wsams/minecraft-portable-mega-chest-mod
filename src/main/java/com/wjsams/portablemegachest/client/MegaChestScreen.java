@@ -29,11 +29,17 @@ import org.jspecify.annotations.Nullable;
 
 public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
+    private static final Identifier UPGRADE_VACUUM =
+            Identifier.fromNamespaceAndPath("portablemegachest", "textures/gui/upgrade_vacuum.png");
+    private static final Identifier UPGRADE_NESTING =
+            Identifier.fromNamespaceAndPath("portablemegachest", "textures/gui/upgrade_nesting.png");
     private static final int LABEL_COLOR = 0xFFE0E0E0;
     private static final int COUNT_ROW = MegaChestMenu.COUNT_ROW_HEIGHT;
     private static final int LOCK_ROW = MegaChestMenu.LOCK_ROW_HEIGHT;
     private static final int CHEST_PANEL_TOP = MegaChestMenu.CHEST_SLOT_Y;
     private static final int CHEST_PANEL_HEIGHT = MegaChestMenu.VISIBLE_ROWS * 18;
+    private static final int UPGRADE_ICON_SIZE = 12;
+    private static final int UPGRADE_ICON_GAP = 2;
     /** Texture V where the player-inventory section starts in generic_54. */
     private static final int PLAYER_SECTION_V = 125;
     private static final int PLAYER_SLOTS_V = 140;
@@ -44,6 +50,9 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     private float scrollOffs;
     private String lastSentQuery = "";
     private boolean showedMask;
+    private int vacuumIconX = Integer.MIN_VALUE;
+    private int nestingIconX = Integer.MIN_VALUE;
+    private int upgradeIconY = Integer.MIN_VALUE;
 
     public MegaChestScreen(MegaChestMenu menu, Inventory playerInv, Component title) {
         super(menu, playerInv, title, 176, MegaChestMenu.IMAGE_HEIGHT);
@@ -164,6 +173,8 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         int countWidth = this.font.width(count);
         graphics.text(this.font, count, x + (imageWidth - countWidth) / 2, y + 3, LABEL_COLOR, false);
 
+        drawUpgradeIcons(graphics, x, y);
+
         if (menu.maxScrollRow() > 0) {
             int scrollbarX = x + 174;
             int barTop = y + CHEST_PANEL_TOP;
@@ -171,6 +182,74 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
             graphics.fill(scrollbarX, barTop, scrollbarX + 4, barTop + CHEST_PANEL_HEIGHT, 0xFF555555);
             graphics.fill(scrollbarX, scrollbarY, scrollbarX + 4, scrollbarY + 13, 0xFFAAAAAA);
         }
+    }
+
+    private void drawUpgradeIcons(GuiGraphicsExtractor graphics, int guiLeft, int guiTop) {
+        vacuumIconX = Integer.MIN_VALUE;
+        nestingIconX = Integer.MIN_VALUE;
+        boolean vacuum = menu.hasVacuumUpgrade();
+        boolean nesting = menu.hasNestingUpgrade();
+        if (!vacuum && !nesting) {
+            return;
+        }
+        upgradeIconY = guiTop + 1;
+        int nextX = guiLeft + 169 - UPGRADE_ICON_SIZE;
+        if (nesting) {
+            nestingIconX = nextX;
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    UPGRADE_NESTING,
+                    nestingIconX,
+                    upgradeIconY,
+                    0.0F,
+                    0.0F,
+                    UPGRADE_ICON_SIZE,
+                    UPGRADE_ICON_SIZE,
+                    16,
+                    16);
+            nextX -= UPGRADE_ICON_SIZE + UPGRADE_ICON_GAP;
+        }
+        if (vacuum) {
+            vacuumIconX = nextX;
+            graphics.blit(
+                    RenderPipelines.GUI_TEXTURED,
+                    UPGRADE_VACUUM,
+                    vacuumIconX,
+                    upgradeIconY,
+                    0.0F,
+                    0.0F,
+                    UPGRADE_ICON_SIZE,
+                    UPGRADE_ICON_SIZE,
+                    16,
+                    16);
+        }
+    }
+
+    private boolean isOverUpgradeIcon(int iconX, double mouseX, double mouseY) {
+        return iconX != Integer.MIN_VALUE
+                && mouseX >= iconX
+                && mouseX < iconX + UPGRADE_ICON_SIZE
+                && mouseY >= upgradeIconY
+                && mouseY < upgradeIconY + UPGRADE_ICON_SIZE;
+    }
+
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (isOverUpgradeIcon(vacuumIconX, mouseX, mouseY)) {
+            graphics.setTooltipForNextFrame(
+                    Component.translatable("item.portablemegachest.mega_shulker_box.tooltip.vacuum"),
+                    mouseX,
+                    mouseY);
+            return;
+        }
+        if (isOverUpgradeIcon(nestingIconX, mouseX, mouseY)) {
+            graphics.setTooltipForNextFrame(
+                    Component.translatable("item.portablemegachest.mega_shulker_box.tooltip.nesting"),
+                    mouseX,
+                    mouseY);
+            return;
+        }
+        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
