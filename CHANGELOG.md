@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.2-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.1-beta.1...v1.12.2-beta.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* restore mega GUI search results and JEI-safe typing ([8868ff8](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/8868ff81129a10eccd3017fbe91b39bed9bbdff4))
+
 ## [1.12.1-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.0-beta.1...v1.12.1-beta.1) (2026-12-11)
 
 
