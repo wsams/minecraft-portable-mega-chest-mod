@@ -51,7 +51,7 @@ Portable Mega Chest is a NeoForge storage suite built around chests you can actu
 <p align="center">
   <img src="branding/in-game-mega-shulker-gui.png" alt="Mega Shulker Box GUI with vacuum and nesting upgrade icons on the fill meter" width="480" />
   <br />
-  <em>Mega Shulker GUI — vacuum and nesting icons appear on the top-right of the fill meter when those upgrades are active</em>
+  <em>Mega Shulker GUI — vacuum and nesting icons on the fill meter; click to enable/disable (dimmed when off)</em>
 </p>
 
 <p align="center">
@@ -129,8 +129,9 @@ Shaped crafting: **shulker shells** in the four corners, four of the tier metal 
 
 **Upgrades** (stackable, either order — craft again with the same box):
 
-- **Vacuum** — mega shulker + 4 **popped chorus fruit** (shapeless). While the upgraded box is anywhere in your main inventory or hotbar, pulls nearby item entities into its contents (book order when several vacuum boxes are present).
-- **Nesting** — mega shulker + 4 **ender pearls** (shapeless). Allows storing **Mega Chests** inside (one level). Still cannot nest Mega Shulkers or Mega Ender Chests.
+- **Vacuum** — mega shulker + 4 **popped chorus fruit** (shapeless). While the upgrade is **enabled** and the box is in your main inventory or hotbar, pulls nearby item entities into its contents (book order when several vacuum boxes are present).
+- **Nesting** — mega shulker + 4 **ender pearls** (shapeless). When **enabled**, allows storing **Mega Chests** inside (one level). Still cannot nest Mega Shulkers or Mega Ender Chests.
+- **Toggle** — in the open Mega Shulker GUI, click an upgrade icon to disable (dimmed) or enable (full color). Crafted upgrades stay installed; disabling only pauses the effect.
 
 <p align="center">
   <img src="branding/recipe-mega-shulker-box-vacuum.png" alt="Vacuum upgrade recipe: a Mega Shulker Box in the center with popped chorus fruit on the four edges" width="358" />
@@ -180,9 +181,9 @@ Like a vanilla ender chest, but mega-sized: **every Mega Ender Chest you open sh
 
 End-game **carry** storage with mega capacity: contents stay on the item, open from your hotbar, and join the same face-adjacent Mega Chest crafting-table network when placed.
 
-- **Vacuum upgrade** — while any upgraded box is in your main inventory or hotbar (not while placed or while a GUI is open). Multiple vacuum boxes fill in book order: top-left of the inventory, left-to-right and top-to-bottom, then the hotbar left-to-right.
-- **Nesting upgrade** — Mega Chests only inside; never shulker-in-shulker or Mega Ender nesting.
-- **Upgrade indicators** — enchanted glint + tooltip lines on the item; in the open GUI, vacuum/nesting icons show on the top-right of the fill meter when active.
+- **Vacuum upgrade** — while **enabled** and the box is in your main inventory or hotbar (not while placed or while a GUI is open). Multiple vacuum boxes fill in book order: top-left of the inventory, left-to-right and top-to-bottom, then the hotbar left-to-right. Disabled boxes are skipped.
+- **Nesting upgrade** — when **enabled**, Mega Chests only inside; never shulker-in-shulker or Mega Ender nesting. Disable via the GUI icon to block new Mega Chest inserts (existing nested chests stay removable).
+- **Upgrade indicators** — enchanted glint + tooltip lines while upgrades are installed; GUI icons on the top-right of the fill meter (full color = on, dimmed = off). Click an icon to toggle.
 - **Lock / compass / map / death-place / hoppers / blast-proof** — same parity as Mega Chests.
 
 ## Lock / passcode

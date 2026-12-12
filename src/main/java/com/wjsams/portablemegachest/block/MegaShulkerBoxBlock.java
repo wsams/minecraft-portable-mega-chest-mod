@@ -220,6 +220,8 @@ public class MegaShulkerBoxBlock extends BaseEntityBlock {
             buf.writeBoolean(false); // not held
             buf.writeBoolean(be.hasVacuum());
             buf.writeBoolean(be.hasNesting());
+            buf.writeBoolean(be.isVacuumEnabled());
+            buf.writeBoolean(be.isNestingEnabled());
         });
     }
 

@@ -42,7 +42,6 @@ public final class HeldMegaShulkerHost implements MegaLockHost {
         MegaContents contents = stack.getOrDefault(ModRegistries.MEGA_CONTENTS.get(), MegaContents.EMPTY);
         MegaChestTier tier = MegaShulkerBoxItem.tierFromStack(stack);
         int slots = contents.size() > 0 ? contents.size() : ModConfig.slotsFor(tier);
-        boolean nesting = MegaShulkerBoxItem.modsFrom(stack).nesting();
         ItemStacksResourceHandler handler = new ItemStacksResourceHandler(slots) {
             @Override
             protected void onContentsChanged(int index, ItemStack previousStack) {
@@ -59,7 +58,7 @@ public final class HeldMegaShulkerHost implements MegaLockHost {
                     return false;
                 }
                 if (resource.is(ModRegistries.MEGA_CHEST_ITEM.get())) {
-                    return nesting;
+                    return MegaShulkerBoxItem.modsFrom(stack()).nestingActive();
                 }
                 return true;
             }

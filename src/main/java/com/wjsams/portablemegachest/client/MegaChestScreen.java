@@ -10,6 +10,9 @@ import com.wjsams.portablemegachest.network.SortPacket;
 import com.wjsams.portablemegachest.util.CountFormat;
 import com.wjsams.portablemegachest.util.SearchFieldInput;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.ItemSlotMouseAction;
@@ -20,8 +23,10 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -42,6 +47,10 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
     private static final int CHEST_PANEL_HEIGHT = MegaChestMenu.VISIBLE_ROWS * 18;
     private static final int UPGRADE_ICON_SIZE = 12;
     private static final int UPGRADE_ICON_GAP = 2;
+    private static final int UPGRADE_ICON_HIT_PAD = 2;
+    private static final int UPGRADE_ICON_ENABLED_COLOR = 0xFFFFFFFF;
+    private static final int UPGRADE_ICON_DISABLED_COLOR = 0xFF6A6A6A;
+    private static final int UPGRADE_ICON_DISABLED_OVERLAY = 0x99000000;
     /** Texture V where the player-inventory section starts in generic_54. */
     private static final int PLAYER_SECTION_V = 125;
     private static final int PLAYER_SLOTS_V = 140;
@@ -186,9 +195,11 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         }
     }
 
-    private void drawUpgradeIcons(GuiGraphicsExtractor graphics, int guiLeft, int guiTop) {
+    /** Recompute icon screen positions from current menu flags (safe to call from click/hover). */
+    private void layoutUpgradeIcons(int guiLeft, int guiTop) {
         vacuumIconX = Integer.MIN_VALUE;
         nestingIconX = Integer.MIN_VALUE;
+        upgradeIconY = Integer.MIN_VALUE;
         boolean vacuum = menu.hasVacuumUpgrade();
         boolean nesting = menu.hasNestingUpgrade();
         if (!vacuum && !nesting) {
@@ -198,57 +209,99 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         int nextX = guiLeft + 169 - UPGRADE_ICON_SIZE;
         if (nesting) {
             nestingIconX = nextX;
-            graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
-                    UPGRADE_NESTING,
-                    nestingIconX,
-                    upgradeIconY,
-                    0.0F,
-                    0.0F,
-                    UPGRADE_ICON_SIZE,
-                    UPGRADE_ICON_SIZE,
-                    16,
-                    16);
             nextX -= UPGRADE_ICON_SIZE + UPGRADE_ICON_GAP;
         }
         if (vacuum) {
             vacuumIconX = nextX;
-            graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+        }
+    }
+
+    private void drawUpgradeIcons(GuiGraphicsExtractor graphics, int guiLeft, int guiTop) {
+        layoutUpgradeIcons(guiLeft, guiTop);
+        if (nestingIconX != Integer.MIN_VALUE) {
+            drawOneUpgradeIcon(
+                    graphics,
+                    UPGRADE_NESTING,
+                    nestingIconX,
+                    upgradeIconY,
+                    menu.isNestingUpgradeEnabled());
+        }
+        if (vacuumIconX != Integer.MIN_VALUE) {
+            drawOneUpgradeIcon(
+                    graphics,
                     UPGRADE_VACUUM,
                     vacuumIconX,
                     upgradeIconY,
-                    0.0F,
-                    0.0F,
-                    UPGRADE_ICON_SIZE,
-                    UPGRADE_ICON_SIZE,
-                    16,
-                    16);
+                    menu.isVacuumUpgradeEnabled());
+        }
+    }
+
+    private void drawOneUpgradeIcon(
+            GuiGraphicsExtractor graphics, Identifier texture, int x, int y, boolean enabled) {
+        int color = enabled ? UPGRADE_ICON_ENABLED_COLOR : UPGRADE_ICON_DISABLED_COLOR;
+        graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                texture,
+                x,
+                y,
+                0.0F,
+                0.0F,
+                UPGRADE_ICON_SIZE,
+                UPGRADE_ICON_SIZE,
+                16,
+                16,
+                color);
+        if (!enabled) {
+            graphics.fill(x, y, x + UPGRADE_ICON_SIZE, y + UPGRADE_ICON_SIZE, UPGRADE_ICON_DISABLED_OVERLAY);
         }
     }
 
     private boolean isOverUpgradeIcon(int iconX, double mouseX, double mouseY) {
-        return iconX != Integer.MIN_VALUE
-                && mouseX >= iconX
-                && mouseX < iconX + UPGRADE_ICON_SIZE
-                && mouseY >= upgradeIconY
-                && mouseY < upgradeIconY + UPGRADE_ICON_SIZE;
+        if (iconX == Integer.MIN_VALUE || upgradeIconY == Integer.MIN_VALUE) {
+            return false;
+        }
+        return mouseX >= iconX - UPGRADE_ICON_HIT_PAD
+                && mouseX < iconX + UPGRADE_ICON_SIZE + UPGRADE_ICON_HIT_PAD
+                && mouseY >= upgradeIconY - UPGRADE_ICON_HIT_PAD
+                && mouseY < upgradeIconY + UPGRADE_ICON_SIZE + UPGRADE_ICON_HIT_PAD;
+    }
+
+    private boolean tryToggleUpgradeIcon(double mouseX, double mouseY) {
+        layoutUpgradeIcons(leftPos, topPos);
+        if (isOverUpgradeIcon(vacuumIconX, mouseX, mouseY)) {
+            menu.setVacuumUpgradeEnabledLocal(!menu.isVacuumUpgradeEnabled());
+            this.minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MegaChestMenu.BUTTON_TOGGLE_VACUUM);
+            Minecraft.getInstance()
+                    .getSoundManager()
+                    .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            return true;
+        }
+        if (isOverUpgradeIcon(nestingIconX, mouseX, mouseY)) {
+            menu.setNestingUpgradeEnabledLocal(!menu.isNestingUpgradeEnabled());
+            this.minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MegaChestMenu.BUTTON_TOGGLE_NESTING);
+            Minecraft.getInstance()
+                    .getSoundManager()
+                    .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            return true;
+        }
+        return false;
     }
 
     @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        layoutUpgradeIcons(leftPos, topPos);
         if (isOverUpgradeIcon(vacuumIconX, mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(
-                    Component.translatable("item.portablemegachest.mega_shulker_box.tooltip.vacuum"),
-                    mouseX,
-                    mouseY);
+            String key = menu.isVacuumUpgradeEnabled()
+                    ? "item.portablemegachest.mega_shulker_box.tooltip.vacuum"
+                    : "item.portablemegachest.mega_shulker_box.tooltip.vacuum.disabled";
+            graphics.setTooltipForNextFrame(Component.translatable(key), mouseX, mouseY);
             return;
         }
         if (isOverUpgradeIcon(nestingIconX, mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(
-                    Component.translatable("item.portablemegachest.mega_shulker_box.tooltip.nesting"),
-                    mouseX,
-                    mouseY);
+            String key = menu.isNestingUpgradeEnabled()
+                    ? "item.portablemegachest.mega_shulker_box.tooltip.nesting"
+                    : "item.portablemegachest.mega_shulker_box.tooltip.nesting.disabled";
+            graphics.setTooltipForNextFrame(Component.translatable(key), mouseX, mouseY);
             return;
         }
         super.extractTooltip(graphics, mouseX, mouseY);
@@ -318,7 +371,11 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && menu.maxScrollRow() > 0) {
+        // MC 26.x: left click is InputConstants.MOUSE_BUTTON_LEFT (= 1), not GLFW 0.
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && tryToggleUpgradeIcon(event.x(), event.y())) {
+            return true;
+        }
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && menu.maxScrollRow() > 0) {
             double mouseX = event.x();
             double mouseY = event.y();
             int scrollbarX = leftPos + 174;
@@ -333,7 +390,7 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             scrolling = false;
         }
         return super.mouseReleased(event);
