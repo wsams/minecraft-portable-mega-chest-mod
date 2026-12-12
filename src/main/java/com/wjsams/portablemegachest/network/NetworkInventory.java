@@ -5,11 +5,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.blockentity.MegaStorageBlockEntity;
+import com.wjsams.portablemegachest.util.ItemSearch;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Inventory;
@@ -309,7 +309,7 @@ public final class NetworkInventory implements ConsoleStorage {
                 }
                 continue;
             }
-            if (!query.isEmpty() && !matchesSearch(stack, query)) {
+            if (!query.isEmpty() && !ItemSearch.matches(stack, query)) {
                 continue;
             }
             nonEmpty.add(i);
@@ -325,13 +325,5 @@ public final class NetworkInventory implements ConsoleStorage {
             view.addAll(empty);
         }
         return view.stream().mapToInt(Integer::intValue).toArray();
-    }
-
-    private static boolean matchesSearch(ItemStack stack, String query) {
-        String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
-        if (name.contains(query)) {
-            return true;
-        }
-        return stack.typeHolder().getRegisteredName().toLowerCase(Locale.ROOT).contains(query);
     }
 }

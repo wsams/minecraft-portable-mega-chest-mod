@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import com.wjsams.portablemegachest.ModRegistries;
@@ -16,6 +15,7 @@ import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
 import com.wjsams.portablemegachest.item.MegaShulkerBoxItem;
 import com.wjsams.portablemegachest.storage.MegaEnderInventories;
+import com.wjsams.portablemegachest.util.ItemSearch;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -69,8 +69,14 @@ public class MegaChestMenu extends AbstractContainerMenu {
     /**
      * When non-null, visible slots map through this list of absolute inventory indices
      * (search filter). Otherwise the view is a straight window over the handler.
+     * Server-only; the client uses {@link #viewSize} from a DataSlot instead.
      */
     private int[] viewIndices;
+    /**
+     * Number of slots in the current view (full capacity, or filtered match count).
+     * Synced to the client so search cannot hide slots when the client handler is empty.
+     */
+    private int viewSize;
     /**
      * Client-only shadow of the 54 visible slots. Container sync writes here by local index
      * so a mismatched scrollRow cannot poke stacks into the wrong absolute inventory slots.
@@ -222,6 +228,18 @@ public class MegaChestMenu extends AbstractContainerMenu {
             @Override
             public void set(int value) {
                 hasPasscodeFlag = value != 0 ? 1 : 0;
+            }
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return viewSize;
+            }
+
+            @Override
+            public void set(int value) {
+                viewSize = Math.max(0, value);
+                clearScrollingCaches();
             }
         });
 
@@ -388,15 +406,16 @@ public class MegaChestMenu extends AbstractContainerMenu {
     }
 
     public void setSearchQuery(String query) {
-        String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        if (normalized.length() > 64) {
-            normalized = normalized.substring(0, 64);
-        }
-        this.searchQuery = normalized;
-        rebuildView();
+        this.searchQuery = ItemSearch.normalizeQuery(query);
         this.scrollRow = 0;
         clearScrollingCaches();
-        broadcastChanges();
+        // Only the server owns the filtered absolute map. The client handler is often empty
+        // (PMEC / held PMSB / open payload), so rebuilding here would zero viewIndices and
+        // hide every slot even after the server syncs matches into clientView.
+        if (!isClientSide()) {
+            rebuildView();
+            broadcastChanges();
+        }
     }
 
     /** Absolute handler index for a visible local slot, or -1 if past the end. */
@@ -406,6 +425,19 @@ public class MegaChestMenu extends AbstractContainerMenu {
             return viewIndex < handler.size() ? viewIndex : -1;
         }
         return viewIndex < viewIndices.length ? viewIndices[viewIndex] : -1;
+    }
+
+    /** Whether a visible local slot is within the current (possibly filtered) view. */
+    public boolean isLocalSlotActive(int localIndex) {
+        int viewIndex = scrollRow * COLUMNS + localIndex;
+        return viewIndex >= 0 && viewIndex < getViewSize();
+    }
+
+    public int getViewSize() {
+        if (isClientSide()) {
+            return viewSize;
+        }
+        return viewIndices == null ? handler.size() : viewIndices.length;
     }
 
     public ItemStack getAbsoluteStack(int absoluteIndex) {
@@ -438,7 +470,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
     }
 
     public int maxScrollRow() {
-        int total = viewIndices == null ? handler.size() : viewIndices.length;
+        int total = getViewSize();
         int rows = (int) Math.ceil(total / (double) COLUMNS);
         return Math.max(0, rows - VISIBLE_ROWS);
     }
@@ -478,27 +510,20 @@ public class MegaChestMenu extends AbstractContainerMenu {
     private void rebuildView() {
         if (searchQuery.isEmpty()) {
             viewIndices = null;
+            viewSize = handler.size();
             scrollRow = Math.min(scrollRow, maxScrollRow());
             return;
         }
         List<Integer> matches = new ArrayList<>();
         for (int i = 0; i < handler.size(); i++) {
             ItemStack stack = ItemUtil.getStack(handler, i);
-            if (!stack.isEmpty() && matchesSearch(stack, searchQuery)) {
+            if (!stack.isEmpty() && ItemSearch.matches(stack, searchQuery)) {
                 matches.add(i);
             }
         }
         viewIndices = matches.stream().mapToInt(Integer::intValue).toArray();
+        viewSize = viewIndices.length;
         scrollRow = Math.min(scrollRow, maxScrollRow());
-    }
-
-    private static boolean matchesSearch(ItemStack stack, String query) {
-        String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
-        if (name.contains(query)) {
-            return true;
-        }
-        String id = stack.typeHolder().getRegisteredName().toLowerCase(Locale.ROOT);
-        return id.contains(query);
     }
 
     @Override

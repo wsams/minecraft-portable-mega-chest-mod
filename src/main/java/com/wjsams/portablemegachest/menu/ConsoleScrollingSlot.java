@@ -45,13 +45,18 @@ public class ConsoleScrollingSlot extends StackCopySlot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return isActive() && menu.mayPlaceAbsolute(absoluteIndex(), stack);
+        if (!isActive()) {
+            return false;
+        }
+        if (menu.isClientSide()) {
+            return true;
+        }
+        return menu.mayPlaceAbsolute(absoluteIndex(), stack);
     }
 
     @Override
     public boolean isActive() {
-        int index = absoluteIndex();
-        return index >= 0 && index < menu.networkSize();
+        return menu.isLocalSlotActive(localIndex);
     }
 
     @Override

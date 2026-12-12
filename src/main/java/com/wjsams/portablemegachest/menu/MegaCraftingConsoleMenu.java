@@ -2,7 +2,6 @@ package com.wjsams.portablemegachest.menu;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.network.ConsoleStockPacket;
@@ -11,6 +10,7 @@ import com.wjsams.portablemegachest.network.HandlerConsoleStorage;
 import com.wjsams.portablemegachest.network.MegaChestNetwork;
 import com.wjsams.portablemegachest.network.NetworkInventory;
 import com.wjsams.portablemegachest.storage.MegaEnderInventories;
+import com.wjsams.portablemegachest.util.ItemSearch;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -85,7 +85,13 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
     private final boolean enderConsole;
     private int scrollRow;
     private String searchQuery = "";
+    /** Server-only filtered absolute indices; client uses {@link #viewSize}. */
     private int[] viewIndices = new int[0];
+    /**
+     * Filtered view length synced to the client. Prevents search from zeroing slots when the
+     * client network snapshot has empty block-entity inventories.
+     */
+    private int viewSize;
     private final ItemStack[] clientView = new ItemStack[VISIBLE_SLOTS];
     /** Item totals for the whole network, used by the client recipe book. Counts may exceed 64. */
     private List<ItemStack> clientCraftingStock = List.of();
@@ -151,6 +157,18 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
             @Override
             public void set(int value) {
                 chestCount = Math.max(0, value);
+            }
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return viewSize;
+            }
+
+            @Override
+            public void set(int value) {
+                viewSize = Math.max(0, value);
+                clearScrollingCaches();
             }
         });
 
@@ -268,6 +286,18 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
         return viewIndex < viewIndices.length ? viewIndices[viewIndex] : -1;
     }
 
+    public boolean isLocalSlotActive(int localIndex) {
+        int viewIndex = scrollRow * COLUMNS + localIndex;
+        return viewIndex >= 0 && viewIndex < getViewSize();
+    }
+
+    public int getViewSize() {
+        if (isClientSide()) {
+            return viewSize;
+        }
+        return viewIndices.length;
+    }
+
     public ItemStack getAbsoluteStack(int absoluteIndex) {
         return network.getStack(absoluteIndex);
     }
@@ -284,7 +314,7 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
     }
 
     public int maxScrollRow() {
-        int total = viewIndices.length;
+        int total = getViewSize();
         int rows = (int) Math.ceil(total / (double) COLUMNS);
         return Math.max(0, rows - VISIBLE_ROWS);
     }
@@ -300,15 +330,15 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
     }
 
     public void setSearchQuery(String query) {
-        String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        if (normalized.length() > 64) {
-            normalized = normalized.substring(0, 64);
-        }
-        this.searchQuery = normalized;
-        rebuildView();
+        this.searchQuery = ItemSearch.normalizeQuery(query);
         this.scrollRow = 0;
         clearScrollingCaches();
-        broadcastChanges();
+        // Server owns the filtered map; client network BEs are often empty so a local rebuild
+        // would hide every match after SearchPacket sync.
+        if (!isClientSide()) {
+            rebuildView();
+            broadcastChanges();
+        }
     }
 
     private void clearScrollingCaches() {
@@ -329,6 +359,7 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
     private void rebuildView() {
         network.rebuildSlotMap();
         this.viewIndices = network.buildSortedView(searchQuery);
+        this.viewSize = viewIndices.length;
         scrollRow = Math.min(scrollRow, maxScrollRow());
     }
 
