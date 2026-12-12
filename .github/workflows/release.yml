@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_tag:
-        description: "If set (e.g. v1.2.0), skip semantic-release and publish that existing tag's jar to GitHub + CurseForge"
+        description: "If set (e.g. v1.2.0), skip semantic-release and publish that existing tag's jar to GitHub + CurseForge + Modrinth"
         required: false
         type: string
 
@@ -30,6 +30,8 @@ jobs:
     env:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
       CURSEFORGE_PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -208,6 +210,27 @@ jobs:
         with:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
+          files: |
+            build/libs/!(*-@(sources|javadoc|dev|slim)).jar
+          name: Portable Mega Chest ${{ steps.version.outputs.version }}
+          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}
+          version-type: ${{ steps.version.outputs.channel }}
+          loaders: |
+            neoforge
+          game-versions: |
+            ${{ steps.version.outputs.minecraft }}
+          java: |
+            25
+          changelog: |
+            See the GitHub release notes for v${{ steps.version.outputs.version }}.
+          retry-attempts: 2
+
+      - name: Publish to Modrinth
+        if: ${{ steps.released.outputs.released == 'true' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
+        uses: Kira-NT/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ env.MODRINTH_TOKEN }}
           files: |
             build/libs/!(*-@(sources|javadoc|dev|slim)).jar
           name: Portable Mega Chest ${{ steps.version.outputs.version }}
