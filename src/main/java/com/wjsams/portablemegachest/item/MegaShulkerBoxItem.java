@@ -74,12 +74,18 @@ public class MegaShulkerBoxItem extends BlockItem {
             ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         MegaShulkerMods mods = modsFrom(stack);
         if (mods.vacuum()) {
-            tooltip.accept(Component.translatable("item.portablemegachest.mega_shulker_box.tooltip.vacuum")
-                    .withStyle(ChatFormatting.GRAY));
+            String key = mods.vacuumEnabled()
+                    ? "item.portablemegachest.mega_shulker_box.tooltip.vacuum"
+                    : "item.portablemegachest.mega_shulker_box.tooltip.vacuum.disabled";
+            tooltip.accept(Component.translatable(key)
+                    .withStyle(mods.vacuumEnabled() ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         }
         if (mods.nesting()) {
-            tooltip.accept(Component.translatable("item.portablemegachest.mega_shulker_box.tooltip.nesting")
-                    .withStyle(ChatFormatting.GRAY));
+            String key = mods.nestingEnabled()
+                    ? "item.portablemegachest.mega_shulker_box.tooltip.nesting"
+                    : "item.portablemegachest.mega_shulker_box.tooltip.nesting.disabled";
+            tooltip.accept(Component.translatable(key)
+                    .withStyle(mods.nestingEnabled() ? ChatFormatting.GRAY : ChatFormatting.DARK_GRAY));
         }
     }
 
@@ -173,6 +179,8 @@ public class MegaShulkerBoxItem extends BlockItem {
                 buf.writeVarInt(slot);
                 buf.writeBoolean(mods.vacuum());
                 buf.writeBoolean(mods.nesting());
+                buf.writeBoolean(mods.vacuumEnabled());
+                buf.writeBoolean(mods.nestingEnabled());
             }
         });
         return InteractionResult.SUCCESS;
@@ -183,13 +191,13 @@ public class MegaShulkerBoxItem extends BlockItem {
         if (!(owner instanceof ServerPlayer player)) {
             return;
         }
-        if (!modsFrom(stack).vacuum()) {
+        if (!modsFrom(stack).vacuumActive()) {
             return;
         }
         if (player.containerMenu != player.inventoryMenu) {
             return; // skip while any GUI is open
         }
-        // One vacuum pass per tick, driven by the first vacuum PMSB in book order.
+        // One vacuum pass per tick, driven by the first active vacuum PMSB in book order.
         if (!isLeadingVacuumDriver(player.getInventory(), stack)) {
             return;
         }
@@ -197,7 +205,7 @@ public class MegaShulkerBoxItem extends BlockItem {
     }
 
     /**
-     * True when {@code stack} is the earliest vacuum-upgraded PMSB in main inventory → hotbar
+     * True when {@code stack} is the earliest active vacuum PMSB in main inventory → hotbar
      * book order (top-left reading order through the end of the hotbar).
      */
     private static boolean isLeadingVacuumDriver(Inventory inventory, ItemStack stack) {
@@ -206,7 +214,7 @@ public class MegaShulkerBoxItem extends BlockItem {
             if (!(candidate.getItem() instanceof MegaShulkerBoxItem)) {
                 continue;
             }
-            if (!modsFrom(candidate).vacuum()) {
+            if (!modsFrom(candidate).vacuumActive()) {
                 continue;
             }
             return candidate == stack;
@@ -226,7 +234,7 @@ public class MegaShulkerBoxItem extends BlockItem {
             if (!(shulker.getItem() instanceof MegaShulkerBoxItem)) {
                 continue;
             }
-            if (!modsFrom(shulker).vacuum()) {
+            if (!modsFrom(shulker).vacuumActive()) {
                 continue;
             }
             targets.add(new VacuumTarget(shulker, createVacuumHandler(shulker)));
@@ -292,7 +300,7 @@ public class MegaShulkerBoxItem extends BlockItem {
                     return false;
                 }
                 if (resource.is(ModRegistries.MEGA_CHEST_ITEM.get())) {
-                    return modsFrom(shulker).nesting();
+                    return modsFrom(shulker).nestingActive();
                 }
                 return true;
             }

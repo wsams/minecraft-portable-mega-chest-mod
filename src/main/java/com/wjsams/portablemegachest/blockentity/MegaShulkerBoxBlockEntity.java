@@ -48,6 +48,8 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
     private boolean locked;
     private boolean vacuum;
     private boolean nesting;
+    private boolean vacuumEnabled = true;
+    private boolean nestingEnabled = true;
     private int contentRevision;
 
     public MegaShulkerBoxBlockEntity(BlockPos pos, BlockState state) {
@@ -74,7 +76,7 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
                     return false;
                 }
                 if (resource.is(ModRegistries.MEGA_CHEST_ITEM.get())) {
-                    return nesting;
+                    return nesting && nestingEnabled;
                 }
                 return true;
             }
@@ -154,13 +156,15 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public MegaShulkerMods toMods() {
-        return new MegaShulkerMods(vacuum, nesting);
+        return new MegaShulkerMods(vacuum, nesting, vacuumEnabled, nestingEnabled);
     }
 
     public void applyMods(MegaShulkerMods mods) {
         MegaShulkerMods value = mods == null ? MegaShulkerMods.NONE : mods;
         vacuum = value.vacuum();
         nesting = value.nesting();
+        vacuumEnabled = value.vacuumEnabled();
+        nestingEnabled = value.nestingEnabled();
     }
 
     public boolean hasVacuum() {
@@ -169,6 +173,20 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
 
     public boolean hasNesting() {
         return nesting;
+    }
+
+    public boolean isVacuumEnabled() {
+        return vacuumEnabled;
+    }
+
+    public boolean isNestingEnabled() {
+        return nestingEnabled;
+    }
+
+    /** Persist mod flags (including enable toggles) and sync to clients. */
+    public void applyModsAndSync(MegaShulkerMods mods) {
+        applyMods(mods);
+        setChangedAndSync();
     }
 
     public MegaChestTier getTier() {
@@ -284,6 +302,8 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         output.putBoolean("Locked", locked);
         output.putBoolean("Vacuum", vacuum);
         output.putBoolean("Nesting", nesting);
+        output.putBoolean("VacuumEnabled", vacuumEnabled);
+        output.putBoolean("NestingEnabled", nestingEnabled);
         inventory.serialize(output.child("Inventory"));
     }
 
@@ -298,6 +318,8 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         locked = input.getBooleanOr("Locked", false) && !passcode.isEmpty();
         vacuum = input.getBooleanOr("Vacuum", false);
         nesting = input.getBooleanOr("Nesting", false);
+        vacuumEnabled = input.getBooleanOr("VacuumEnabled", true);
+        nestingEnabled = input.getBooleanOr("NestingEnabled", true);
         inventory.deserialize(input.childOrEmpty("Inventory"));
     }
 
@@ -316,6 +338,8 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         tag.putBoolean("HasPasscode", hasPasscode());
         tag.putBoolean("Vacuum", vacuum);
         tag.putBoolean("Nesting", nesting);
+        tag.putBoolean("VacuumEnabled", vacuumEnabled);
+        tag.putBoolean("NestingEnabled", nestingEnabled);
         return tag;
     }
 
@@ -327,6 +351,8 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         locked = input.getBooleanOr("Locked", false);
         vacuum = input.getBooleanOr("Vacuum", false);
         nesting = input.getBooleanOr("Nesting", false);
+        vacuumEnabled = input.getBooleanOr("VacuumEnabled", true);
+        nestingEnabled = input.getBooleanOr("NestingEnabled", true);
         if (!input.getBooleanOr("HasPasscode", false)) {
             passcode = "";
             locked = false;
@@ -353,5 +379,7 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         buf.writeBoolean(false); // not held
         buf.writeBoolean(hasVacuum());
         buf.writeBoolean(hasNesting());
+        buf.writeBoolean(isVacuumEnabled());
+        buf.writeBoolean(isNestingEnabled());
     }
 }

@@ -56,6 +56,10 @@ public class MegaChestMenu extends AbstractContainerMenu {
     /** Vanilla generic_54 body height before our extra strips. */
     public static final int VANILLA_GUI_HEIGHT = 222;
     public static final int IMAGE_HEIGHT = VANILLA_GUI_HEIGHT + COUNT_ROW_HEIGHT + LOCK_ROW_HEIGHT;
+    /** Inventory-button id: toggle vacuum enable. */
+    public static final int BUTTON_TOGGLE_VACUUM = 0;
+    /** Inventory-button id: toggle nesting enable. */
+    public static final int BUTTON_TOGGLE_NESTING = 1;
 
     private final ItemStacksResourceHandler handler;
     private final ContainerLevelAccess access;
@@ -87,6 +91,8 @@ public class MegaChestMenu extends AbstractContainerMenu {
     private int hasPasscodeFlag;
     private boolean vacuumUpgrade;
     private boolean nestingUpgrade;
+    private int vacuumEnabledFlag = 1;
+    private int nestingEnabledFlag = 1;
 
     private enum CloseSound {
         CHEST,
@@ -179,9 +185,13 @@ public class MegaChestMenu extends AbstractContainerMenu {
             MegaShulkerMods mods = MegaShulkerBoxItem.modsFrom(heldHost.stack());
             this.vacuumUpgrade = mods.vacuum();
             this.nestingUpgrade = mods.nesting();
+            this.vacuumEnabledFlag = mods.vacuumEnabled() ? 1 : 0;
+            this.nestingEnabledFlag = mods.nestingEnabled() ? 1 : 0;
         } else if (lockHost instanceof MegaShulkerBoxBlockEntity shulker) {
             this.vacuumUpgrade = shulker.hasVacuum();
             this.nestingUpgrade = shulker.hasNesting();
+            this.vacuumEnabledFlag = shulker.isVacuumEnabled() ? 1 : 0;
+            this.nestingEnabledFlag = shulker.isNestingEnabled() ? 1 : 0;
         }
         Arrays.fill(clientView, ItemStack.EMPTY);
 
@@ -242,6 +252,28 @@ public class MegaChestMenu extends AbstractContainerMenu {
                 clearScrollingCaches();
             }
         });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return vacuumEnabledFlag;
+            }
+
+            @Override
+            public void set(int value) {
+                vacuumEnabledFlag = value != 0 ? 1 : 0;
+            }
+        });
+        addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return nestingEnabledFlag;
+            }
+
+            @Override
+            public void set(int value) {
+                nestingEnabledFlag = value != 0 ? 1 : 0;
+            }
+        });
 
         for (int row = 0; row < VISIBLE_ROWS; row++) {
             for (int col = 0; col < COLUMNS; col++) {
@@ -265,6 +297,8 @@ public class MegaChestMenu extends AbstractContainerMenu {
         }
         boolean vacuum = buf.readableBytes() > 0 && buf.readBoolean();
         boolean nesting = buf.readableBytes() > 0 && buf.readBoolean();
+        boolean vacuumEnabled = buf.readableBytes() == 0 || buf.readBoolean();
+        boolean nestingEnabled = buf.readableBytes() == 0 || buf.readBoolean();
         if (held) {
             int slots = savedSlots > 0 ? savedSlots : 27;
             ItemStacksResourceHandler clientHandler = new ItemStacksResourceHandler(slots);
@@ -278,7 +312,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
                     ModRegistries.MEGA_SHULKER_BOX.get(),
                     CloseSound.SHULKER,
                     null);
-            menu.applyUpgradeFlags(vacuum, nesting);
+            menu.applyUpgradeFlags(vacuum, nesting, vacuumEnabled, nestingEnabled);
             return menu;
         }
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
@@ -307,7 +341,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
                 shulker.applyLock(new MegaLock("?", false));
             }
             MegaChestMenu menu = new MegaChestMenu(containerId, playerInv, shulker);
-            menu.applyUpgradeFlags(vacuum, nesting);
+            menu.applyUpgradeFlags(vacuum, nesting, vacuumEnabled, nestingEnabled);
             return menu;
         }
         if (be instanceof MegaChestBlockEntity mega) {
@@ -325,9 +359,11 @@ public class MegaChestMenu extends AbstractContainerMenu {
         return new MegaChestMenu(containerId, playerInv, dummy);
     }
 
-    private void applyUpgradeFlags(boolean vacuum, boolean nesting) {
+    private void applyUpgradeFlags(boolean vacuum, boolean nesting, boolean vacuumEnabled, boolean nestingEnabled) {
         this.vacuumUpgrade = vacuum;
         this.nestingUpgrade = nesting;
+        this.vacuumEnabledFlag = vacuumEnabled ? 1 : 0;
+        this.nestingEnabledFlag = nestingEnabled ? 1 : 0;
     }
 
     public ItemStacksResourceHandler getHandler() {
@@ -377,6 +413,83 @@ public class MegaChestMenu extends AbstractContainerMenu {
 
     public boolean hasNestingUpgrade() {
         return nestingUpgrade;
+    }
+
+    public boolean isVacuumUpgradeEnabled() {
+        return vacuumEnabledFlag != 0;
+    }
+
+    public boolean isNestingUpgradeEnabled() {
+        return nestingEnabledFlag != 0;
+    }
+
+    /** Client-only optimistic flip before the DataSlot sync arrives. */
+    public void setVacuumUpgradeEnabledLocal(boolean enabled) {
+        vacuumEnabledFlag = enabled ? 1 : 0;
+    }
+
+    /** Client-only optimistic flip before the DataSlot sync arrives. */
+    public void setNestingUpgradeEnabledLocal(boolean enabled) {
+        nestingEnabledFlag = enabled ? 1 : 0;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_TOGGLE_VACUUM) {
+            toggleShulkerUpgrade(true);
+            return true;
+        }
+        if (id == BUTTON_TOGGLE_NESTING) {
+            toggleShulkerUpgrade(false);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Toggle enable state for an installed vacuum ({@code vacuumKind}) or nesting upgrade.
+     * No-op on non-shulker menus or when the upgrade is not installed.
+     */
+    public void toggleShulkerUpgrade(boolean vacuumKind) {
+        if (isClientSide()) {
+            return;
+        }
+        boolean isShulker = heldHost != null || lockHost instanceof MegaShulkerBoxBlockEntity;
+        if (!isShulker) {
+            return;
+        }
+        if (vacuumKind ? !vacuumUpgrade : !nestingUpgrade) {
+            return;
+        }
+
+        if (heldHost != null) {
+            if (!heldHost.stillHolding()) {
+                return;
+            }
+            ItemStack stack = heldHost.stack();
+            MegaShulkerMods mods = MegaShulkerBoxItem.modsFrom(stack);
+            MegaShulkerMods next = vacuumKind ? mods.toggleVacuumEnabled() : mods.toggleNestingEnabled();
+            if (next.equals(mods)) {
+                return;
+            }
+            stack.set(ModRegistries.MEGA_SHULKER_MODS.get(), next);
+            vacuumEnabledFlag = next.vacuumEnabled() ? 1 : 0;
+            nestingEnabledFlag = next.nestingEnabled() ? 1 : 0;
+            broadcastChanges();
+            return;
+        }
+
+        if (lockHost instanceof MegaShulkerBoxBlockEntity shulker) {
+            MegaShulkerMods mods = shulker.toMods();
+            MegaShulkerMods next = vacuumKind ? mods.toggleVacuumEnabled() : mods.toggleNestingEnabled();
+            if (next.equals(mods)) {
+                return;
+            }
+            shulker.applyModsAndSync(next);
+            vacuumEnabledFlag = next.vacuumEnabled() ? 1 : 0;
+            nestingEnabledFlag = next.nestingEnabled() ? 1 : 0;
+            broadcastChanges();
+        }
     }
 
     public void lockChest(String code) {
