@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.14.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.13.0-beta.1...v1.14.0-beta.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* adapt PMSB upgrade toggle click sound for NeoForge 26.4 ([bb59321](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/bb593218efe76169adcb10310c597f0eb4277a77))
+
+
+### Features
+
+* allow toggling PMSB vacuum and nesting upgrades in the GUI ([c000faf](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/c000fafdde556e65fff154bf125191a78db3776f))
+
 # [1.13.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.3-beta.1...v1.13.0-beta.1) (2026-12-12)
 
 
