@@ -17,6 +17,7 @@ import com.wjsams.portablemegachest.util.SearchFieldInput;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
@@ -24,10 +25,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -267,17 +266,13 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
         if (isOverUpgradeIcon(vacuumIconX, mouseX, mouseY)) {
             menu.setVacuumUpgradeEnabledLocal(!menu.isVacuumUpgradeEnabled());
             this.minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MegaChestMenu.BUTTON_TOGGLE_VACUUM);
-            Minecraft.getInstance()
-                    .getSoundManager()
-                    .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
             return true;
         }
         if (isOverUpgradeIcon(nestingIconX, mouseX, mouseY)) {
             menu.setNestingUpgradeEnabledLocal(!menu.isNestingUpgradeEnabled());
             this.minecraft.gameMode.handleInventoryButtonClick(menu.containerId, MegaChestMenu.BUTTON_TOGGLE_NESTING);
-            Minecraft.getInstance()
-                    .getSoundManager()
-                    .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
             return true;
         }
         return false;
