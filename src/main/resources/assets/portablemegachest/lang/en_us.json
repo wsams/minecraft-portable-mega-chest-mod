@@ -17,7 +17,7 @@
   "item.portablemegachest.mega_chest": "Mega Chest",
   "item.portablemegachest.mega_ender_chest": "Mega Ender Chest",
   "item.portablemegachest.mega_shulker_box": "Mega Shulker Box",
-  "item.portablemegachest.mega_shulker_box.tooltip.vacuum": "Vacuum: picks up nearby items while held",
+  "item.portablemegachest.mega_shulker_box.tooltip.vacuum": "Vacuum: picks up nearby items from inventory or hotbar",
   "item.portablemegachest.mega_shulker_box.tooltip.nesting": "Nesting: can store Mega Chests",
   "item.portablemegachest.mega_chest_compass": "Mega Chest Compass",
   "item.portablemegachest.mega_chest_compass.bound": "Bound Mega Chest Compass",

@@ -1,5 +1,6 @@
 package com.wjsams.portablemegachest.item;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -12,6 +13,7 @@ import com.wjsams.portablemegachest.component.MegaShulkerMods;
 import com.wjsams.portablemegachest.config.ModConfig;
 import com.wjsams.portablemegachest.menu.HeldMegaShulkerHost;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
+import com.wjsams.portablemegachest.util.InventoryBookOrder;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -181,17 +183,98 @@ public class MegaShulkerBoxItem extends BlockItem {
         if (!modsFrom(stack).vacuum()) {
             return;
         }
-        // Held-only: selected hotbar / main hand.
-        if (player.getInventory().getSelectedItem() != stack) {
-            return;
-        }
         if (player.containerMenu != player.inventoryMenu) {
             return; // skip while any GUI is open
         }
-        vacuumNearby(player, stack);
+        // One vacuum pass per tick, driven by the first vacuum PMSB in book order.
+        if (!isLeadingVacuumDriver(player.getInventory(), stack)) {
+            return;
+        }
+        vacuumNearby(player);
     }
 
-    private static void vacuumNearby(ServerPlayer player, ItemStack shulker) {
+    /**
+     * True when {@code stack} is the earliest vacuum-upgraded PMSB in main inventory → hotbar
+     * book order (top-left reading order through the end of the hotbar).
+     */
+    private static boolean isLeadingVacuumDriver(Inventory inventory, ItemStack stack) {
+        for (int slot : InventoryBookOrder.mainThenHotbarShared()) {
+            ItemStack candidate = inventory.getItem(slot);
+            if (!(candidate.getItem() instanceof MegaShulkerBoxItem)) {
+                continue;
+            }
+            if (!modsFrom(candidate).vacuum()) {
+                continue;
+            }
+            return candidate == stack;
+        }
+        return false;
+    }
+
+    /**
+     * Pull nearby item entities into vacuum PMSBs in inventory book order: fill the first that
+     * can accept each leftover, then the next, and so on. Shared max entities/tick.
+     */
+    private static void vacuumNearby(ServerPlayer player) {
+        Inventory inventory = player.getInventory();
+        List<VacuumTarget> targets = new ArrayList<>();
+        for (int slot : InventoryBookOrder.mainThenHotbarShared()) {
+            ItemStack shulker = inventory.getItem(slot);
+            if (!(shulker.getItem() instanceof MegaShulkerBoxItem)) {
+                continue;
+            }
+            if (!modsFrom(shulker).vacuum()) {
+                continue;
+            }
+            targets.add(new VacuumTarget(shulker, createVacuumHandler(shulker)));
+        }
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        AABB box = player.getBoundingBox().inflate(VACUUM_RADIUS);
+        List<ItemEntity> entities = player.level().getEntitiesOfClass(
+                ItemEntity.class, box, e -> e.isAlive() && !e.hasPickUpDelay());
+        int absorbed = 0;
+        for (ItemEntity entity : entities) {
+            if (absorbed >= VACUUM_MAX_PER_TICK) {
+                break;
+            }
+            ItemStack dropped = entity.getItem();
+            if (dropped.isEmpty()) {
+                continue;
+            }
+            ItemStack remaining = dropped;
+            boolean tookAny = false;
+            for (VacuumTarget target : targets) {
+                if (remaining.isEmpty()) {
+                    break;
+                }
+                ItemStack leftover = insert(target.handler, remaining);
+                if (leftover.getCount() < remaining.getCount()) {
+                    target.changed = true;
+                    tookAny = true;
+                    remaining = leftover;
+                }
+            }
+            if (!tookAny) {
+                continue;
+            }
+            absorbed++;
+            if (remaining.isEmpty()) {
+                entity.discard();
+            } else {
+                entity.setItem(remaining);
+            }
+        }
+        for (VacuumTarget target : targets) {
+            if (target.changed) {
+                target.shulker.set(ModRegistries.MEGA_CONTENTS.get(), MegaContents.fromHandler(target.handler));
+            }
+        }
+    }
+
+    private static ItemStacksResourceHandler createVacuumHandler(ItemStack shulker) {
         MegaContents contents = shulker.getOrDefault(ModRegistries.MEGA_CONTENTS.get(), MegaContents.EMPTY);
         MegaChestTier tier = tierFromStack(shulker);
         int slots = contents.size() > 0 ? contents.size() : ModConfig.slotsFor(tier);
@@ -214,33 +297,17 @@ public class MegaShulkerBoxItem extends BlockItem {
         if (contents.size() > 0) {
             contents.applyTo(handler);
         }
+        return handler;
+    }
 
-        AABB box = player.getBoundingBox().inflate(VACUUM_RADIUS);
-        List<ItemEntity> entities = player.level().getEntitiesOfClass(
-                ItemEntity.class, box, e -> e.isAlive() && !e.hasPickUpDelay());
-        int absorbed = 0;
-        boolean changed = false;
-        for (ItemEntity entity : entities) {
-            if (absorbed >= VACUUM_MAX_PER_TICK) {
-                break;
-            }
-            ItemStack dropped = entity.getItem();
-            if (dropped.isEmpty()) {
-                continue;
-            }
-            ItemStack leftover = insert(handler, dropped);
-            if (leftover.getCount() < dropped.getCount()) {
-                changed = true;
-                absorbed++;
-                if (leftover.isEmpty()) {
-                    entity.discard();
-                } else {
-                    entity.setItem(leftover);
-                }
-            }
-        }
-        if (changed) {
-            shulker.set(ModRegistries.MEGA_CONTENTS.get(), MegaContents.fromHandler(handler));
+    private static final class VacuumTarget {
+        final ItemStack shulker;
+        final ItemStacksResourceHandler handler;
+        boolean changed;
+
+        VacuumTarget(ItemStack shulker, ItemStacksResourceHandler handler) {
+            this.shulker = shulker;
+            this.handler = handler;
         }
     }
 
