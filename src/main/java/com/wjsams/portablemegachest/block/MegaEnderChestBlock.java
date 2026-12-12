@@ -7,6 +7,7 @@ import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestMapItem;
 import com.wjsams.portablemegachest.storage.MegaEnderInventories;
+import com.wjsams.portablemegachest.util.MegaPickup;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -214,13 +214,12 @@ public class MegaEnderChestBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
 
+        // Sneak + empty hand: pick up into the selected hotbar slot (main hand).
         if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
             if (!level.isClientSide()) {
                 ItemStack stack = createItemFromBlock(be);
                 level.removeBlock(pos, false);
-                if (!player.addItem(stack)) {
-                    player.drop(stack, false, Prediction.SERVER_ONLY);
-                }
+                MegaPickup.giveToSelectedSlot(player, stack);
             }
             return InteractionResult.SUCCESS;
         }
