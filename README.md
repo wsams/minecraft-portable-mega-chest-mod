@@ -157,7 +157,7 @@ Craft a Mega Chest or Mega Ender Chest with any **dye** (same idea as leather ar
 ## How to use
 
 - **Open** — right-click the placed chest. Mega Shulker Boxes also open from the **selected hotbar** (right-click air, or a block without sneaking). Sneak + use a Mega Shulker on a block to place it.
-- **Pick up** — sneak + right-click with an empty main hand, or break it with an axe / by hand. Items stay inside the Mega Chest / Mega Shulker item.
+- **Pick up** — sneak + right-click with an empty main hand, or break it with an axe / by hand. The item goes into your **selected hotbar slot**. Items stay inside the Mega Chest / Mega Shulker item.
 - **Scroll** — mouse wheel in the GUI to move through the inventory.
 - **Search** — type in the search box to filter slots.
 - **Sort** — use the Sort button in the GUI (also merges identical stacks up to normal stack limits).
