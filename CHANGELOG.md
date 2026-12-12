@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.13.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.3-beta.1...v1.13.0-beta.1) (2026-12-12)
+
+
+### Features
+
+* vacuum PMSBs from inventory/hotbar in book order ([ceafdca](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/ceafdcad441064ee9f506381a9aac74d24bcafc8))
+
 ## [1.12.3-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.2-beta.1...v1.12.3-beta.1) (2026-12-12)
 
 
