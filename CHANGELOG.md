@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.13.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.0...v1.13.0) (2026-12-12)
+
+
+### Features
+
+* allow toggling PMSB vacuum and nesting upgrades in the GUI ([cd3f7f7](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/cd3f7f7b9242759f9a7860ecd27ef159263828b2))
+
 # [1.12.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.11.2...v1.12.0) (2026-12-12)
 
 
