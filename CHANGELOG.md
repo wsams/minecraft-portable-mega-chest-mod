@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.2](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.11.1...v1.11.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* put sneak-picked chests into the selected hotbar slot ([2754235](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/27542358caeacba5e0df6eaf6fe8b6a494890006))
+
 ## [1.11.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.11.0...v1.11.1) (2026-12-12)
 
 
