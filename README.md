@@ -129,7 +129,7 @@ Shaped crafting: **shulker shells** in the four corners, four of the tier metal 
 
 **Upgrades** (stackable, either order — craft again with the same box):
 
-- **Vacuum** — mega shulker + 4 **popped chorus fruit** (shapeless). While held in the selected hotbar slot, pulls nearby item entities into its contents.
+- **Vacuum** — mega shulker + 4 **popped chorus fruit** (shapeless). While the upgraded box is anywhere in your main inventory or hotbar, pulls nearby item entities into its contents (book order when several vacuum boxes are present).
 - **Nesting** — mega shulker + 4 **ender pearls** (shapeless). Allows storing **Mega Chests** inside (one level). Still cannot nest Mega Shulkers or Mega Ender Chests.
 
 <p align="center">
@@ -180,7 +180,7 @@ Like a vanilla ender chest, but mega-sized: **every Mega Ender Chest you open sh
 
 End-game **carry** storage with mega capacity: contents stay on the item, open from your hotbar, and join the same face-adjacent Mega Chest crafting-table network when placed.
 
-- **Vacuum upgrade** — only while the upgraded box is selected in the hotbar (not while placed or while a GUI is open).
+- **Vacuum upgrade** — while any upgraded box is in your main inventory or hotbar (not while placed or while a GUI is open). Multiple vacuum boxes fill in book order: top-left of the inventory, left-to-right and top-to-bottom, then the hotbar left-to-right.
 - **Nesting upgrade** — Mega Chests only inside; never shulker-in-shulker or Mega Ender nesting.
 - **Upgrade indicators** — enchanted glint + tooltip lines on the item; in the open GUI, vacuum/nesting icons show on the top-right of the fill meter when active.
 - **Lock / compass / map / death-place / hoppers / blast-proof** — same parity as Mega Chests.
