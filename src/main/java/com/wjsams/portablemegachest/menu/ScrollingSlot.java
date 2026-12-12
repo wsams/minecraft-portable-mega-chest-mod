@@ -48,13 +48,19 @@ public class ScrollingSlot extends StackCopySlot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return isActive() && menu.mayPlaceAbsolute(absoluteIndex(), stack);
+        if (!isActive()) {
+            return false;
+        }
+        // Client has no authoritative absolute map while searching; server validates placement.
+        if (menu.isClientSide()) {
+            return true;
+        }
+        return menu.mayPlaceAbsolute(absoluteIndex(), stack);
     }
 
     @Override
     public boolean isActive() {
-        int index = absoluteIndex();
-        return index >= 0 && index < menu.getHandler().size();
+        return menu.isLocalSlotActive(localIndex);
     }
 
     @Override

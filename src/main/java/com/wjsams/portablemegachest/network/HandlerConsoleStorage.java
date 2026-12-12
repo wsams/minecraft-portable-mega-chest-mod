@@ -5,11 +5,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.IntSupplier;
 
 import com.wjsams.portablemegachest.ModRegistries;
+import com.wjsams.portablemegachest.util.ItemSearch;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Inventory;
@@ -258,7 +258,7 @@ public final class HandlerConsoleStorage implements ConsoleStorage {
                 }
                 continue;
             }
-            if (!query.isEmpty() && !matchesSearch(stack, query)) {
+            if (!query.isEmpty() && !ItemSearch.matches(stack, query)) {
                 continue;
             }
             nonEmpty.add(i);
@@ -279,13 +279,5 @@ public final class HandlerConsoleStorage implements ConsoleStorage {
     @Override
     public int terminalCount() {
         return terminalCount;
-    }
-
-    private static boolean matchesSearch(ItemStack stack, String query) {
-        String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
-        if (name.contains(query)) {
-            return true;
-        }
-        return stack.typeHolder().getRegisteredName().toLowerCase(Locale.ROOT).contains(query);
     }
 }

@@ -4,6 +4,7 @@ import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.network.ConsoleScrollPacket;
 import com.wjsams.portablemegachest.network.ConsoleSearchPacket;
 import com.wjsams.portablemegachest.util.CountFormat;
+import com.wjsams.portablemegachest.util.SearchFieldInput;
 
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -247,15 +248,12 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (searchBox != null && searchBox.isFocused()) {
-            if (minecraft.options.keyInventory.matches(event)) {
+        if (searchBox != null && searchBox.canConsumeInput()) {
+            boolean handled = searchBox.keyPressed(event);
+            if (SearchFieldInput.shouldConsumeKeyPress(true, handled, event.isEscape())) {
                 return true;
             }
-            if (searchBox.keyPressed(event)) {
-                return true;
-            }
-        }
-        if (this.recipeBook.keyPressed(event)) {
+        } else if (this.recipeBook.keyPressed(event)) {
             return true;
         }
         return super.keyPressed(event);
@@ -263,7 +261,7 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (searchBox != null && searchBox.isFocused() && searchBox.charTyped(event)) {
+        if (searchBox != null && searchBox.canConsumeInput() && searchBox.charTyped(event)) {
             return true;
         }
         return this.recipeBook.charTyped(event) || super.charTyped(event);
@@ -271,7 +269,9 @@ public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraft
 
     @Override
     public boolean isInputCaptured() {
-        return super.isInputCaptured() || this.recipeBook.capturesInput();
+        return super.isInputCaptured()
+                || this.recipeBook.capturesInput()
+                || (searchBox != null && searchBox.capturesInput());
     }
 
     @Override

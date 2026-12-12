@@ -8,6 +8,7 @@ import com.wjsams.portablemegachest.network.ScrollPacket;
 import com.wjsams.portablemegachest.network.SearchPacket;
 import com.wjsams.portablemegachest.network.SortPacket;
 import com.wjsams.portablemegachest.util.CountFormat;
+import com.wjsams.portablemegachest.util.SearchFieldInput;
 
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -267,23 +269,36 @@ public class MegaChestScreen extends AbstractContainerScreen<MegaChestMenu> {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (searchBox != null && searchBox.isFocused()) {
-            if (this.minecraft.options.keyInventory.matches(event)) {
+        if (searchBox != null && searchBox.canConsumeInput()) {
+            boolean handled = searchBox.keyPressed(event);
+            if (SearchFieldInput.shouldConsumeKeyPress(true, handled, event.isEscape())) {
                 return true;
             }
-            if (searchBox.keyPressed(event)) {
-                return true;
-            }
-        }
-        if (passcodeBox != null && passcodeBox.isFocused()) {
-            if (this.minecraft.options.keyInventory.matches(event)) {
-                return true;
-            }
-            if (passcodeBox.keyPressed(event)) {
+        } else if (passcodeBox != null && passcodeBox.canConsumeInput()) {
+            boolean handled = passcodeBox.keyPressed(event);
+            if (SearchFieldInput.shouldConsumeKeyPress(true, handled, event.isEscape())) {
                 return true;
             }
         }
         return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        if (searchBox != null && searchBox.canConsumeInput() && searchBox.charTyped(event)) {
+            return true;
+        }
+        if (passcodeBox != null && passcodeBox.canConsumeInput() && passcodeBox.charTyped(event)) {
+            return true;
+        }
+        return super.charTyped(event);
+    }
+
+    @Override
+    public boolean isInputCaptured() {
+        return super.isInputCaptured()
+                || (searchBox != null && searchBox.capturesInput())
+                || (passcodeBox != null && passcodeBox.capturesInput());
     }
 
     @Override
