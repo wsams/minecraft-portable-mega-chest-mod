@@ -1,8 +1,11 @@
 ### Gradle ###
 .gradle
 build/
+**/build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/**/build/
+runs/
+**/runs/
 
 ### IntelliJ IDEA ###
 .idea/
