@@ -1,0 +1,322 @@
+package com.wjsams.portablemegachest.fabric.client;
+
+import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
+import com.wjsams.portablemegachest.fabric.network.ConsoleScrollPacket;
+import com.wjsams.portablemegachest.fabric.network.ConsoleSearchPacket;
+import com.wjsams.portablemegachest.fabric.network.MenuResyncPacket;
+import com.wjsams.portablemegachest.util.CountFormat;
+import com.wjsams.portablemegachest.util.SearchFieldInput;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.BundleMouseActions;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.ItemSlotMouseAction;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.navigation.ScreenPosition;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.RecipeBookType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+
+public class MegaCraftingConsoleScreen extends AbstractContainerScreen<MegaCraftingConsoleMenu> implements RecipeUpdateListener {
+    private static final Identifier CHEST_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
+    private static final Identifier CRAFT_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/crafting_table.png");
+    private static final int LABEL_COLOR = 0xFFE0E0E0;
+    private static final int COUNT_ROW = MegaCraftingConsoleMenu.COUNT_ROW_HEIGHT;
+    private static final int PLAYER_SECTION_V = 125;
+    private static final int PLAYER_SLOTS_V = 140;
+
+    private final CraftingRecipeBookComponent recipeBook;
+    private EditBox searchBox;
+    private ImageButton recipeButton;
+    private boolean scrolling;
+    private float scrollOffs;
+    private String lastSentQuery = "";
+
+    public MegaCraftingConsoleScreen(MegaCraftingConsoleMenu menu, Inventory playerInv, Component title) {
+        super(menu, playerInv, title, MegaCraftingConsoleMenu.GUI_WIDTH, MegaCraftingConsoleMenu.IMAGE_HEIGHT);
+        this.recipeBook = new CraftingRecipeBookComponent(menu);
+        this.inventoryLabelX = MegaCraftingConsoleMenu.CRAFT_OFFSET_X + 8;
+        this.inventoryLabelY = MegaCraftingConsoleMenu.PLAYER_INV_Y - 11;
+        this.titleLabelY = 1000;
+    }
+
+    @Override
+    protected void addItemSlotMouseAction(ItemSlotMouseAction action) {
+        if (action instanceof BundleMouseActions) return;
+        super.addItemSlotMouseAction(action);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        // ExtendedMenuType can lose the initial inventory sync; force a full resend.
+        ClientPlayNetworking.send(new MenuResyncPacket());
+        placeConsole();
+        this.recipeBook.init(recipeBookWidth(), recipeBookHeight(), this.minecraft, false);
+
+        int controlsY = topPos + COUNT_ROW + 4;
+        searchBox = new EditBox(this.font, leftPos + 8, controlsY, searchWidth(), 12,
+                Component.translatable("gui.portablemegachest.search"));
+        searchBox.setHint(Component.translatable("gui.portablemegachest.search"));
+        searchBox.setMaxLength(64);
+        searchBox.setBordered(true);
+        searchBox.setValue(menu.getSearchQuery());
+        searchBox.setResponder(this::onSearchChanged);
+        addRenderableWidget(searchBox);
+
+        ScreenPosition buttonPos = recipeButtonPosition();
+        recipeButton = new ImageButton(buttonPos.x(), buttonPos.y(), 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+            this.recipeBook.toggleVisibility();
+            placeConsole();
+            this.recipeBook.init(recipeBookWidth(), recipeBookHeight(), this.minecraft, false);
+            ScreenPosition updated = recipeButtonPosition();
+            button.setPosition(updated.x(), updated.y());
+            moveSearchBox();
+        });
+        addRenderableWidget(recipeButton);
+        addWidget(this.recipeBook);
+        updateScrollOffsFromMenu();
+    }
+
+    private void placeConsole() {
+        int left = (this.width - this.imageWidth) / 2;
+        if (bookOpen()) {
+            int minLeft = RecipeBookComponent.IMAGE_WIDTH + 30 - MegaCraftingConsoleMenu.CRAFT_OFFSET_X;
+            if (left < minLeft) left = minLeft;
+            int maxLeft = this.width - this.imageWidth;
+            if (left > maxLeft) left = Math.max(0, maxLeft);
+        }
+        this.leftPos = left;
+        this.topPos = (this.height - this.imageHeight) / 2;
+    }
+
+    private boolean bookOpen() {
+        return this.minecraft.player.getRecipeBook().isOpen(RecipeBookType.CRAFTING);
+    }
+
+    private int recipeBookWidth() {
+        int targetX = this.leftPos + MegaCraftingConsoleMenu.CRAFT_OFFSET_X - RecipeBookComponent.IMAGE_WIDTH;
+        return 2 * (targetX + 86) + RecipeBookComponent.IMAGE_WIDTH;
+    }
+
+    private int recipeBookHeight() {
+        int targetY = this.topPos + MegaCraftingConsoleMenu.CRAFT_PANEL_Y;
+        return 2 * targetY + RecipeBookComponent.IMAGE_HEIGHT;
+    }
+
+    private int searchWidth() {
+        return MegaCraftingConsoleMenu.GUI_WIDTH - 6 - 16;
+    }
+
+    private ScreenPosition recipeButtonPosition() {
+        return new ScreenPosition(
+                leftPos + MegaCraftingConsoleMenu.CRAFT_OFFSET_X + 5,
+                topPos + MegaCraftingConsoleMenu.CRAFT_PANEL_Y + 4);
+    }
+
+    private void moveSearchBox() {
+        if (searchBox != null) searchBox.setPosition(leftPos + 8, topPos + COUNT_ROW + 4);
+    }
+
+    private void onSearchChanged(String value) {
+        if (value.equals(lastSentQuery)) return;
+        lastSentQuery = value;
+        menu.setSearchQuery(value);
+        ClientPlayNetworking.send(new ConsoleSearchPacket(value));
+        updateScrollOffsFromMenu();
+    }
+
+    private void updateScrollOffsFromMenu() {
+        int max = menu.maxScrollRow();
+        scrollOffs = max == 0 ? 0f : menu.getScrollRow() / (float) max;
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        int x = leftPos, y = topPos;
+        int storageWidth = MegaCraftingConsoleMenu.GUI_WIDTH - 6;
+        blitWide(graphics, CHEST_TEXTURE, x, y, 0, COUNT_ROW + 18, storageWidth);
+        int slotsY = y + MegaCraftingConsoleMenu.NETWORK_SLOT_Y;
+        blitWide(graphics, CHEST_TEXTURE, x, slotsY, 18, MegaCraftingConsoleMenu.VISIBLE_ROWS * 18, storageWidth);
+        int capY = slotsY + MegaCraftingConsoleMenu.VISIBLE_ROWS * 18;
+        blitWide(graphics, CHEST_TEXTURE, x, capY, 18 + 6 * 18, MegaCraftingConsoleMenu.STORAGE_BOTTOM_CAP, storageWidth);
+        graphics.fill(x + 7, y + 2, x + storageWidth - 7, y + COUNT_ROW + 16, 0x66000000);
+        int craftX = x + MegaCraftingConsoleMenu.CRAFT_OFFSET_X;
+        int craftY = y + MegaCraftingConsoleMenu.CRAFT_PANEL_Y;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CRAFT_TEXTURE, craftX, craftY, 0.0F, 0.0F, 176, 84, 256, 256);
+        int playerBlitY = y + MegaCraftingConsoleMenu.PLAYER_INV_Y - (PLAYER_SLOTS_V - PLAYER_SECTION_V);
+        int playerBlitHeight = MegaCraftingConsoleMenu.IMAGE_HEIGHT - MegaCraftingConsoleMenu.PLAYER_INV_Y + (PLAYER_SLOTS_V - PLAYER_SECTION_V);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_TEXTURE, craftX, playerBlitY,
+                0.0F, (float) PLAYER_SECTION_V, 176, playerBlitHeight, 256, 256);
+        int barTop = slotsY;
+        int barHeight = MegaCraftingConsoleMenu.VISIBLE_ROWS * 18;
+        int scrollbarX = x + storageWidth + 1;
+        int thumbY = barTop + (int) ((barHeight - 13) * scrollOffs);
+        graphics.fill(scrollbarX, barTop, scrollbarX + 4, barTop + barHeight, 0xFF555555);
+        graphics.fill(scrollbarX, thumbY, scrollbarX + 4, thumbY + 13, 0xFFAAAAAA);
+        String count = CountFormat.ratio(menu.getFilledSlots(), menu.getSlotCapacity());
+        int chests = menu.getChestCount();
+        if (chests > 0) count = count + " · " + chests;
+        graphics.text(this.font, count, x + 8, y + 4, LABEL_COLOR, false);
+        graphics.text(this.font, Component.translatable("container.portablemegachest.console"),
+                craftX + 29, craftY + 6, 0xFF404040, false);
+    }
+
+    private void blitWide(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int srcV, int height, int destWidth) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, srcV, 7, height, 256, 256);
+        int mid = destWidth - 14;
+        int cursor = x + 7;
+        while (mid > 0) {
+            int w = Math.min(18, mid);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, cursor, y, 7.0F, srcV, w, height, 256, 256);
+            cursor += w;
+            mid -= w;
+        }
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + destWidth - 7, y, 169.0F, srcV, 7, height, 256, 256);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -12566464, false);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        this.extractContents(graphics, mouseX, mouseY, partialTick);
+        graphics.nextStratum();
+        this.recipeBook.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.nextStratum();
+        this.extractCarriedItem(graphics, mouseX, mouseY);
+        this.extractTooltip(graphics, mouseX, mouseY);
+        this.recipeBook.extractTooltip(graphics, mouseX, mouseY, this.hoveredSlot);
+    }
+
+    @Override
+    protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        super.extractSlots(graphics, mouseX, mouseY);
+        this.recipeBook.extractGhostRecipe(graphics, true);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (searchBox != null && searchBox.canConsumeInput()) {
+            boolean handled = searchBox.keyPressed(event);
+            if (SearchFieldInput.shouldConsumeKeyPress(true, handled, event.isEscape())) return true;
+        } else if (this.recipeBook.keyPressed(event)) {
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        if (searchBox != null && searchBox.canConsumeInput() && searchBox.charTyped(event)) return true;
+        return this.recipeBook.charTyped(event) || super.charTyped(event);
+    }
+
+    @Override
+    public boolean isInputCaptured() {
+        return super.isInputCaptured()
+                || this.recipeBook.capturesInput()
+                || (searchBox != null && searchBox.capturesInput());
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (menu.maxScrollRow() > 0) {
+            int newRow = Mth.clamp(menu.getScrollRow() - (int) Math.signum(scrollY), 0, menu.maxScrollRow());
+            if (newRow != menu.getScrollRow()) {
+                menu.setScrollRow(newRow);
+                ClientPlayNetworking.send(new ConsoleScrollPacket(newRow));
+                updateScrollOffsFromMenu();
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+        if (this.recipeBook.mouseClicked(event, doubled)) {
+            this.setFocused(this.recipeBook);
+            return true;
+        }
+        if (menu.maxScrollRow() > 0) {
+            double mouseX = event.x(), mouseY = event.y();
+            int scrollbarX = leftPos + MegaCraftingConsoleMenu.GUI_WIDTH - 5;
+            int top = topPos + MegaCraftingConsoleMenu.NETWORK_SLOT_Y;
+            int height = MegaCraftingConsoleMenu.VISIBLE_ROWS * 18;
+            if (mouseX >= scrollbarX && mouseX <= scrollbarX + 4 && mouseY >= top && mouseY <= top + height) {
+                scrolling = true;
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubled);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        scrolling = false;
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
+        boolean outside = super.hasClickedOutside(mx, my, xo, yo);
+        return this.recipeBook.hasClickedOutside(
+                mx, my,
+                this.leftPos + MegaCraftingConsoleMenu.CRAFT_OFFSET_X,
+                this.topPos + MegaCraftingConsoleMenu.CRAFT_PANEL_Y,
+                MegaCraftingConsoleMenu.CRAFT_GUI_WIDTH,
+                RecipeBookComponent.IMAGE_HEIGHT) && outside;
+    }
+
+    @Override
+    protected void slotClicked(Slot slot, int slotId, int buttonNum, ContainerInput containerInput) {
+        super.slotClicked(slot, slotId, buttonNum, containerInput);
+        this.recipeBook.slotClicked(slot);
+    }
+
+    @Override
+    public void containerTick() {
+        super.containerTick();
+        this.recipeBook.tick();
+    }
+
+    @Override
+    public void recipesUpdated() { this.recipeBook.recipesUpdated(); }
+
+    @Override
+    public void fillGhostRecipe(RecipeDisplay display) { this.recipeBook.fillGhostRecipe(display); }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (scrolling && menu.maxScrollRow() > 0) {
+            int top = topPos + MegaCraftingConsoleMenu.NETWORK_SLOT_Y;
+            int bottom = top + MegaCraftingConsoleMenu.VISIBLE_ROWS * 18;
+            scrollOffs = Mth.clamp((float) ((event.y() - top - 6.5) / (bottom - top)), 0f, 1f);
+            int newRow = Math.round(scrollOffs * menu.maxScrollRow());
+            if (newRow != menu.getScrollRow()) {
+                menu.setScrollRow(newRow);
+                ClientPlayNetworking.send(new ConsoleScrollPacket(newRow));
+            }
+            return true;
+        }
+        return this.recipeBook.mouseDragged(event, dragX, dragY) || super.mouseDragged(event, dragX, dragY);
+    }
+}

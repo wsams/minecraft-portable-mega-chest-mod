@@ -1,0 +1,266 @@
+package com.wjsams.portablemegachest.fabric;
+
+import com.wjsams.portablemegachest.Constants;
+import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.block.MegaChestWood;
+import com.wjsams.portablemegachest.component.MegaChestMap;
+import com.wjsams.portablemegachest.component.MegaContents;
+import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.component.MegaShulkerMods;
+import com.wjsams.portablemegachest.component.MegaTrimColor;
+import com.wjsams.portablemegachest.fabric.block.MegaChestBlock;
+import com.wjsams.portablemegachest.fabric.block.MegaEnderChestBlock;
+import com.wjsams.portablemegachest.fabric.block.MegaShulkerBoxBlock;
+import com.wjsams.portablemegachest.fabric.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.fabric.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.fabric.blockentity.MegaShulkerBoxBlockEntity;
+import com.wjsams.portablemegachest.fabric.item.MegaChestCompassItem;
+import com.wjsams.portablemegachest.fabric.item.MegaChestItem;
+import com.wjsams.portablemegachest.fabric.item.MegaChestMapItem;
+import com.wjsams.portablemegachest.fabric.item.MegaEnderChestItem;
+import com.wjsams.portablemegachest.fabric.item.MegaShulkerBoxItem;
+import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
+import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
+
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.MapDecorations;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.inventory.MenuType;
+
+public final class ModRegistries {
+    private ModRegistries() {}
+
+    // --- Data Components ---
+    public static DataComponentType<MegaContents> MEGA_CONTENTS;
+    public static DataComponentType<MegaLock> MEGA_LOCK;
+    public static DataComponentType<MegaChestMap> MEGA_CHEST_MAP;
+    public static DataComponentType<MegaShulkerMods> MEGA_SHULKER_MODS;
+    public static DataComponentType<MegaTrimColor> MEGA_TRIM_COLOR;
+
+    // --- Blocks ---
+    public static MegaChestBlock MEGA_CHEST;
+    public static MegaEnderChestBlock MEGA_ENDER_CHEST;
+    public static MegaShulkerBoxBlock MEGA_SHULKER_BOX;
+
+    // --- Items ---
+    public static MegaChestItem MEGA_CHEST_ITEM;
+    public static MegaEnderChestItem MEGA_ENDER_CHEST_ITEM;
+    public static MegaShulkerBoxItem MEGA_SHULKER_BOX_ITEM;
+    public static MegaChestCompassItem MEGA_CHEST_COMPASS;
+    public static MegaChestMapItem MEGA_CHEST_MAP_ITEM;
+
+    // --- Block Entities ---
+    public static BlockEntityType<MegaChestBlockEntity> MEGA_CHEST_BE;
+    public static BlockEntityType<MegaEnderChestBlockEntity> MEGA_ENDER_CHEST_BE;
+    public static BlockEntityType<MegaShulkerBoxBlockEntity> MEGA_SHULKER_BOX_BE;
+
+    // --- Menus ---
+    public static MenuType<MegaChestMenu> MEGA_CHEST_MENU;
+    public static MenuType<MegaCraftingConsoleMenu> MEGA_CRAFTING_CONSOLE;
+
+    // --- Creative Tab ---
+    public static CreativeModeTab TAB;
+
+    public static void register() {
+        // Data Components
+        Identifier id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_contents");
+        MEGA_CONTENTS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<MegaContents>builder()
+                        .persistent(MegaContents.CODEC)
+                        .networkSynchronized(MegaContents.STREAM_CODEC)
+                        .cacheEncoding()
+                        .build());
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_lock");
+        MEGA_LOCK = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<MegaLock>builder()
+                        .persistent(MegaLock.CODEC)
+                        .networkSynchronized(MegaLock.STREAM_CODEC)
+                        .cacheEncoding()
+                        .build());
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest_map");
+        MEGA_CHEST_MAP = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<MegaChestMap>builder()
+                        .persistent(MegaChestMap.CODEC)
+                        .networkSynchronized(MegaChestMap.STREAM_CODEC)
+                        .cacheEncoding()
+                        .build());
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_shulker_mods");
+        MEGA_SHULKER_MODS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<MegaShulkerMods>builder()
+                        .persistent(MegaShulkerMods.CODEC)
+                        .networkSynchronized(MegaShulkerMods.STREAM_CODEC)
+                        .cacheEncoding()
+                        .build());
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_trim_color");
+        MEGA_TRIM_COLOR = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<MegaTrimColor>builder()
+                        .persistent(MegaTrimColor.CODEC)
+                        .networkSynchronized(MegaTrimColor.STREAM_CODEC)
+                        .cacheEncoding()
+                        .build());
+
+        // Blocks
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
+        ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
+        MEGA_CHEST = new MegaChestBlock(Block.Properties.of()
+                .setId(blockKey)
+                .mapColor(MapColor.WOOD)
+                .instrument(NoteBlockInstrument.BASS)
+                .strength(2.5F, MegaChestBlock.BLAST_RESISTANCE)
+                .sound(SoundType.WOOD)
+                .pushReaction(PushReaction.IMMOVEABLE)
+                .noOcclusion());
+        Registry.register(BuiltInRegistries.BLOCK, id, MEGA_CHEST);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_ender_chest");
+        blockKey = ResourceKey.create(Registries.BLOCK, id);
+        MEGA_ENDER_CHEST = new MegaEnderChestBlock(Block.Properties.of()
+                .setId(blockKey)
+                .mapColor(MapColor.COLOR_BLACK)
+                .instrument(NoteBlockInstrument.BASEDRUM)
+                .strength(2.5F, MegaEnderChestBlock.BLAST_RESISTANCE)
+                .sound(SoundType.STONE)
+                .pushReaction(PushReaction.IMMOVEABLE)
+                .noOcclusion());
+        Registry.register(BuiltInRegistries.BLOCK, id, MEGA_ENDER_CHEST);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_shulker_box");
+        blockKey = ResourceKey.create(Registries.BLOCK, id);
+        MEGA_SHULKER_BOX = new MegaShulkerBoxBlock(Block.Properties.of()
+                .setId(blockKey)
+                .mapColor(MapColor.COLOR_PURPLE)
+                .instrument(NoteBlockInstrument.BASEDRUM)
+                .strength(2.5F, MegaShulkerBoxBlock.BLAST_RESISTANCE)
+                .sound(SoundType.STONE)
+                .pushReaction(PushReaction.IMMOVEABLE)
+                .noOcclusion());
+        Registry.register(BuiltInRegistries.BLOCK, id, MEGA_SHULKER_BOX);
+
+        // Items
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_CHEST_ITEM = new MegaChestItem(MEGA_CHEST, new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1)
+                .fireResistant()
+                .component(MEGA_CONTENTS, MegaContents.EMPTY)
+                .component(MEGA_LOCK, MegaLock.EMPTY)
+                .component(DataComponents.BLOCK_STATE,
+                        MegaChestItem.stateFor(MegaChestWood.OAK, MegaChestTier.GOLD)));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_CHEST_ITEM);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_ender_chest");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_ENDER_CHEST_ITEM = new MegaEnderChestItem(MEGA_ENDER_CHEST, new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1)
+                .fireResistant()
+                .component(MEGA_LOCK, MegaLock.EMPTY));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_ENDER_CHEST_ITEM);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_shulker_box");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_SHULKER_BOX_ITEM = new MegaShulkerBoxItem(MEGA_SHULKER_BOX, new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1)
+                .fireResistant()
+                .component(MEGA_CONTENTS, MegaContents.EMPTY)
+                .component(MEGA_LOCK, MegaLock.EMPTY)
+                .component(DataComponents.BLOCK_STATE,
+                        MegaShulkerBoxItem.stateFor(MegaChestTier.GOLD)));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_SHULKER_BOX_ITEM);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest_compass");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_CHEST_COMPASS = new MegaChestCompassItem(new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_CHEST_COMPASS);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest_map");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_CHEST_MAP_ITEM = new MegaChestMapItem(new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1)
+                .component(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_CHEST_MAP_ITEM);
+
+        // Block Entities
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
+        MEGA_CHEST_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                id, new BlockEntityType<>(MegaChestBlockEntity::new, java.util.Set.of(MEGA_CHEST)));
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_ender_chest");
+        MEGA_ENDER_CHEST_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                id, new BlockEntityType<>(MegaEnderChestBlockEntity::new, java.util.Set.of(MEGA_ENDER_CHEST)));
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_shulker_box");
+        MEGA_SHULKER_BOX_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                id, new BlockEntityType<>(MegaShulkerBoxBlockEntity::new, java.util.Set.of(MEGA_SHULKER_BOX)));
+
+        // Menus
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
+        MEGA_CHEST_MENU = Registry.register(BuiltInRegistries.MENU,
+                id, new ExtendedMenuType<>(MegaChestMenu::fromNetwork, MegaChestMenu.OpenData.STREAM_CODEC));
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_crafting_console");
+        MEGA_CRAFTING_CONSOLE = Registry.register(BuiltInRegistries.MENU,
+                id, new ExtendedMenuType<>(MegaCraftingConsoleMenu::fromNetwork, MegaCraftingConsoleMenu.OpenData.STREAM_CODEC));
+
+        // Creative Tab
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "main");
+        ResourceKey<CreativeModeTab> tabKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, id);
+        TAB = net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.portablemegachest"))
+                .icon(() -> MEGA_CHEST_ITEM.getDefaultInstance())
+                .displayItems((params, output) -> {
+                    output.accept(MEGA_CHEST_COMPASS.getDefaultInstance());
+                    output.accept(MEGA_CHEST_MAP_ITEM.getDefaultInstance());
+                    output.accept(MEGA_ENDER_CHEST_ITEM.getDefaultInstance());
+                    for (MegaChestTier tier : MegaChestTier.values()) {
+                        output.accept(shulkerStack(tier));
+                    }
+                    for (MegaChestTier tier : MegaChestTier.values()) {
+                        output.accept(stack(MegaChestWood.OAK, tier));
+                    }
+                    for (MegaChestWood wood : MegaChestWood.values()) {
+                        if (wood == MegaChestWood.OAK) continue;
+                        output.accept(stack(wood, MegaChestTier.GOLD));
+                    }
+                })
+                .build();
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tabKey, TAB);
+    }
+
+    private static ItemStack stack(MegaChestWood wood, MegaChestTier tier) {
+        ItemStack s = MEGA_CHEST_ITEM.getDefaultInstance();
+        s.set(DataComponents.BLOCK_STATE, MegaChestItem.stateFor(wood, tier));
+        return s;
+    }
+
+    private static ItemStack shulkerStack(MegaChestTier tier) {
+        ItemStack s = MEGA_SHULKER_BOX_ITEM.getDefaultInstance();
+        s.set(DataComponents.BLOCK_STATE, MegaShulkerBoxItem.stateFor(tier));
+        return s;
+    }
+}
