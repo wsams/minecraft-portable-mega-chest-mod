@@ -24,5 +24,10 @@ plugins {
 rootProject.name = 'portable-mega-chest'
 includeBuild('build-logic')
 include('common')
-include('fabric')
 include('neoforge')
+// Fabric 26.4 needs a newer Loom/Gradle than this branch pins; keep the module
+// sources for porting, but do not configure :fabric until that stack is ready.
+def mc = providers.gradleProperty('minecraft_version').orElse('26.3').get()
+if (mc == '26.3') {
+    include('fabric')
+}
