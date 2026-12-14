@@ -42,7 +42,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "./gradlew build --no-daemon && ls -la build/libs",
+        "prepareCmd": "./gradlew build --no-daemon && mkdir -p build/libs && cp -f neoforge/build/libs/portablemegachest-neoforge-*.jar fabric/build/libs/portablemegachest-fabric-*.jar build/libs/ && ls -la build/libs",
         "successCmd": "printf '%s' '${nextRelease.version}' > .release-version && printf '%s' '${branch.name}' > .release-branch"
       }
     ],
@@ -64,6 +64,10 @@
           {
             "path": "build/libs/portablemegachest-neoforge-*.jar",
             "label": "Portable Mega Chest (NeoForge)"
+          },
+          {
+            "path": "build/libs/portablemegachest-fabric-*.jar",
+            "label": "Portable Mega Chest (Fabric)"
           }
         ],
         "successComment": false,

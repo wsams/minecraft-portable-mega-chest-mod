@@ -161,7 +161,9 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "minecraft=$MC" >> "$GITHUB_OUTPUT"
-          ls -la build/libs
+          mkdir -p build/libs
+          cp -f neoforge/build/libs/portablemegachest-neoforge-*.jar fabric/build/libs/portablemegachest-fabric-*.jar build/libs/ || true
+          ls -la build/libs neoforge/build/libs fabric/build/libs
 
       - name: Ensure GitHub Release
         if: ${{ steps.released.outputs.released == 'true' }}
@@ -171,7 +173,8 @@ jobs:
           RELEASE_CHANNEL: ${{ steps.version.outputs.channel }}
         run: |
           TAG="v${RELEASE_VERSION}"
-          JAR=$(ls build/libs/portablemegachest-neoforge-*.jar | grep -vE 'sources|javadoc|dev|slim' | head -1)
+          NF_JAR=$(ls build/libs/portablemegachest-neoforge-*.jar | grep -vE 'sources|javadoc|dev|slim' | head -1)
+          FAB_JAR=$(ls build/libs/portablemegachest-fabric-*.jar | grep -vE 'sources|javadoc|dev|slim' | head -1)
           NOTES=$(python3 - <<'PY'
           import os, re, pathlib
           ver = os.environ["RELEASE_VERSION"]
@@ -199,21 +202,21 @@ jobs:
             EXTRA+=(--prerelease)
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$JAR" --clobber
+            gh release upload "$TAG" "$NF_JAR" "$FAB_JAR" --clobber
           else
-            gh release create "$TAG" "$JAR" --title "$TAG" --notes "$NOTES" "${EXTRA[@]}"
+            gh release create "$TAG" "$NF_JAR" "$FAB_JAR" --title "$TAG" --notes "$NOTES" "${EXTRA[@]}"
           fi
 
-      - name: Publish to CurseForge
+      - name: Publish NeoForge to CurseForge
         if: ${{ steps.released.outputs.released == 'true' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         uses: Kira-NT/mc-publish@v3.3
         with:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           files: |
-            build/libs/!(*-@(sources|javadoc|dev|slim)).jar
-          name: Portable Mega Chest ${{ steps.version.outputs.version }}
-          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}
+            build/libs/portablemegachest-neoforge-*.jar
+          name: Portable Mega Chest ${{ steps.version.outputs.version }} (NeoForge)
+          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-neoforge
           version-type: ${{ steps.version.outputs.channel }}
           loaders: |
             neoforge
@@ -225,19 +228,61 @@ jobs:
             See the GitHub release notes for v${{ steps.version.outputs.version }}.
           retry-attempts: 2
 
-      - name: Publish to Modrinth
+      - name: Publish Fabric to CurseForge
+        if: ${{ steps.released.outputs.released == 'true' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        uses: Kira-NT/mc-publish@v3.3
+        with:
+          curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
+          curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
+          files: |
+            build/libs/portablemegachest-fabric-*.jar
+          name: Portable Mega Chest ${{ steps.version.outputs.version }} (Fabric)
+          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-fabric
+          version-type: ${{ steps.version.outputs.channel }}
+          loaders: |
+            fabric
+          game-versions: |
+            ${{ steps.version.outputs.minecraft }}
+          java: |
+            25
+          changelog: |
+            See the GitHub release notes for v${{ steps.version.outputs.version }}.
+          retry-attempts: 2
+
+      - name: Publish NeoForge to Modrinth
         if: ${{ steps.released.outputs.released == 'true' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
         uses: Kira-NT/mc-publish@v3.3
         with:
           modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ env.MODRINTH_TOKEN }}
           files: |
-            build/libs/!(*-@(sources|javadoc|dev|slim)).jar
-          name: Portable Mega Chest ${{ steps.version.outputs.version }}
-          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}
+            build/libs/portablemegachest-neoforge-*.jar
+          name: Portable Mega Chest ${{ steps.version.outputs.version }} (NeoForge)
+          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-neoforge
           version-type: ${{ steps.version.outputs.channel }}
           loaders: |
             neoforge
+          game-versions: |
+            ${{ steps.version.outputs.minecraft }}
+          java: |
+            25
+          changelog: |
+            See the GitHub release notes for v${{ steps.version.outputs.version }}.
+          retry-attempts: 2
+
+      - name: Publish Fabric to Modrinth
+        if: ${{ steps.released.outputs.released == 'true' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
+        uses: Kira-NT/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ env.MODRINTH_TOKEN }}
+          files: |
+            build/libs/portablemegachest-fabric-*.jar
+          name: Portable Mega Chest ${{ steps.version.outputs.version }} (Fabric)
+          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-fabric
+          version-type: ${{ steps.version.outputs.channel }}
+          loaders: |
+            fabric
           game-versions: |
             ${{ steps.version.outputs.minecraft }}
           java: |
