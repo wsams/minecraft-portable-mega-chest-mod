@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.14.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.13.0...v1.14.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* insert into mega storage on place-click instead of swapping scrolled slots ([dca7a8b](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/dca7a8bc472699a2938fbaeea7207f927d726abe))
+
+
+### Features
+
+* MultiLoader layout with Fabric 26.3 parity and NeoForge GameTests ([2d9588c](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/2d9588c88c772255bdbf0e67987239f4746ee10e))
+
 # [1.13.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.12.0...v1.13.0) (2026-12-12)
 
 
