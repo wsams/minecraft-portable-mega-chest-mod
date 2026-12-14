@@ -119,6 +119,11 @@ jobs:
           VERSION="${VERSION#v}"
           printf '%s' "$VERSION" > .release-version
           printf '%s' "${GITHUB_REF_NAME}" > .release-branch
+          mkdir -p build/libs
+          for f in neoforge/build/libs/portablemegachest-neoforge-*.jar fabric/build/libs/portablemegachest-fabric-*.jar; do
+            case "$f" in *-sources.jar|*-javadoc.jar|*-dev.jar|*-slim.jar) continue ;; esac
+            cp -f "$f" build/libs/
+          done
           ls -la build/libs
 
       - name: Detect new release
@@ -162,7 +167,10 @@ jobs:
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "minecraft=$MC" >> "$GITHUB_OUTPUT"
           mkdir -p build/libs
-          cp -f neoforge/build/libs/portablemegachest-neoforge-*.jar fabric/build/libs/portablemegachest-fabric-*.jar build/libs/ || true
+          for f in neoforge/build/libs/portablemegachest-neoforge-*.jar fabric/build/libs/portablemegachest-fabric-*.jar; do
+            case "$f" in *-sources.jar|*-javadoc.jar|*-dev.jar|*-slim.jar) continue ;; esac
+            cp -f "$f" build/libs/
+          done
           ls -la build/libs neoforge/build/libs fabric/build/libs
 
       - name: Ensure GitHub Release
