@@ -1,5 +1,19 @@
 # Changelog
 
+# [1.15.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.14.0-beta.1...v1.15.0-beta.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* gate Fabric module to 26.3 until Loom supports 26.4 ([857ea03](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/857ea03b2e2b88478a05874b103eb1688e07681f))
+* insert into mega storage on place-click instead of swapping scrolled slots ([45740d5](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/45740d5f6842611cbe0d74f1fca9764723877b24))
+
+
+### Features
+
+* enable Fabric 26.4 with Loom 1.19.7 and client API port ([b585ef0](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/b585ef0e163ab5b501f891bdf0a09f7c8538e60c))
+* MultiLoader layout with Fabric 26.3 parity and NeoForge GameTests ([af38d5b](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/af38d5be7d994ed5900325b131e1cfcd1ced47d0))
+
 # [1.14.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.13.0-beta.1...v1.14.0-beta.1) (2026-12-12)
 
 
