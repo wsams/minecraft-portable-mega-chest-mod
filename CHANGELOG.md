@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.14.0...v1.14.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* derive jar version from mod_version and publish only remapped jars ([ac075ab](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/ac075abcf6a0477904689a6be6124d43f9a60cbe))
+
 # [1.14.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.13.0...v1.14.0) (2026-12-14)
 
 
