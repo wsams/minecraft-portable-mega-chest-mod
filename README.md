@@ -4,7 +4,7 @@
   <img src="branding/portable-mega-chest-logo.png" alt="Portable Mega Chest logo" width="320" />
 </p>
 
-Portable Mega Chest is a NeoForge storage suite built around chests you can actually live with: place them, fill them, pick them up, and take the whole vault with you.
+Portable Mega Chest is a NeoForge **and Fabric** storage suite built around chests you can actually live with: place them, fill them, pick them up, and take the whole vault with you.
 
 **Mega Chests** are the warehouse core — six metal tiers from copper to netherite, every plank wood, dyeable trim, scrolling search/sort GUIs, passcode locks, hopper support, and blast-proof pickup. Link unlocked chests through face-adjacent crafting tables into a pooled **storage network** with a full craft console and recipe book. **Mega Ender Chests** are your personal synced vault (ender-chest style across dimensions, no networking required). **Mega Shulker Boxes** are end-game carry storage: open from the hotbar, dual shell/trim dye, optional **vacuum** pickup and **nesting** for Mega Chests inside, plus the same lock/network/death-recovery parity. Find anything again with tracker **compasses** and treasure-style **maps**, and when you die the mod can place your mega storage nearby and hand you bound maps on respawn.
 
@@ -86,21 +86,31 @@ Portable Mega Chest is a NeoForge storage suite built around chests you can actu
 
 ## Requirements
 
-This mod ships separate jars per Minecraft line. Pick the release that matches your game version:
+This mod ships **separate jars per Minecraft line and loader**. Pick the release that matches your game version and loader:
 
-| Line | Branch | Minecraft | NeoForge | Channel |
-|------|--------|-----------|----------|---------|
-| Stable | `main` | 26.3 | 26.3.0.117 or newer | Release |
-| Preview | `beta` | 26.4 | 26.4.0.0-beta (NeoForge still in beta) | Beta / prerelease |
+| Line | Branch | Minecraft | NeoForge | Fabric | Channel |
+|------|--------|-----------|----------|--------|---------|
+| Stable | `main` | 26.3 | 26.3.0.117 or newer | Loader 0.20.1 + Fabric API `0.169.0+26.3` | Release |
+| Preview | `beta` | 26.4 | 26.4.0.16-beta or newer | Loader 0.20.1 + Fabric API `0.169.4+26.4` | Beta / prerelease |
 
 - **Java** 25 (ships with the game)
-- Jar name: `portablemegachest-neoforge-<version>+<minecraft>.jar` (the `neoforge` marker is for future Forge/Fabric builds)
+- NeoForge jar: `portablemegachest-neoforge-<version>+<minecraft>.jar`
+- Fabric jar: `portablemegachest-fabric-<version>+<minecraft>.jar` (requires **Fabric API** in the same `mods` folder)
 
 ## Install
 
+### NeoForge
+
 1. Install NeoForge for your Minecraft version (Prism, CurseForge app, or the official installer). For 26.4, use a NeoForge **beta** build until that line is marked stable.
-2. Download the matching `portablemegachest-neoforge-*.jar` from the [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases) page or CurseForge (`+26.3` for stable, `+26.4` / beta for the preview line).
+2. Download the matching `portablemegachest-neoforge-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth (`+26.3` for stable, `+26.4` / beta for the preview line).
 3. Drop the jar into your instance’s `mods` folder (only one Portable Mega Chest jar).
+4. Launch the game.
+
+### Fabric
+
+1. Install Fabric Loader for your Minecraft version, plus **Fabric API** for that same game version.
+2. Download the matching `portablemegachest-fabric-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth.
+3. Drop **both** Fabric API and the Portable Mega Chest Fabric jar into `mods` (only one Portable Mega Chest jar).
 4. Launch the game.
 
 ## Recipe
