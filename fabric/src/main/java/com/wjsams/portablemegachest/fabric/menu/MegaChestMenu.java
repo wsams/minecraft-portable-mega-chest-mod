@@ -33,6 +33,8 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
@@ -572,6 +574,52 @@ public class MegaChestMenu extends AbstractContainerMenu {
             return heldHost.stillHolding() && heldHost.stack().getItem() == ModRegistries.MEGA_SHULKER_BOX_ITEM;
         }
         return stillValid(access, player, validBlock);
+    }
+
+    /**
+     * Placing into any visible mega-storage slot inserts like shift-click (merge, then first
+     * empty absolute slot) instead of swapping/replacing the scrolled-to cell. Pickup with an
+     * empty cursor still uses vanilla slot behaviour.
+     */
+    @Override
+    public void clicked(int slotIndex, int buttonNum, ContainerInput containerInput, Player player) {
+        if (tryInsertCarriedIntoChest(slotIndex, buttonNum, containerInput)) {
+            return;
+        }
+        super.clicked(slotIndex, buttonNum, containerInput, player);
+    }
+
+    private boolean tryInsertCarriedIntoChest(int slotIndex, int buttonNum, ContainerInput containerInput) {
+        if (containerInput != ContainerInput.PICKUP || (buttonNum != 0 && buttonNum != 1)) {
+            return false;
+        }
+        if (slotIndex < 0 || slotIndex >= VISIBLE_SLOTS) {
+            return false;
+        }
+        if (!(slots.get(slotIndex) instanceof ScrollingSlot scrolling) || !scrolling.isActive()) {
+            return false;
+        }
+        ItemStack carried = getCarried();
+        if (carried.isEmpty()) {
+            return false;
+        }
+        ClickAction action = buttonNum == 0 ? ClickAction.PRIMARY : ClickAction.SECONDARY;
+        if (action == ClickAction.PRIMARY) {
+            if (!moveItemStackIntoChest(carried)) {
+                return false;
+            }
+            setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+        } else {
+            ItemStack one = carried.copyWithCount(1);
+            if (!moveItemStackIntoChest(one)) {
+                return false;
+            }
+            carried.shrink(1);
+            setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+        }
+        lockHost.markStorageChanged();
+        broadcastChanges();
+        return true;
     }
 
     @Override

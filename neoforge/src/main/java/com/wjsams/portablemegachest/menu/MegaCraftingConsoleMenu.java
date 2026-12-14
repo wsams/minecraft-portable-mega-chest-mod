@@ -24,6 +24,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.DataSlot;
@@ -658,6 +660,52 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
     @Override
     public boolean canTakeItemForPickAll(ItemStack carried, Slot target) {
         return target.container != this.resultSlots && super.canTakeItemForPickAll(carried, target);
+    }
+
+    /**
+     * Placing into any visible network slot inserts like shift-click (via {@link ConsoleStorage#insert})
+     * instead of swapping/replacing the scrolled-to cell. Pickup with an empty cursor is unchanged.
+     */
+    @Override
+    public void clicked(int slotIndex, int buttonNum, ContainerInput containerInput, Player player) {
+        if (tryInsertCarriedIntoNetwork(slotIndex, buttonNum, containerInput)) {
+            return;
+        }
+        super.clicked(slotIndex, buttonNum, containerInput, player);
+    }
+
+    private boolean tryInsertCarriedIntoNetwork(int slotIndex, int buttonNum, ContainerInput containerInput) {
+        if (containerInput != ContainerInput.PICKUP || (buttonNum != 0 && buttonNum != 1)) {
+            return false;
+        }
+        if (slotIndex < NETWORK_SLOT_START || slotIndex >= NETWORK_SLOT_END) {
+            return false;
+        }
+        if (!(slots.get(slotIndex) instanceof ConsoleScrollingSlot scrolling) || !scrolling.isActive()) {
+            return false;
+        }
+        ItemStack carried = getCarried();
+        if (carried.isEmpty()) {
+            return false;
+        }
+        ClickAction action = buttonNum == 0 ? ClickAction.PRIMARY : ClickAction.SECONDARY;
+        if (action == ClickAction.PRIMARY) {
+            ItemStack leftover = network.insert(carried.copy());
+            if (leftover.getCount() >= carried.getCount()) {
+                return false;
+            }
+            setCarried(leftover.isEmpty() ? ItemStack.EMPTY : leftover);
+        } else {
+            ItemStack one = carried.copyWithCount(1);
+            ItemStack leftover = network.insert(one);
+            if (!leftover.isEmpty()) {
+                return false;
+            }
+            carried.shrink(1);
+            setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+        }
+        broadcastChanges();
+        return true;
     }
 
     @Override
