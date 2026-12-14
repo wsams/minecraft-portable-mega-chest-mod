@@ -42,7 +42,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "./gradlew build --no-daemon && mkdir -p build/libs && cp -f neoforge/build/libs/portablemegachest-neoforge-*.jar fabric/build/libs/portablemegachest-fabric-*.jar build/libs/ && ls -la build/libs",
+        "prepareCmd": "./gradlew build --no-daemon && mkdir -p build/libs && for f in neoforge/build/libs/portablemegachest-neoforge-*.jar fabric/build/libs/portablemegachest-fabric-*.jar; do case \"$f\" in *-sources.jar|*-javadoc.jar|*-dev.jar|*-slim.jar) continue ;; esac; cp -f \"$f\" build/libs/; done && ls -la build/libs",
         "successCmd": "printf '%s' '${nextRelease.version}' > .release-version && printf '%s' '${branch.name}' > .release-branch"
       }
     ],
