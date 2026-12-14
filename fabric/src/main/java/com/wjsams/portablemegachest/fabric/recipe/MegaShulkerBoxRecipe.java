@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -45,11 +46,8 @@ public class MegaShulkerBoxRecipe extends CustomRecipe {
         result.set(DataComponents.BLOCK_STATE, MegaShulkerBoxItem.stateFor(match.tier()));
         result.set(ModRegistries.MEGA_CONTENTS, new MegaContents(MegaChestConfig.slotsFor(match.tier()), java.util.List.of()));
         DyeColor color = match.shellColor();
-        if (color != null) {
-            result.set(DataComponents.DYED_COLOR, new DyedItemColor(color.getTextureDiffuseColor()));
-        } else {
-            result.set(DataComponents.DYED_COLOR, new DyedItemColor(DyeColor.PURPLE.getTextureDiffuseColor()));
-        }
+        DyeColor shell = color != null ? color : DyeColor.PURPLE;
+        result.set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(shell)));
         return result;
     }
 

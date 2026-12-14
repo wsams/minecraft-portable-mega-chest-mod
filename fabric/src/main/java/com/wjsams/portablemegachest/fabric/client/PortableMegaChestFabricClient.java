@@ -1,6 +1,5 @@
 package com.wjsams.portablemegachest.fabric.client;
 
-import java.lang.reflect.Field;
 import java.util.List;
 
 import com.mojang.serialization.MapCodec;
@@ -19,18 +18,28 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.CommonColors;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class PortableMegaChestFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        MenuScreens.register(ModRegistries.MEGA_CHEST_MENU, MegaChestScreen::new);
-        MenuScreens.register(ModRegistries.MEGA_CRAFTING_CONSOLE, MegaCraftingConsoleScreen::new);
+        registerMenuScreen(ModRegistries.MEGA_CHEST_MENU, MegaChestScreen::new);
+        registerMenuScreen(ModRegistries.MEGA_CRAFTING_CONSOLE, MegaCraftingConsoleScreen::new);
 
         registerBlockColors();
         registerItemTintSources();
@@ -43,6 +52,22 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
                 }
             });
         });
+    }
+
+    /**
+     * Vanilla 26.4 removed the public two-arg {@code MenuScreens.register}; screen constructors now
+     * live in the {@code BuiltInClientRegistries.MENU_SCREEN} registry keyed by the menu type's id.
+     * Fabric keeps that registry writable through client init, so we register directly here,
+     * mirroring the (now private) vanilla {@code MenuScreens.register} logic.
+     */
+    @SuppressWarnings("unchecked")
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerMenuScreen(
+            MenuType<? extends M> menuType, MenuScreens.ScreenConstructor<M, U> constructor) {
+        ResourceKey<MenuScreens.ScreenConstructor<?, ?>> key = ResourceKey.create(
+                ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(menuType));
+        Registry.register(
+                (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+                key, constructor);
     }
 
     private void registerBlockColors() {
@@ -95,7 +120,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
         BlockTintSource shulkerShellTint = new BlockTintSource() {
             @Override
             public int color(BlockState state) {
-                return net.minecraft.util.ARGB.opaque(net.minecraft.world.item.DyeColor.PURPLE.getTextureDiffuseColor());
+                return net.minecraft.util.ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(net.minecraft.world.item.DyeColor.PURPLE));
             }
 
             @Override
@@ -103,34 +128,32 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
                 if (level.getBlockEntity(pos) instanceof MegaShulkerBoxBlockEntity be) {
                     return be.getShellTintColor();
                 }
-                return net.minecraft.util.ARGB.opaque(net.minecraft.world.item.DyeColor.PURPLE.getTextureDiffuseColor());
+                return net.minecraft.util.ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(net.minecraft.world.item.DyeColor.PURPLE));
             }
         };
         BlockColorRegistry.register(List.of(shulkerTrimTint, shulkerShellTint), ModRegistries.MEGA_SHULKER_BOX);
     }
 
-    @SuppressWarnings("unchecked")
+    /**
+     * 26.4 moved item tint source codecs into {@code BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE}
+     * (NeoForge uses DeferredRegister on the same key). Register before resource reload so
+     * {@code assets/.../items/*.json} tint types like {@code portablemegachest:tier_or_dye} resolve.
+     */
     private void registerItemTintSources() {
-        try {
-            Class<?> clazz = Class.forName("net.minecraft.client.color.item.ItemTintSources");
-            Field mapperField = clazz.getDeclaredField("ID_MAPPER");
-            mapperField.setAccessible(true);
-            ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends ItemTintSource>> mapper =
-                    (ExtraCodecs.LateBoundIdMapper<Identifier, MapCodec<? extends ItemTintSource>>) mapperField.get(null);
-            mapper.put(
-                    Identifier.fromNamespaceAndPath(Constants.MOD_ID, "tier_or_dye"),
-                    MegaChestItemTint.MAP_CODEC);
-            mapper.put(
-                    Identifier.fromNamespaceAndPath(Constants.MOD_ID, "ender_diamond_or_dye"),
-                    MegaEnderChestItemTint.MAP_CODEC);
-            mapper.put(
-                    Identifier.fromNamespaceAndPath(Constants.MOD_ID, "shulker_trim_or_tier"),
-                    MegaShulkerTrimItemTint.MAP_CODEC);
-            mapper.put(
-                    Identifier.fromNamespaceAndPath(Constants.MOD_ID, "shulker_shell_or_purple"),
-                    MegaShulkerShellItemTint.MAP_CODEC);
-        } catch (ReflectiveOperationException e) {
-            Constants.LOG.warn("Failed to register item tint sources", e);
-        }
+        registerItemTintSource("tier_or_dye", MegaChestItemTint.MAP_CODEC);
+        registerItemTintSource("ender_diamond_or_dye", MegaEnderChestItemTint.MAP_CODEC);
+        registerItemTintSource("shulker_trim_or_tier", MegaShulkerTrimItemTint.MAP_CODEC);
+        registerItemTintSource("shulker_shell_or_purple", MegaShulkerShellItemTint.MAP_CODEC);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void registerItemTintSource(String path, MapCodec<? extends ItemTintSource> codec) {
+        ResourceKey<MapCodec<? extends ItemTintSource>> key = ResourceKey.create(
+                ClientRegistries.ITEM_TINT_SOURCE_TYPE,
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, path));
+        Registry.register(
+                (WritableRegistry<MapCodec<? extends ItemTintSource>>) BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE,
+                key,
+                codec);
     }
 }

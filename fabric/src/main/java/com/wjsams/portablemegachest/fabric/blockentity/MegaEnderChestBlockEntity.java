@@ -12,7 +12,7 @@ import com.wjsams.portablemegachest.inventory.MegaInventory;
 import com.wjsams.portablemegachest.menu.MegaLockHost;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -163,7 +163,7 @@ public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvid
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Color", dyeColor);
         tag.putBoolean("Locked", isLocked());

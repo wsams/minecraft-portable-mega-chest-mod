@@ -12,7 +12,7 @@ import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.inventory.MegaInventory;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -252,7 +252,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, M
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Color", dyeColor);
         tag.putInt("SlotCount", slotCount);

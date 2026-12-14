@@ -6,6 +6,7 @@ import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,7 @@ public record MegaShulkerShellItemTint() implements ItemTintSource {
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
         DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
         if (dyed != null) return ARGB.opaque(dyed.rgb());
-        return ARGB.opaque(DyeColor.PURPLE.getTextureDiffuseColor());
+        return ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.PURPLE));
     }
 
     @Override

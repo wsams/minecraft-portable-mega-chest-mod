@@ -14,7 +14,7 @@ import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.inventory.MegaInventory;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +23,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -164,7 +165,7 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
     public boolean hasTrimColor() { return trimColor >= 0; }
 
     public int getShellTintColor() {
-        return hasShellColor() ? ARGB.opaque(shellColor) : ARGB.opaque(DyeColor.PURPLE.getTextureDiffuseColor());
+        return hasShellColor() ? ARGB.opaque(shellColor) : ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.PURPLE));
     }
 
     public int getTrimTintColor() {
@@ -282,7 +283,7 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("ShellColor", shellColor);
         tag.putInt("TrimColor", trimColor);

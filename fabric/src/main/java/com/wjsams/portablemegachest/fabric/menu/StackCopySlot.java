@@ -19,7 +19,7 @@ public abstract class StackCopySlot extends Slot {
     private @Nullable ItemStack cachedReturnedStack = null;
 
     public StackCopySlot(int index, int x, int y) {
-        super(DUMMY, index, x, y);
+        super(DUMMY, index, x, y, Slot.Section.CONTAINER);
     }
 
     protected abstract ItemStack getStackCopy();

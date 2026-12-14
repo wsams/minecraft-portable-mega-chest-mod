@@ -36,8 +36,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.MapDecorations;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -127,7 +127,7 @@ public final class ModRegistries {
                 .mapColor(MapColor.WOOD)
                 .instrument(NoteBlockInstrument.BASS)
                 .strength(2.5F, MegaChestBlock.BLAST_RESISTANCE)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
                 .pushReaction(PushReaction.IMMOVEABLE)
                 .noOcclusion());
         Registry.register(BuiltInRegistries.BLOCK, id, MEGA_CHEST);
@@ -139,7 +139,7 @@ public final class ModRegistries {
                 .mapColor(MapColor.COLOR_BLACK)
                 .instrument(NoteBlockInstrument.BASEDRUM)
                 .strength(2.5F, MegaEnderChestBlock.BLAST_RESISTANCE)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .pushReaction(PushReaction.IMMOVEABLE)
                 .noOcclusion());
         Registry.register(BuiltInRegistries.BLOCK, id, MEGA_ENDER_CHEST);
@@ -151,7 +151,7 @@ public final class ModRegistries {
                 .mapColor(MapColor.COLOR_PURPLE)
                 .instrument(NoteBlockInstrument.BASEDRUM)
                 .strength(2.5F, MegaShulkerBoxBlock.BLAST_RESISTANCE)
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .pushReaction(PushReaction.IMMOVEABLE)
                 .noOcclusion());
         Registry.register(BuiltInRegistries.BLOCK, id, MEGA_SHULKER_BOX);
