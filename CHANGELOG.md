@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.15.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.14.1...v1.15.0) (2026-12-15)
+
+
+### Features
+
+* double mega shulker vacuum pickup radius to 5.0 ([5546719](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/55467192c60305b2f5c0f54ed0da27f03db5865c))
+
 ## [1.14.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.14.0...v1.14.1) (2026-12-14)
 
 
