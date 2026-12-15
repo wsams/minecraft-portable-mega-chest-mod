@@ -17,21 +17,28 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  actions: write
 
 # One queue for all release branches so main/beta/alpha do not hit Maven Central together.
 concurrency:
   group: release
   cancel-in-progress: false
 
+# Store publish retries: Modrinth/CurseForge often return transient 5xx/Redis timeouts.
+# mc-publish defaults (2 × 10s) are too short; use long in-action retries (12 × 45s)
+# plus a split publish job so `gh run rerun --failed` can retry uploads without
+# re-cutting a version.
+
 jobs:
+  # Cut the SemVer release (or rebuild an existing tag) and attach jars for the publish job.
   release:
     if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message || '', '[skip ci]') }}
     runs-on: ubuntu-latest
-    env:
-      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-      CURSEFORGE_PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
-      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-      MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
+    outputs:
+      released: ${{ steps.released.outputs.released }}
+      version: ${{ steps.version.outputs.version }}
+      channel: ${{ steps.version.outputs.channel }}
+      minecraft: ${{ steps.version.outputs.minecraft }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -215,86 +222,186 @@ jobs:
             gh release create "$TAG" "$NF_JAR" "$FAB_JAR" --title "$TAG" --notes "$NOTES" "${EXTRA[@]}"
           fi
 
+      - name: Upload jars for store publish
+        if: ${{ steps.released.outputs.released == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-jars-${{ steps.version.outputs.version }}
+          path: |
+            build/libs/portablemegachest-neoforge-*.jar
+            build/libs/portablemegachest-fabric-*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  # Store uploads are a separate job so a Modrinth/CurseForge flake can be retried with
+  # `gh run rerun --failed` (or the auto-retry workflow) without re-running semantic-release.
+  publish:
+    needs: release
+    if: ${{ needs.release.outputs.released == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+      CURSEFORGE_PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
+      RELEASE_VERSION: ${{ needs.release.outputs.version }}
+      RELEASE_CHANNEL: ${{ needs.release.outputs.channel }}
+      RELEASE_MC: ${{ needs.release.outputs.minecraft }}
+    steps:
+      - name: Download release jars
+        uses: actions/download-artifact@v4
+        with:
+          name: release-jars-${{ needs.release.outputs.version }}
+          path: build/libs
+
+      - name: List jars
+        run: ls -la build/libs
+
+      # Each target continues on error so one store outage cannot skip the others.
       - name: Publish NeoForge to CurseForge
-        if: ${{ steps.released.outputs.released == 'true' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        id: cf_neoforge
+        if: ${{ env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        continue-on-error: true
         uses: Kira-NT/mc-publish@v3.3
         with:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           files: |
             build/libs/portablemegachest-neoforge-*.jar
-          name: Portable Mega Chest ${{ steps.version.outputs.version }} (NeoForge)
-          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-neoforge
-          version-type: ${{ steps.version.outputs.channel }}
+          name: Portable Mega Chest ${{ env.RELEASE_VERSION }} (NeoForge)
+          version: ${{ env.RELEASE_VERSION }}+${{ env.RELEASE_MC }}-neoforge
+          version-type: ${{ env.RELEASE_CHANNEL }}
           loaders: |
             neoforge
           game-versions: |
-            ${{ steps.version.outputs.minecraft }}
+            ${{ env.RELEASE_MC }}
           java: |
             25
           changelog: |
-            See the GitHub release notes for v${{ steps.version.outputs.version }}.
-          retry-attempts: 2
+            See the GitHub release notes for v${{ env.RELEASE_VERSION }}.
+          retry-attempts: 12
+          retry-delay: 45000
 
       - name: Publish Fabric to CurseForge
-        if: ${{ steps.released.outputs.released == 'true' && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        id: cf_fabric
+        if: ${{ always() && env.CURSEFORGE_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        continue-on-error: true
         uses: Kira-NT/mc-publish@v3.3
         with:
           curseforge-id: ${{ env.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ env.CURSEFORGE_TOKEN }}
           files: |
             build/libs/portablemegachest-fabric-*.jar
-          name: Portable Mega Chest ${{ steps.version.outputs.version }} (Fabric)
-          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-fabric
-          version-type: ${{ steps.version.outputs.channel }}
+          name: Portable Mega Chest ${{ env.RELEASE_VERSION }} (Fabric)
+          version: ${{ env.RELEASE_VERSION }}+${{ env.RELEASE_MC }}-fabric
+          version-type: ${{ env.RELEASE_CHANNEL }}
           loaders: |
             fabric
           game-versions: |
-            ${{ steps.version.outputs.minecraft }}
+            ${{ env.RELEASE_MC }}
           java: |
             25
           changelog: |
-            See the GitHub release notes for v${{ steps.version.outputs.version }}.
-          retry-attempts: 2
+            See the GitHub release notes for v${{ env.RELEASE_VERSION }}.
+          retry-attempts: 12
+          retry-delay: 45000
 
+      # Modrinth is best-effort until the project is approved. fail-mode: warn keeps
+      # the job green when Modrinth rejects or 5xxs; flip require_mr to 1 after approval.
       - name: Publish NeoForge to Modrinth
-        if: ${{ steps.released.outputs.released == 'true' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
+        id: mr_neoforge
+        if: ${{ always() && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
+        continue-on-error: true
         uses: Kira-NT/mc-publish@v3.3
         with:
           modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ env.MODRINTH_TOKEN }}
           files: |
             build/libs/portablemegachest-neoforge-*.jar
-          name: Portable Mega Chest ${{ steps.version.outputs.version }} (NeoForge)
-          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-neoforge
-          version-type: ${{ steps.version.outputs.channel }}
+          name: Portable Mega Chest ${{ env.RELEASE_VERSION }} (NeoForge)
+          version: ${{ env.RELEASE_VERSION }}+${{ env.RELEASE_MC }}-neoforge
+          version-type: ${{ env.RELEASE_CHANNEL }}
           loaders: |
             neoforge
           game-versions: |
-            ${{ steps.version.outputs.minecraft }}
+            ${{ env.RELEASE_MC }}
           java: |
             25
           changelog: |
-            See the GitHub release notes for v${{ steps.version.outputs.version }}.
-          retry-attempts: 2
+            See the GitHub release notes for v${{ env.RELEASE_VERSION }}.
+          retry-attempts: 3
+          retry-delay: 15000
+          fail-mode: warn
 
       - name: Publish Fabric to Modrinth
-        if: ${{ steps.released.outputs.released == 'true' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
+        id: mr_fabric
+        if: ${{ always() && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != '' }}
+        continue-on-error: true
         uses: Kira-NT/mc-publish@v3.3
         with:
           modrinth-id: ${{ env.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ env.MODRINTH_TOKEN }}
           files: |
             build/libs/portablemegachest-fabric-*.jar
-          name: Portable Mega Chest ${{ steps.version.outputs.version }} (Fabric)
-          version: ${{ steps.version.outputs.version }}+${{ steps.version.outputs.minecraft }}-fabric
-          version-type: ${{ steps.version.outputs.channel }}
+          name: Portable Mega Chest ${{ env.RELEASE_VERSION }} (Fabric)
+          version: ${{ env.RELEASE_VERSION }}+${{ env.RELEASE_MC }}-fabric
+          version-type: ${{ env.RELEASE_CHANNEL }}
           loaders: |
             fabric
           game-versions: |
-            ${{ steps.version.outputs.minecraft }}
+            ${{ env.RELEASE_MC }}
           java: |
             25
           changelog: |
-            See the GitHub release notes for v${{ steps.version.outputs.version }}.
-          retry-attempts: 2
+            See the GitHub release notes for v${{ env.RELEASE_VERSION }}.
+          retry-attempts: 3
+          retry-delay: 15000
+          fail-mode: warn
+
+      - name: Fail if required store publishes failed
+        if: ${{ always() }}
+        env:
+          CF_NF: ${{ steps.cf_neoforge.outcome }}
+          CF_FAB: ${{ steps.cf_fabric.outcome }}
+          MR_NF: ${{ steps.mr_neoforge.outcome }}
+          MR_FAB: ${{ steps.mr_fabric.outcome }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          PUBLISH_TAG: ${{ github.event.inputs.publish_tag || '' }}
+        run: |
+          # CurseForge is required on first push. Modrinth is always best-effort until
+          # the Modrinth project is approved (then set require_mr=1 below).
+          require_cf=1
+          require_mr=0
+          if [ "${RUN_ATTEMPT:-1}" -gt 1 ] || [ -n "$PUBLISH_TAG" ]; then
+            require_cf=0
+            echo "CF failures are non-fatal on re-run/publish_tag (version may already exist)."
+          fi
+          echo "Modrinth required=$require_mr (0 = silently ignore until project approval)"
+
+          fail=0
+          check() {
+            local name="$1" outcome="$2" required="$3"
+            case "$outcome" in
+              success|skipped|"")
+                echo "OK  $name ($outcome)"
+                ;;
+              *)
+                if [ "$required" = "1" ]; then
+                  echo "FAIL $name ($outcome)"
+                  fail=1
+                else
+                  echo "WARN $name ($outcome) — ignored"
+                fi
+                ;;
+            esac
+          }
+
+          check "CurseForge NeoForge" "$CF_NF" "$require_cf"
+          check "CurseForge Fabric" "$CF_FAB" "$require_cf"
+          check "Modrinth NeoForge" "$MR_NF" "$require_mr"
+          check "Modrinth Fabric" "$MR_FAB" "$require_mr"
+
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::Required store publish(es) failed after retries. Re-run the failed publish job, or workflow_dispatch publish_tag."
+            exit 1
+          fi
