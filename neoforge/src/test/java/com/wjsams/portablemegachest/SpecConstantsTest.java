@@ -25,7 +25,7 @@ class SpecConstantsTest {
 
     @Test
     void vacuumRadiusAndTickCap() {
-        assertEquals(2.5F, MegaShulkerBoxItem.VACUUM_RADIUS);
+        assertEquals(5.0F, MegaShulkerBoxItem.VACUUM_RADIUS);
         assertEquals(8, MegaShulkerBoxItem.VACUUM_MAX_PER_TICK);
     }
 

@@ -48,7 +48,7 @@ import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 public class MegaShulkerBoxItem extends BlockItem {
-    public static final float VACUUM_RADIUS = 2.5F;
+    public static final float VACUUM_RADIUS = 5.0F;
     public static final int VACUUM_MAX_PER_TICK = 8;
 
     public MegaShulkerBoxItem(Block block, Properties properties) {

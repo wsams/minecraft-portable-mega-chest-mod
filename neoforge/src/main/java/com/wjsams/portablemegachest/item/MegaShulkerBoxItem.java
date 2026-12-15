@@ -50,7 +50,7 @@ import org.jspecify.annotations.Nullable;
  * Portable Mega Shulker Box: contents on the item, open from hotbar, optional vacuum/nesting.
  */
 public class MegaShulkerBoxItem extends BlockItem {
-    public static final float VACUUM_RADIUS = 2.5F;
+    public static final float VACUUM_RADIUS = 5.0F;
     public static final int VACUUM_MAX_PER_TICK = 8;
 
     public MegaShulkerBoxItem(Block block, Properties properties) {
