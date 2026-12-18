@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.16.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.15.0...v1.16.0) (2026-12-18)
+
+
+### Features
+
+* add metal tiers for Mega Ender Chests ([92bd1ca](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/92bd1cabe3f4ef770f77c213d25d9e7bc3dca895))
+
 # [1.15.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.14.1...v1.15.0) (2026-12-15)
 
 
