@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.18.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.17.0-beta.1...v1.18.0-beta.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* place carried stacks into the chosen chest slot ([7f54d47](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/7f54d4722e6804abd19d30419ec744fcc1aa20d6))
+
+
+### Features
+
+* restyle metal trim at block-pixel scale ([a13834a](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/a13834a72c4fee99cdf1441f6fb533d5a098f647))
+
 # [1.17.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.16.0-beta.1...v1.17.0-beta.1) (2026-12-18)
 
 
