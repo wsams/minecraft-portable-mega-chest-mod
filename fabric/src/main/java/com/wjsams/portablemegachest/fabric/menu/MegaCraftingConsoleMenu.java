@@ -532,6 +532,9 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
         if (!(slots.get(slotIndex) instanceof ConsoleScrollingSlot scrolling) || !scrolling.isActive()) {
             return false;
         }
+        if (!scrolling.hasItem()) {
+            return false;
+        }
         ItemStack carried = getCarried();
         if (carried.isEmpty()) {
             return false;

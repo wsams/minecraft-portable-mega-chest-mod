@@ -33,7 +33,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
@@ -576,20 +575,25 @@ public class MegaChestMenu extends AbstractContainerMenu {
         return stillValid(access, player, validBlock);
     }
 
-    /**
-     * Placing into any visible mega-storage slot inserts like shift-click (merge, then first
-     * empty absolute slot) instead of swapping/replacing the scrolled-to cell. Pickup with an
-     * empty cursor still uses vanilla slot behaviour.
-     */
     @Override
     public void clicked(int slotIndex, int buttonNum, ContainerInput containerInput, Player player) {
-        if (tryInsertCarriedIntoChest(slotIndex, buttonNum, containerInput)) {
+        if (tryPlaceCarriedIntoChest(slotIndex, buttonNum, containerInput)) {
             return;
         }
         super.clicked(slotIndex, buttonNum, containerInput, player);
     }
 
-    private boolean tryInsertCarriedIntoChest(int slotIndex, int buttonNum, ContainerInput containerInput) {
+    /**
+     * Left/right click with a stack on the cursor over an active visible cell:
+     * <ul>
+     *   <li>empty cell: the carried stack goes into that exact cell (left = all, right = one);</li>
+     *   <li>occupied cell: the carried stack is inserted into the chest (matching stack in that
+     *       cell first, then any matching stack, then the first empty cell) and never swaps.</li>
+     * </ul>
+     * Empty cursor pickups and drags are left to vanilla. The client only consumes the click;
+     * the server performs the change and syncs it back.
+     */
+    private boolean tryPlaceCarriedIntoChest(int slotIndex, int buttonNum, ContainerInput containerInput) {
         if (containerInput != ContainerInput.PICKUP || (buttonNum != 0 && buttonNum != 1)) {
             return false;
         }
@@ -603,20 +607,32 @@ public class MegaChestMenu extends AbstractContainerMenu {
         if (carried.isEmpty()) {
             return false;
         }
-        ClickAction action = buttonNum == 0 ? ClickAction.PRIMARY : ClickAction.SECONDARY;
-        if (action == ClickAction.PRIMARY) {
-            if (!moveItemStackIntoChest(carried)) {
-                return false;
-            }
-            setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
-        } else {
-            ItemStack one = carried.copyWithCount(1);
-            if (!moveItemStackIntoChest(one)) {
-                return false;
-            }
-            carried.shrink(1);
-            setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+        if (isClientSide()) {
+            return true;
         }
+        int absolute = absoluteSlot(slotIndex);
+        if (absolute < 0) {
+            return true;
+        }
+        int amount = buttonNum == 0 ? carried.getCount() : 1;
+        ItemStack moving = carried.copyWithCount(amount);
+        int placed;
+        if (getAbsoluteStack(absolute).isEmpty()) {
+            if (!mayPlaceAbsolute(absolute, moving)) {
+                return true;
+            }
+            placed = Math.min(amount, Math.max(1, moving.getMaxStackSize()));
+            setAbsoluteStack(absolute, moving.copyWithCount(placed));
+        } else {
+            moveItemStackIntoChest(moving, absolute);
+            placed = amount - moving.getCount();
+        }
+        if (placed <= 0) {
+            return true;
+        }
+        ItemStack remaining = carried.copy();
+        remaining.shrink(placed);
+        setCarried(remaining.isEmpty() ? ItemStack.EMPTY : remaining);
         lockHost.markStorageChanged();
         broadcastChanges();
         return true;
@@ -635,7 +651,7 @@ public class MegaChestMenu extends AbstractContainerMenu {
         if (index < chestSlots) {
             if (!moveItemStackTo(stack, playerStart, playerEnd, true)) return ItemStack.EMPTY;
         } else {
-            if (!moveItemStackIntoChest(stack)) return ItemStack.EMPTY;
+            if (!moveItemStackIntoChest(stack, -1)) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
@@ -645,27 +661,41 @@ public class MegaChestMenu extends AbstractContainerMenu {
         return result;
     }
 
-    private boolean moveItemStackIntoChest(ItemStack stack) {
+    /**
+     * Inserts into the chest like shift-click: first the cell at {@code preferred} (if it holds
+     * the same item), then every other matching stack, then the first empty cell. Pass
+     * {@code -1} for no preferred cell. Shrinks {@code stack} by whatever fits.
+     */
+    private boolean moveItemStackIntoChest(ItemStack stack, int preferred) {
         int original = stack.getCount();
+        if (preferred >= 0 && preferred < megaInventory.size()) {
+            placeIntoCell(preferred, stack, true);
+        }
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < megaInventory.size(); i++) {
                 if (stack.isEmpty()) return true;
-                ItemStack existing = megaInventory.getStack(i);
-                if (pass == 0) {
-                    if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, stack)) continue;
-                } else if (!existing.isEmpty()) continue;
-                if (!megaInventory.isValid(i, stack)) continue;
-                int max = stack.getMaxStackSize();
-                int canPlace = max - existing.getCount();
-                if (canPlace <= 0) continue;
-                int move = Math.min(canPlace, stack.getCount());
-                ItemStack placed = existing.isEmpty()
-                        ? stack.copyWithCount(move)
-                        : existing.copyWithCount(existing.getCount() + move);
-                megaInventory.setStack(i, placed);
-                stack.shrink(move);
+                placeIntoCell(i, stack, pass == 0);
             }
         }
         return stack.getCount() < original;
+    }
+
+    /** Merges into cell {@code i} when {@code matchingOnly}, otherwise fills it only if empty. */
+    private void placeIntoCell(int i, ItemStack stack, boolean matchingOnly) {
+        ItemStack existing = megaInventory.getStack(i);
+        if (matchingOnly) {
+            if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, stack)) return;
+        } else if (!existing.isEmpty()) {
+            return;
+        }
+        if (!megaInventory.isValid(i, stack)) return;
+        int canPlace = stack.getMaxStackSize() - existing.getCount();
+        if (canPlace <= 0) return;
+        int move = Math.min(canPlace, stack.getCount());
+        ItemStack placed = existing.isEmpty()
+                ? stack.copyWithCount(move)
+                : existing.copyWithCount(existing.getCount() + move);
+        megaInventory.setStack(i, placed);
+        stack.shrink(move);
     }
 }
