@@ -14,8 +14,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -36,6 +35,8 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -87,6 +88,20 @@ public class MegaShulkerBoxBlock extends BaseEntityBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new MegaShulkerBoxBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide()
+                ? createTickerHelper(type, ModRegistries.MEGA_SHULKER_BOX_BE.get(), MegaShulkerBoxBlockEntity::lidAnimateTick)
+                : null;
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof MegaShulkerBoxBlockEntity be) {
+            be.lidTracker().recheck();
+        }
     }
 
     @Override
@@ -210,9 +225,6 @@ public class MegaShulkerBoxBlock extends BaseEntityBlock {
     }
 
     private static void openShulker(ServerPlayer serverPlayer, MegaShulkerBoxBlockEntity be, BlockPos pos) {
-        serverPlayer.level().playSound(
-                null, pos, SoundEvents.SHULKER_BOX_OPEN, SoundSource.BLOCKS, 0.5F,
-                serverPlayer.getRandom().nextFloat() * 0.1F + 0.9F);
         serverPlayer.openMenu(be, buf -> {
             buf.writeBlockPos(pos);
             buf.writeVarInt(be.getSlotCount());

@@ -157,6 +157,7 @@ Craft a Mega Chest or Mega Ender Chest with any **dye** (same idea as leather ar
 - **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
 - **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only, not the whole network), unless the chest is locked.
 - **Sounds** — Mega Chests open/close like a normal chest; Mega Ender Chests use ender-chest sounds and portal particles; Mega Shulker Boxes use shulker-box sounds.
+- **Animated lids** — placed Mega Chests and Mega Ender Chests swing their lid open like a vanilla chest while someone has them open; placed Mega Shulker Boxes lift and twist their lid like a vanilla shulker box. Dyes, metal tiers, and wood types show on the lid too.
 
 You can’t put a Mega Chest, Mega Ender Chest, or Mega Shulker Box inside a Mega Chest or Mega Ender inventory. A Mega Shulker with the nesting upgrade can hold Mega Chests only.
 

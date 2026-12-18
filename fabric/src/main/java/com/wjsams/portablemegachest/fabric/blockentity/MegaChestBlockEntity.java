@@ -6,6 +6,9 @@ import com.wjsams.portablemegachest.config.MegaChestConfig;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.block.MegaLidAnimation;
+import com.wjsams.portablemegachest.block.MegaLidHost;
+import com.wjsams.portablemegachest.block.MegaLidTracker;
 import com.wjsams.portablemegachest.fabric.inventory.ContainerMegaInventory;
 import com.wjsams.portablemegachest.fabric.item.MegaChestItem;
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
@@ -20,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -30,6 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,7 +42,10 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, MegaStorageBlockEntity {
+public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, MegaStorageBlockEntity, MegaLidHost {
+    private final MegaLidTracker lidTracker = new MegaLidTracker(
+            this, MegaLidAnimation.Style.HINGE, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE,
+            player -> player.containerMenu instanceof MegaChestMenu menu && menu.isHostedBy(this));
     private SimpleContainer inventory;
     private int slotCount;
     private int dyeColor = -1;
@@ -68,6 +76,20 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, M
             }
         };
         return container;
+    }
+
+    @Override
+    public MegaLidTracker lidTracker() {
+        return lidTracker;
+    }
+
+    public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, MegaChestBlockEntity be) {
+        be.lidTracker.lid().tick();
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int data) {
+        return lidTracker.triggerEvent(id, data) || super.triggerEvent(id, data);
     }
 
     @Override

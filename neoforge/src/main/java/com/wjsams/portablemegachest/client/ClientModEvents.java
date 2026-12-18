@@ -21,6 +21,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -37,6 +39,25 @@ public class ClientModEvents {
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModRegistries.MEGA_CHEST_MENU.get(), MegaChestScreen::new);
         event.register(ModRegistries.MEGA_CRAFTING_CONSOLE.get(), MegaCraftingConsoleScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerLidModels(ModelEvent.RegisterStandalone event) {
+        MegaLidModels.register(event);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModRegistries.MEGA_CHEST_BE.get(), context -> new MegaLidRenderer<MegaChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.chestLid(be.getBlockState().getValue(MegaChestBlock.WOOD))),
+                be -> new int[] {be.getTintColor()}));
+        event.registerBlockEntityRenderer(ModRegistries.MEGA_ENDER_CHEST_BE.get(), context -> new MegaLidRenderer<MegaEnderChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.ENDER_LID),
+                be -> new int[] {be.getTintColor()}));
+        // tintindex 0 = trim, tintindex 1 = shell
+        event.registerBlockEntityRenderer(ModRegistries.MEGA_SHULKER_BOX_BE.get(), context -> new MegaLidRenderer<MegaShulkerBoxBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.SHULKER_LID),
+                be -> new int[] {be.getTrimTintColor(), be.getShellTintColor()}));
     }
 
     @SubscribeEvent

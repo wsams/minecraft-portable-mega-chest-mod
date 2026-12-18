@@ -8,8 +8,10 @@ holds four mirrored 5x5 corner plates; the lock template holds the padlock
 front as seen on the north face.
 
 The script rewrites the trim elements of `mega_chest.json` and
-`mega_shulker_box.json` (the body element and texture map are kept), and
-can render previews. Run from repo root:
+`mega_shulker_box.json` (the body element and texture map are kept), emits
+the `_base` / `_lid` split models used by placed blocks (base in the chunk
+mesh, lid animated by the block entity renderer), points the blockstates at
+the `_base` models, and can render previews. Run from repo root:
 
   python3 tools/generate_chest_textures.py [--preview DIR]
 """
@@ -28,8 +30,15 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "common/src/main/resources/assets/portablemegachest"
 TEXTURES = ASSETS / "textures/block"
 MODELS = ASSETS / "models/block"
+BLOCKSTATES = ASSETS / "blockstates"
 
 CAP = 5  # corner cap edge length in block pixels
+# Lid/base seam height in block pixels; must match MegaLidAnimation.LID_SPLIT_Y.
+LID_SPLIT_Y = 11
+WOODS = [
+    "oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
+    "cherry", "bamboo", "crimson", "warped", "pale_oak", "poplar",
+]
 
 # Grayscale palette (multiplied by tier/dye tint in game).
 HI = 255
@@ -182,8 +191,19 @@ def trim_boxes():
     return boxes
 
 
-def solid_voxels(boxes) -> set[tuple[int, int, int]]:
-    solid = {(x, y, z) for x in range(1, 15) for y in range(1, 15) for z in range(1, 15)}
+def body_y_range(part: str | None) -> tuple[int, int]:
+    return {None: (1, 15), "base": (1, LID_SPLIT_Y), "lid": (LID_SPLIT_Y, 15)}[part]
+
+
+def in_part(lo, part: str | None) -> bool:
+    if part is None:
+        return True
+    return (lo[1] >= LID_SPLIT_Y) == (part == "lid")
+
+
+def solid_voxels(boxes, part: str | None = None) -> set[tuple[int, int, int]]:
+    y1, y2 = body_y_range(part)
+    solid = {(x, y, z) for x in range(1, 15) for y in range(y1, y2) for z in range(1, 15)}
     for lo, hi in boxes:
         for x in range(lo[0], hi[0]):
             for y in range(lo[1], hi[1]):
@@ -216,9 +236,9 @@ def num(v):
     return int(v) if float(v).is_integer() else v
 
 
-def trim_elements() -> list[dict]:
-    boxes = trim_boxes()
-    solid = solid_voxels(boxes)
+def trim_elements(part: str | None = None) -> list[dict]:
+    boxes = [b for b in trim_boxes() if in_part(b[0], part)]
+    solid = solid_voxels(boxes, part)
     elements = []
     for index, (lo, hi) in enumerate(boxes):
         faces = {}
@@ -242,14 +262,15 @@ def trim_elements() -> list[dict]:
     return elements
 
 
-def lock_elements() -> list[dict]:
+def lock_elements(split: bool = False) -> list[dict]:
+    """Lock parts; in the split lid the lock swings away from the base, so keep its back faces."""
     elements = []
     for index, (u1, v1, u2, v2, d1, d2) in enumerate(LOCK_PARTS):
         lo = (16 - u2, 16 - v2, d1)
         hi = (16 - u1, 16 - v1, d2)
         faces = {}
         for face in DIRS:
-            if face == "south" and d2 == 1:
+            if face == "south" and d2 == 1 and not split:
                 continue  # pressed against the wood body
             if face == "north":
                 entry = {"uv": auto_uv(face, lo, hi), "texture": "#lock", "tintindex": 0}
@@ -265,16 +286,63 @@ def lock_elements() -> list[dict]:
     return elements
 
 
+def dump_model(path: Path, model: dict) -> None:
+    text = json.dumps(model, indent=2)
+    text = re.sub(r"\[\s+([-\d.,\s]+?)\s+\]", lambda m: "[" + ", ".join(m.group(1).split()).replace(",,", ",") + "]", text)
+    path.write_text(text + "\n")
+    count = f" ({len(model['elements'])} elements)" if "elements" in model else ""
+    print(f"wrote {path.relative_to(ROOT)}{count}")
+
+
+def split_body(body: dict, part: str) -> dict:
+    """Body slab for one part; side faces keep the full-body texture mapping (16 texels over 14 px)."""
+    y1, y2 = body_y_range(part)
+    out = json.loads(json.dumps(body))
+    out["from"][1] = y1
+    out["to"][1] = y2
+    v1 = round(16 - (y2 - 1) * 16 / 14, 4)
+    v2 = round(16 - (y1 - 1) * 16 / 14, 4)
+    for face, spec in out["faces"].items():
+        if face in ("north", "south", "west", "east"):
+            spec["uv"] = [0, num(v1), 16, num(v2)]
+    out["comment"] = f"Body {part} (split at y={LID_SPLIT_Y} for the animated lid)"
+    return out
+
+
 def write_model(name: str) -> dict:
     path = MODELS / name
     model = json.loads(path.read_text())
     body = model["elements"][0]
     model["elements"] = [body] + trim_elements() + lock_elements()
-    text = json.dumps(model, indent=2)
-    text = re.sub(r"\[\s+([-\d.,\s]+?)\s+\]", lambda m: "[" + ", ".join(m.group(1).split()).replace(",,", ",") + "]", text)
-    path.write_text(text + "\n")
-    print(f"wrote {path.relative_to(ROOT)} ({len(model['elements'])} elements)")
+    dump_model(path, model)
+
+    stem = name.removesuffix(".json")
+    base = {k: v for k, v in model.items() if k != "elements"}
+    base["elements"] = [split_body(body, "base")] + trim_elements("base")
+    dump_model(MODELS / f"{stem}_base.json", base)
+    lid = {k: v for k, v in model.items() if k != "elements"}
+    lid["elements"] = [split_body(body, "lid")] + trim_elements("lid") + lock_elements(split=True)
+    dump_model(MODELS / f"{stem}_lid.json", lid)
     return model
+
+
+def write_split_children() -> None:
+    """`_base` / `_lid` children of every textured mega_chest variant (woods + ender)."""
+    for stem in [f"mega_chest_{wood}" for wood in WOODS] + ["mega_ender_chest"]:
+        full = json.loads((MODELS / f"{stem}.json").read_text())
+        for part in ("base", "lid"):
+            child = {"parent": f"portablemegachest:block/mega_chest_{part}"}
+            if "textures" in full:
+                child["textures"] = full["textures"]
+            dump_model(MODELS / f"{stem}_{part}.json", child)
+
+
+def point_blockstates_at_base() -> None:
+    pattern = re.compile(r'"portablemegachest:block/(mega_chest_[a-z_]+?|mega_ender_chest|mega_shulker_box)(_base)?"')
+    for name in ("mega_chest.json", "mega_ender_chest.json", "mega_shulker_box.json"):
+        path = BLOCKSTATES / name
+        path.write_text(pattern.sub(lambda m: f'"portablemegachest:block/{m.group(1)}_base"', path.read_text()))
+        print(f"wrote {path.relative_to(ROOT)}")
 
 
 # ----------------------------------------------------------------- preview
@@ -393,6 +461,8 @@ def main() -> None:
 
     chest = write_model("mega_chest.json")
     write_model("mega_shulker_box.json")
+    write_split_children()
+    point_blockstates_at_base()
 
     if args.preview:
         preview(args.preview, chest, metal, lock)

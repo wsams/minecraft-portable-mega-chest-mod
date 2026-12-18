@@ -4,6 +4,9 @@ import java.util.UUID;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
+import com.wjsams.portablemegachest.block.MegaLidAnimation;
+import com.wjsams.portablemegachest.block.MegaLidHost;
+import com.wjsams.portablemegachest.block.MegaLidTracker;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.item.MegaEnderChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
@@ -20,6 +23,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,6 +32,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,7 +44,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Terminal for the per-player mega-ender inventory. Holds owner (hoppers), lock, and dye only.
  */
-public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvider, MegaLockHost {
+public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvider, MegaLockHost, MegaLidHost {
+    private final MegaLidTracker lidTracker = new MegaLidTracker(
+            this, MegaLidAnimation.Style.HINGE, SoundEvents.ENDER_CHEST_OPEN, SoundEvents.ENDER_CHEST_CLOSE,
+            player -> player.containerMenu instanceof MegaChestMenu menu && menu.isHostedBy(this));
     private @Nullable UUID owner;
     private int dyeColor = -1;
     private String passcode = "";
@@ -104,6 +112,20 @@ public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvid
         passcode = "";
         locked = false;
         setChangedAndSync();
+    }
+
+    @Override
+    public MegaLidTracker lidTracker() {
+        return lidTracker;
+    }
+
+    public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, MegaEnderChestBlockEntity be) {
+        be.lidTracker.lid().tick();
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int data) {
+        return lidTracker.triggerEvent(id, data) || super.triggerEvent(id, data);
     }
 
     @Override

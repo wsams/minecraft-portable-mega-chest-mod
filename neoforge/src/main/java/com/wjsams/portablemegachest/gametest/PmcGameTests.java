@@ -6,11 +6,13 @@ import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.util.MegaPickup;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -87,6 +89,30 @@ final class PmcGameTests {
                 ModRegistries.MEGA_SHULKER_BOX_ITEM.get().getDefaultInstance()), "PMC must reject PMSB");
         helper.assertTrue(GameTestSupport.isValidInsert(be.getInventory(), new ItemStack(Items.COBBLESTONE)),
                 "PMC should accept cobble");
+        helper.succeed();
+    }
+
+    /** Visuals: the lid tracker counts GUI viewers and stays open until the last one closes. */
+    @SuppressWarnings("removal")
+    static void lidTracksViewers(GameTestHelper helper) {
+        GameTestSupport.stoneFloor(helper, 1, 1, 3, 3);
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.assertTrue(GameTestSupport.placePmc(helper, pos,
+                GameTestSupport.megaChestStack(MegaChestTier.GOLD, MegaChestWood.OAK, null, null)), "place PMC");
+        MegaChestBlockEntity be = GameTestSupport.requirePmc(helper, pos);
+        helper.assertValueEqual(be.lidTracker().openerCount(), 0, "viewers before open");
+
+        ServerPlayer first = helper.makeMockServerPlayerInLevel();
+        ServerPlayer second = helper.makeMockServerPlayerInLevel();
+        MegaChestMenu firstMenu = new MegaChestMenu(1, first.getInventory(), be);
+        MegaChestMenu secondMenu = new MegaChestMenu(2, second.getInventory(), be);
+        helper.assertValueEqual(be.lidTracker().openerCount(), 2, "viewers after two opens");
+        helper.assertTrue(firstMenu.isHostedBy(be), "menu should report its block entity host");
+
+        firstMenu.removed(first);
+        helper.assertValueEqual(be.lidTracker().openerCount(), 1, "viewers after first close");
+        secondMenu.removed(second);
+        helper.assertValueEqual(be.lidTracker().openerCount(), 0, "viewers after last close");
         helper.succeed();
     }
 

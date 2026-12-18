@@ -3,6 +3,9 @@ package com.wjsams.portablemegachest.blockentity;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.block.MegaLidAnimation;
+import com.wjsams.portablemegachest.block.MegaLidHost;
+import com.wjsams.portablemegachest.block.MegaLidTracker;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.inventory.NeoForgeInventories;
 import com.wjsams.portablemegachest.component.MegaLock;
@@ -19,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,7 +41,10 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jspecify.annotations.Nullable;
 
-public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, MegaStorageBlockEntity {
+public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, MegaStorageBlockEntity, MegaLidHost {
+    private final MegaLidTracker lidTracker = new MegaLidTracker(
+            this, MegaLidAnimation.Style.HINGE, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE,
+            player -> player.containerMenu instanceof MegaChestMenu menu && menu.isHostedBy(this));
     private ItemStacksResourceHandler inventory;
     private int slotCount;
     private int dyeColor = -1; // -1 = undyed
@@ -74,6 +82,20 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, M
     @Override
     public void markStorageChanged() {
         setChanged();
+    }
+
+    @Override
+    public MegaLidTracker lidTracker() {
+        return lidTracker;
+    }
+
+    public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, MegaChestBlockEntity be) {
+        be.lidTracker.lid().tick();
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int data) {
+        return lidTracker.triggerEvent(id, data) || super.triggerEvent(id, data);
     }
 
     public ItemStacksResourceHandler getInventory() {

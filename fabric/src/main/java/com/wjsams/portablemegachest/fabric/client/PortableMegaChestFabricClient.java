@@ -22,6 +22,7 @@ import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
@@ -35,6 +36,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
 
         registerBlockColors();
         registerItemTintSources();
+        registerLidRenderers();
 
         ClientPlayNetworking.registerGlobalReceiver(ConsoleStockPacket.TYPE, (packet, context) -> {
             context.client().execute(() -> {
@@ -44,6 +46,20 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
                 }
             });
         });
+    }
+
+    private void registerLidRenderers() {
+        MegaLidModels.register();
+        BlockEntityRenderers.register(ModRegistries.MEGA_CHEST_BE, context -> new MegaLidRenderer<MegaChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.chestLid(be.getBlockState().getValue(MegaChestBlock.WOOD))),
+                be -> new int[] {be.getTintColor()}));
+        BlockEntityRenderers.register(ModRegistries.MEGA_ENDER_CHEST_BE, context -> new MegaLidRenderer<MegaEnderChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.ENDER_LID),
+                be -> new int[] {be.getTintColor()}));
+        // tintindex 0 = trim, tintindex 1 = shell
+        BlockEntityRenderers.register(ModRegistries.MEGA_SHULKER_BOX_BE, context -> new MegaLidRenderer<MegaShulkerBoxBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.SHULKER_LID),
+                be -> new int[] {be.getTrimTintColor(), be.getShellTintColor()}));
     }
 
     private void registerBlockColors() {
