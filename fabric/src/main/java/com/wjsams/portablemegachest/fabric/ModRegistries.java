@@ -175,7 +175,8 @@ public final class ModRegistries {
                 .setId(itemKey)
                 .stacksTo(1)
                 .fireResistant()
-                .component(MEGA_LOCK, MegaLock.EMPTY));
+                .component(MEGA_LOCK, MegaLock.EMPTY)
+                .component(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(MegaChestTier.DIAMOND)));
         Registry.register(BuiltInRegistries.ITEM, id, MEGA_ENDER_CHEST_ITEM);
 
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_shulker_box");
@@ -236,7 +237,9 @@ public final class ModRegistries {
                 .displayItems((params, output) -> {
                     output.accept(MEGA_CHEST_COMPASS.getDefaultInstance());
                     output.accept(MEGA_CHEST_MAP_ITEM.getDefaultInstance());
-                    output.accept(MEGA_ENDER_CHEST_ITEM.getDefaultInstance());
+                    for (MegaChestTier tier : MegaChestTier.values()) {
+                        output.accept(enderStack(tier));
+                    }
                     for (MegaChestTier tier : MegaChestTier.values()) {
                         output.accept(shulkerStack(tier));
                     }
@@ -255,6 +258,12 @@ public final class ModRegistries {
     private static ItemStack stack(MegaChestWood wood, MegaChestTier tier) {
         ItemStack s = MEGA_CHEST_ITEM.getDefaultInstance();
         s.set(DataComponents.BLOCK_STATE, MegaChestItem.stateFor(wood, tier));
+        return s;
+    }
+
+    private static ItemStack enderStack(MegaChestTier tier) {
+        ItemStack s = MEGA_ENDER_CHEST_ITEM.getDefaultInstance();
+        s.set(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(tier));
         return s;
     }
 

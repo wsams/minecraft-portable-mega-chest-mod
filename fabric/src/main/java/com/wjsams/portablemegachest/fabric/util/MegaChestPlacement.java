@@ -13,6 +13,7 @@ import com.wjsams.portablemegachest.fabric.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaShulkerBoxBlockEntity;
+import com.wjsams.portablemegachest.fabric.item.MegaEnderChestItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -81,7 +82,8 @@ public final class MegaChestPlacement {
 
         Direction horizontal = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
         BlockState state = ModRegistries.MEGA_ENDER_CHEST.defaultBlockState()
-                .setValue(MegaEnderChestBlock.FACING, horizontal);
+                .setValue(MegaEnderChestBlock.FACING, horizontal)
+                .setValue(MegaEnderChestBlock.TIER, MegaEnderChestItem.tierFromStack(stack));
 
         if (!level.setBlock(pos, state, Block.UPDATE_ALL)) return false;
         if (!(level.getBlockEntity(pos) instanceof MegaEnderChestBlockEntity be)) {

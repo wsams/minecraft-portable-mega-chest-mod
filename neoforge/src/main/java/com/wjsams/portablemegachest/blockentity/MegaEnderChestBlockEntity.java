@@ -3,8 +3,9 @@ package com.wjsams.portablemegachest.blockentity;
 import java.util.UUID;
 
 import com.wjsams.portablemegachest.ModRegistries;
-import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.item.MegaEnderChestItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.MegaLockHost;
 import com.wjsams.portablemegachest.storage.MegaEnderInventories;
@@ -125,7 +126,7 @@ public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public int getTintColor() {
-        return hasDyeColor() ? ARGB.opaque(dyeColor) : MegaChestTier.DIAMOND.defaultColor();
+        return hasDyeColor() ? ARGB.opaque(dyeColor) : getBlockState().getValue(MegaEnderChestBlock.TIER).defaultColor();
     }
 
     public void loadFromItem(ItemStack stack) {
@@ -137,6 +138,8 @@ public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvid
 
     public void writeToItem(ItemStack stack) {
         // Contents stay in per-player storage — never written to the item.
+        stack.set(DataComponents.BLOCK_STATE,
+                MegaEnderChestItem.stateFor(getBlockState().getValue(MegaEnderChestBlock.TIER)));
         if (hasPasscode() || locked) {
             stack.set(ModRegistries.MEGA_LOCK.get(), toLock());
         } else {

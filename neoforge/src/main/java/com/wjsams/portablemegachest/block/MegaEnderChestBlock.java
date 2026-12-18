@@ -52,16 +52,20 @@ import org.jspecify.annotations.Nullable;
 
 public class MegaEnderChestBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** Metal trim tier (color only; capacity is the shared personal inventory). Legacy default: diamond. */
+    public static final EnumProperty<MegaChestTier> TIER = EnumProperty.create("tier", MegaChestTier.class);
     public static final float BLAST_RESISTANCE = MegaChestBlock.BLAST_RESISTANCE;
 
     public MegaEnderChestBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(TIER, MegaChestTier.DIAMOND));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, TIER);
     }
 
     @Override
@@ -112,7 +116,7 @@ public class MegaEnderChestBlock extends BaseEntityBlock {
             double za = random.nextFloat() * flipZ;
             level.addParticle(ParticleTypes.PORTAL, x, y, z, xa, ya, za);
         }
-        int tint = MegaChestTier.DIAMOND.defaultColor();
+        int tint = state.getValue(TIER).defaultColor();
         if (level.getBlockEntity(pos) instanceof MegaEnderChestBlockEntity be) {
             tint = be.getTintColor();
         }
