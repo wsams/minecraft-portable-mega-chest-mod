@@ -13,33 +13,27 @@ Portable Mega Chest is a NeoForge **and Fabric** storage suite built around ches
 ## Screenshots
 
 <p align="center">
-  <img src="branding/in-game-chest-tiers.jpg" alt="Six Mega Chest metal tiers from copper to netherite" width="720" />
+  <img src="branding/in-game-chest-tiers.jpg" alt="Six Mega Chest metal tiers from netherite to copper" width="720" />
   <br />
-  <em>Tiers from copper to netherite — undyed trim matches the metal</em>
+  <em>Mega Chest tiers from copper to netherite — undyed trim matches the metal, and the wood body matches any plank type used in the recipe</em>
 </p>
 
 <p align="center">
-  <img src="branding/in-game-chest-wood-varieties.jpg" alt="Mega Chests crafted from every plank type" width="720" />
+  <img src="branding/in-game-chest-red-view.jpg" alt="Row of pale oak Mega Chests with dyed metal trim in rainbow colors" width="720" />
   <br />
-  <em>Wood body matches the plank type used in the recipe</em>
+  <em>Dyeable metal trim — color the corner plates and padlock with any dye while keeping the plank body</em>
 </p>
 
 <p align="center">
-  <img src="branding/in-game-chest-red-view.jpg" alt="Dyed Mega Chest placed in a base" width="720" />
+  <img src="branding/in-game-mega-ender-chest.jpg" alt="Six Mega Ender Chest metal tiers with obsidian bodies and portal particles" width="720" />
   <br />
-  <em>Placed chest with dyed metal trim (corners, bands, and lock)</em>
+  <em>Mega Ender Chests — obsidian body, six metal tiers (or any dye), and ender portal particles</em>
 </p>
 
 <p align="center">
-  <img src="branding/in-game-mega-ender-chest.jpg" alt="Portable Mega Ender Chest on a beach with portal particles" width="720" />
+  <img src="branding/in-game-mega-shulker-network.jpg" alt="Six Mega Shulker Box metal tiers from netherite to copper" width="720" />
   <br />
-  <em>Mega Ender Chest — obsidian body, diamond trim, and ender portal particles</em>
-</p>
-
-<p align="center">
-  <img src="branding/in-game-mega-shulker-network.jpg" alt="Crafting table between a gold Mega Shulker Box and a diamond Mega Shulker Box" width="720" />
-  <br />
-  <em>Mega Shulker Boxes join the face-adjacent crafting-table network like Mega Chests</em>
+  <em>Mega Shulker Boxes — six metal tiers with independently dyeable shell and trim</em>
 </p>
 
 <p align="center">
@@ -55,27 +49,15 @@ Portable Mega Chest is a NeoForge **and Fabric** storage suite built around ches
 </p>
 
 <p align="center">
-  <img src="branding/in-game-storage-network.jpg" alt="Eight Mega Chests in a 2x2x2 cube next to a crafting table" width="720" />
+  <img src="branding/in-game-storage-network.jpg" alt="Mega Chests linked face-to-face with a crafting table to form a storage network" width="720" />
   <br />
-  <em>A 2×2×2 cluster of Mega Chests face-linked through a crafting table</em>
+  <em>Storage Network — any face-adjacent layout of unlocked Mega Chests and Mega Shulker Boxes (cubes, lines, walls, or branches) pools into one network through one or more crafting tables; crafting tables also act as bridges, and locked chests act as network walls</em>
 </p>
 
 <p align="center">
   <img src="branding/in-game-storage-console.png" alt="Storage Network console with recipe book, craft grid, and pooled inventory" width="720" />
   <br />
   <em>Crafting-table console — pooled network view, recipe book, and 3×3 craft</em>
-</p>
-
-<p align="center">
-  <img src="branding/in-game-storage-network-line.jpg" alt="Crafting table with a bent line of face-adjacent Mega Chests" width="720" />
-  <br />
-  <em>Chests do not have to cube up — a face-touching line through a crafting table is one network</em>
-</p>
-
-<p align="center">
-  <img src="branding/in-game-storage-console-line.png" alt="Storage Network console for a ten-chest line arrangement" width="720" />
-  <br />
-  <em>Same console on that line — ten chests, one pooled view</em>
 </p>
 
 <p align="center">
