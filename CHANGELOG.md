@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.17.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.16.0-beta.1...v1.17.0-beta.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* keep vanilla drag-split preview in mega GUI slots ([95e72ce](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/95e72cebf0f4b8ecb2a23518d5a76c95803416bd))
+
+
+### Features
+
+* add metal tiers for Mega Ender Chests ([dd1cf7c](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/dd1cf7c27543d1b7921697c49ca60bf81d2343c3))
+
 # [1.16.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.15.1-beta.1...v1.16.0-beta.1) (2026-12-15)
 
 
