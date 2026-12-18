@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.19.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.18.0-beta.1...v1.19.0-beta.1) (2026-12-18)
+
+
+### Features
+
+* animate mega chest, ender chest and shulker box lids ([a53072d](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/a53072d99bf60fa645e39c023db4638d7447eba4))
+
 # [1.18.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.17.0-beta.1...v1.18.0-beta.1) (2026-12-18)
 
 
