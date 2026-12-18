@@ -27,6 +27,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -39,6 +40,9 @@ public class ClientModEvents {
     private static final DependentDeferredRegister.MenuScreen MENU_SCREENS =
             DependentDeferredRegister.createMenuScreens(PortableMegaChestMod.MOD_ID);
 
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
+            DependentDeferredRegister.createBlockEntityRenderers(PortableMegaChestMod.MOD_ID);
+
     private static final DeferredRegister<MapCodec<? extends ItemTintSource>> ITEM_TINT_SOURCES =
             DeferredRegister.create(ClientRegistries.ITEM_TINT_SOURCE_TYPE, PortableMegaChestMod.MOD_ID);
 
@@ -46,6 +50,7 @@ public class ClientModEvents {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         MENU_SCREENS.register(modEventBus);
+        BLOCK_ENTITY_RENDERERS.register(modEventBus);
         ITEM_TINT_SOURCES.register(modEventBus);
 
         MENU_SCREENS.registerScreen(ModRegistries.MEGA_CHEST_MENU, MegaChestScreen::new);
@@ -54,6 +59,22 @@ public class ClientModEvents {
         ITEM_TINT_SOURCES.register("ender_diamond_or_dye", () -> MegaEnderChestItemTint.MAP_CODEC);
         ITEM_TINT_SOURCES.register("shulker_trim_or_tier", () -> MegaShulkerTrimItemTint.MAP_CODEC);
         ITEM_TINT_SOURCES.register("shulker_shell_or_purple", () -> MegaShulkerShellItemTint.MAP_CODEC);
+
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ModRegistries.MEGA_CHEST_BE, context -> new MegaLidRenderer<MegaChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.chestLid(be.getBlockState().getValue(MegaChestBlock.WOOD))),
+                be -> new int[] {be.getTintColor()}));
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ModRegistries.MEGA_ENDER_CHEST_BE, context -> new MegaLidRenderer<MegaEnderChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.ENDER_LID),
+                be -> new int[] {be.getTintColor()}));
+        // tintindex 0 = trim, tintindex 1 = shell
+        BLOCK_ENTITY_RENDERERS.registerRenderer(ModRegistries.MEGA_SHULKER_BOX_BE, context -> new MegaLidRenderer<MegaShulkerBoxBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.SHULKER_LID),
+                be -> new int[] {be.getTrimTintColor(), be.getShellTintColor()}));
+    }
+
+    @SubscribeEvent
+    public static void registerLidModels(ModelEvent.RegisterStandalone event) {
+        MegaLidModels.register(event);
     }
 
     @SubscribeEvent

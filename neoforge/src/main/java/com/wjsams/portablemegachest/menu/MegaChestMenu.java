@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.wjsams.portablemegachest.ModRegistries;
+import com.wjsams.portablemegachest.block.MegaLidHost;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
@@ -286,6 +287,14 @@ public class MegaChestMenu extends AbstractContainerMenu {
         addStandardInventorySlots(playerInv, 8, PLAYER_INV_Y);
         rebuildView();
         recountTotals();
+        if (heldHost == null && !player.level().isClientSide() && lockHost instanceof MegaLidHost lidHost) {
+            lidHost.startOpen(player);
+        }
+    }
+
+    /** True when this menu is the GUI of {@code host} (placed block entity). */
+    public boolean isHostedBy(Object host) {
+        return heldHost == null && lockHost == host;
     }
 
     public static MegaChestMenu fromNetwork(int containerId, Inventory playerInv, RegistryFriendlyByteBuf buf) {
@@ -717,6 +726,9 @@ public class MegaChestMenu extends AbstractContainerMenu {
                         SoundSource.PLAYERS,
                         0.5F,
                         player.getRandom().nextFloat() * 0.1F + 0.9F);
+            } else if (lockHost instanceof MegaLidHost lidHost) {
+                // Close sound plays from the lid tracker once the last viewer leaves.
+                lidHost.stopOpen(player);
             } else {
                 access.execute((level, pos) -> level.playSound(
                         null,

@@ -25,6 +25,8 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
@@ -33,6 +35,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -44,6 +48,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
 
         registerBlockColors();
         registerItemTintSources();
+        registerLidRenderers();
 
         ClientPlayNetworking.registerGlobalReceiver(ConsoleStockPacket.TYPE, (packet, context) -> {
             context.client().execute(() -> {
@@ -69,6 +74,34 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
         Registry.register(
                 (WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
                 key, constructor);
+    }
+
+    /**
+     * Vanilla 26.4 replaced {@code BlockEntityRenderers.register} with the
+     * {@code BuiltInClientRegistries.BLOCK_ENTITY_RENDERER} registry keyed by the block entity type's id.
+     */
+    @SuppressWarnings("unchecked")
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(
+            BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
+        ResourceKey<BlockEntityRendererProvider<?, ?>> key = ResourceKey.create(
+                ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
+        Registry.register(
+                (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                key, provider);
+    }
+
+    private void registerLidRenderers() {
+        MegaLidModels.register();
+        registerBlockEntityRenderer(ModRegistries.MEGA_CHEST_BE, context -> new MegaLidRenderer<MegaChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.chestLid(be.getBlockState().getValue(MegaChestBlock.WOOD))),
+                be -> new int[] {be.getTintColor()}));
+        registerBlockEntityRenderer(ModRegistries.MEGA_ENDER_CHEST_BE, context -> new MegaLidRenderer<MegaEnderChestBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.ENDER_LID),
+                be -> new int[] {be.getTintColor()}));
+        // tintindex 0 = trim, tintindex 1 = shell
+        registerBlockEntityRenderer(ModRegistries.MEGA_SHULKER_BOX_BE, context -> new MegaLidRenderer<MegaShulkerBoxBlockEntity>(
+                be -> MegaLidModels.get(MegaLidModels.SHULKER_LID),
+                be -> new int[] {be.getTrimTintColor(), be.getShellTintColor()}));
     }
 
     private void registerBlockColors() {

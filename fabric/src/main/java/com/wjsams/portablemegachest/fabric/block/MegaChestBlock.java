@@ -17,9 +17,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,6 +40,8 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -94,6 +95,20 @@ public class MegaChestBlock extends BaseEntityBlock {
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new MegaChestBlockEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide()
+                ? createTickerHelper(type, ModRegistries.MEGA_CHEST_BE, MegaChestBlockEntity::lidAnimateTick)
+                : null;
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof MegaChestBlockEntity be) {
+            be.lidTracker().recheck();
+        }
     }
 
     @Override
@@ -176,9 +191,6 @@ public class MegaChestBlock extends BaseEntityBlock {
     }
 
     private static void openChest(ServerPlayer serverPlayer, MegaChestBlockEntity be, BlockPos pos) {
-        serverPlayer.level().playSound(
-                null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F,
-                serverPlayer.getRandom().nextFloat() * 0.1F + 0.9F);
         MegaChestMenu.OpenData data = new MegaChestMenu.OpenData(pos, be.getSlotCount(), be.hasPasscode());
         serverPlayer.openMenu(new ExtendedMenuProvider<MegaChestMenu.OpenData>() {
             @Override

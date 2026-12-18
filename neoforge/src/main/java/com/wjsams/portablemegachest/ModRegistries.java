@@ -160,15 +160,15 @@ public final class ModRegistries {
             props -> props.stacksTo(1)
                     .component(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY));
 
-    public static final Supplier<BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
             BLOCK_ENTITY_TYPES.register("mega_chest",
                     () -> new BlockEntityType<>(MegaChestBlockEntity::new, MEGA_CHEST.get()));
 
-    public static final Supplier<BlockEntityType<MegaEnderChestBlockEntity>> MEGA_ENDER_CHEST_BE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MegaEnderChestBlockEntity>> MEGA_ENDER_CHEST_BE =
             BLOCK_ENTITY_TYPES.register("mega_ender_chest",
                     () -> new BlockEntityType<>(MegaEnderChestBlockEntity::new, MEGA_ENDER_CHEST.get()));
 
-    public static final Supplier<BlockEntityType<MegaShulkerBoxBlockEntity>> MEGA_SHULKER_BOX_BE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MegaShulkerBoxBlockEntity>> MEGA_SHULKER_BOX_BE =
             BLOCK_ENTITY_TYPES.register("mega_shulker_box",
                     () -> new BlockEntityType<>(MegaShulkerBoxBlockEntity::new, MEGA_SHULKER_BOX.get()));
 

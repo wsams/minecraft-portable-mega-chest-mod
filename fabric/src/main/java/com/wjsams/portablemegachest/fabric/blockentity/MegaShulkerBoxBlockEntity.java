@@ -1,6 +1,9 @@
 package com.wjsams.portablemegachest.fabric.blockentity;
 
 import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.block.MegaLidAnimation;
+import com.wjsams.portablemegachest.block.MegaLidHost;
+import com.wjsams.portablemegachest.block.MegaLidTracker;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
@@ -22,6 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.Container;
@@ -34,6 +38,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +46,10 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvider, MegaStorageBlockEntity {
+public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvider, MegaStorageBlockEntity, MegaLidHost {
+    private final MegaLidTracker lidTracker = new MegaLidTracker(
+            this, MegaLidAnimation.Style.SHULKER, SoundEvents.SHULKER_BOX_OPEN, SoundEvents.SHULKER_BOX_CLOSE,
+            player -> player.containerMenu instanceof MegaChestMenu menu && menu.isHostedBy(this));
     private SimpleContainer inventory;
     private int slotCount;
     private int shellColor = -1;
@@ -81,6 +89,20 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
                 return true;
             }
         };
+    }
+
+    @Override
+    public MegaLidTracker lidTracker() {
+        return lidTracker;
+    }
+
+    public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, MegaShulkerBoxBlockEntity be) {
+        be.lidTracker.lid().tick();
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int data) {
+        return lidTracker.triggerEvent(id, data) || super.triggerEvent(id, data);
     }
 
     @Override
