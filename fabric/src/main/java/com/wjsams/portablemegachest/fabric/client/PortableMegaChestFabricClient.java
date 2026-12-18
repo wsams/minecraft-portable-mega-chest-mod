@@ -8,6 +8,7 @@ import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.block.MegaChestBlock;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.fabric.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
@@ -90,7 +91,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
         BlockTintSource enderTint = new BlockTintSource() {
             @Override
             public int color(BlockState state) {
-                return MegaChestTier.DIAMOND.defaultColor();
+                return state.getValue(MegaEnderChestBlock.TIER).defaultColor();
             }
 
             @Override
@@ -98,7 +99,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
                 if (level.getBlockEntity(pos) instanceof MegaEnderChestBlockEntity be) {
                     return be.getTintColor();
                 }
-                return MegaChestTier.DIAMOND.defaultColor();
+                return state.getValue(MegaEnderChestBlock.TIER).defaultColor();
             }
         };
         BlockColorRegistry.register(List.of(enderTint), ModRegistries.MEGA_ENDER_CHEST);

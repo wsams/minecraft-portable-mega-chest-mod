@@ -6,7 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.PortableMegaChestMod;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
-import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
@@ -77,7 +77,7 @@ public class ClientModEvents {
         BlockTintSource enderTint = new BlockTintSource() {
             @Override
             public int color(BlockState state) {
-                return MegaChestTier.DIAMOND.defaultColor();
+                return state.getValue(MegaEnderChestBlock.TIER).defaultColor();
             }
 
             @Override
@@ -85,7 +85,7 @@ public class ClientModEvents {
                 if (level.getBlockEntity(pos) instanceof MegaEnderChestBlockEntity be) {
                     return be.getTintColor();
                 }
-                return MegaChestTier.DIAMOND.defaultColor();
+                return state.getValue(MegaEnderChestBlock.TIER).defaultColor();
             }
         };
         event.register(List.of(enderTint), ModRegistries.MEGA_ENDER_CHEST.get());

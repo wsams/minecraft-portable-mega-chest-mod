@@ -10,6 +10,7 @@ import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
+import com.wjsams.portablemegachest.item.MegaEnderChestItem;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
@@ -49,6 +50,12 @@ final class GameTestSupport {
         if (lock != null && lock.hasPasscode()) {
             stack.set(ModRegistries.MEGA_LOCK.get(), lock);
         }
+        return stack;
+    }
+
+    static ItemStack megaEnderStack(MegaChestTier tier) {
+        ItemStack stack = ModRegistries.MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance();
+        stack.set(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(tier));
         return stack;
     }
 

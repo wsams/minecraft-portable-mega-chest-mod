@@ -1,7 +1,7 @@
 package com.wjsams.portablemegachest.fabric.client;
 
 import com.mojang.serialization.MapCodec;
-import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.fabric.item.MegaEnderChestItem;
 
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,7 +20,7 @@ public record MegaEnderChestItemTint() implements ItemTintSource {
     public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
         DyedItemColor dyed = stack.get(DataComponents.DYED_COLOR);
         if (dyed != null) return ARGB.opaque(dyed.rgb());
-        return MegaChestTier.DIAMOND.defaultColor();
+        return MegaEnderChestItem.tierFromStack(stack).defaultColor();
     }
 
     @Override

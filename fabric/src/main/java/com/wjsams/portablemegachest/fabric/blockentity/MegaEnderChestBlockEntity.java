@@ -3,6 +3,8 @@ package com.wjsams.portablemegachest.fabric.blockentity;
 import java.util.UUID;
 
 import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.fabric.block.MegaEnderChestBlock;
+import com.wjsams.portablemegachest.fabric.item.MegaEnderChestItem;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.inventory.ContainerMegaInventory;
@@ -107,7 +109,7 @@ public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvid
     public boolean hasDyeColor() { return dyeColor >= 0; }
 
     public int getTintColor() {
-        return hasDyeColor() ? ARGB.opaque(dyeColor) : MegaChestTier.DIAMOND.defaultColor();
+        return hasDyeColor() ? ARGB.opaque(dyeColor) : getBlockState().getValue(MegaEnderChestBlock.TIER).defaultColor();
     }
 
     public void loadFromItem(ItemStack stack) {
@@ -118,6 +120,8 @@ public class MegaEnderChestBlockEntity extends BlockEntity implements MenuProvid
     }
 
     public void writeToItem(ItemStack stack) {
+        stack.set(DataComponents.BLOCK_STATE,
+                MegaEnderChestItem.stateFor(getBlockState().getValue(MegaEnderChestBlock.TIER)));
         if (hasPasscode() || locked) {
             stack.set(ModRegistries.MEGA_LOCK, toLock());
         } else {

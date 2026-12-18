@@ -17,6 +17,11 @@ class DatapackRecipesTest {
         String[] required = {
                 "mega_ender_chest.json",
                 "mega_ender_chest_dye.json",
+                "mega_ender_chest_copper.json",
+                "mega_ender_chest_iron.json",
+                "mega_ender_chest_gold.json",
+                "mega_ender_chest_emerald.json",
+                "mega_ender_chest_netherite.json",
                 "mega_chest_compass.json",
                 "mega_chest_map.json",
                 "mega_shulker_box.json",

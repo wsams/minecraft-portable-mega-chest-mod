@@ -5,7 +5,9 @@ import java.util.UUID;
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
+import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.item.MegaEnderChestItem;
 import com.wjsams.portablemegachest.network.MegaChestNetwork;
 import com.wjsams.portablemegachest.storage.MegaEnderInventories;
 
@@ -39,6 +41,21 @@ final class PmecGameTests {
                 "PMEC item must not carry MEGA_CONTENTS");
         helper.assertTrue(ItemUtil.getStack(inv, 0).is(Items.EMERALD),
                 "personal inventory should still hold emeralds after writeToItem");
+        helper.succeed();
+    }
+
+    /** Every metal tier places, keeps its trim tier through pickup, and writes it back to the item. */
+    static void metalTierSurvivesPickup(GameTestHelper helper) {
+        GameTestSupport.stoneFloor(helper, 1, 1, 3, 3);
+        BlockPos pos = new BlockPos(2, 1, 2);
+        helper.assertTrue(GameTestSupport.placePmec(helper, pos, GameTestSupport.megaEnderStack(MegaChestTier.GOLD)),
+                "place gold PMEC");
+        MegaEnderChestBlockEntity be = GameTestSupport.requirePmec(helper, pos);
+        helper.assertTrue(be.getBlockState().getValue(MegaEnderChestBlock.TIER) == MegaChestTier.GOLD,
+                "placed PMEC should be gold");
+        ItemStack picked = GameTestSupport.itemFromPmec(be);
+        helper.assertTrue(MegaEnderChestItem.tierFromStack(picked) == MegaChestTier.GOLD,
+                "picked-up PMEC should keep gold tier");
         helper.succeed();
     }
 

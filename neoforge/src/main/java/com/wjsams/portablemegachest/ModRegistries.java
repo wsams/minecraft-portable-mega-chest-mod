@@ -125,7 +125,8 @@ public final class ModRegistries {
             props -> new MegaEnderChestItem(MEGA_ENDER_CHEST.get(), props),
             props -> props.stacksTo(1)
                     .fireResistant()
-                    .component(MEGA_LOCK.get(), MegaLock.EMPTY));
+                    .component(MEGA_LOCK.get(), MegaLock.EMPTY)
+                    .component(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(MegaChestTier.DIAMOND)));
 
     public static final DeferredBlock<MegaShulkerBoxBlock> MEGA_SHULKER_BOX = BLOCKS.registerBlock(
             "mega_shulker_box",
@@ -185,7 +186,9 @@ public final class ModRegistries {
                     .displayItems((params, output) -> {
                         output.accept(MEGA_CHEST_COMPASS.get().getDefaultInstance());
                         output.accept(MEGA_CHEST_MAP_ITEM.get().getDefaultInstance());
-                        output.accept(MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance());
+                        for (MegaChestTier tier : MegaChestTier.values()) {
+                            output.accept(enderStack(tier));
+                        }
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(shulkerStack(tier));
                         }
@@ -205,6 +208,12 @@ public final class ModRegistries {
     private static ItemStack stack(MegaChestWood wood, MegaChestTier tier) {
         ItemStack stack = MEGA_CHEST_ITEM.get().getDefaultInstance();
         stack.set(DataComponents.BLOCK_STATE, MegaChestItem.stateFor(wood, tier));
+        return stack;
+    }
+
+    private static ItemStack enderStack(MegaChestTier tier) {
+        ItemStack stack = MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance();
+        stack.set(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(tier));
         return stack;
     }
 

@@ -1,7 +1,7 @@
 package com.wjsams.portablemegachest.client;
 
 import com.mojang.serialization.MapCodec;
-import com.wjsams.portablemegachest.block.MegaChestTier;
+import com.wjsams.portablemegachest.item.MegaEnderChestItem;
 
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,7 +14,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jspecify.annotations.Nullable;
 
-/** Item tint for Mega Ender Chest: dye if present, else diamond trim. */
+/** Item tint for Mega Ender Chest: dye if present, else the metal trim for its tier (legacy: diamond). */
 @OnlyIn(Dist.CLIENT)
 public record MegaEnderChestItemTint() implements ItemTintSource {
     public static final MegaEnderChestItemTint INSTANCE = new MegaEnderChestItemTint();
@@ -26,7 +26,7 @@ public record MegaEnderChestItemTint() implements ItemTintSource {
         if (dyed != null) {
             return ARGB.opaque(dyed.rgb());
         }
-        return MegaChestTier.DIAMOND.defaultColor();
+        return MegaEnderChestItem.tierFromStack(stack).defaultColor();
     }
 
     @Override

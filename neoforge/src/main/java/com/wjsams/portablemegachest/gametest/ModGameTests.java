@@ -48,6 +48,8 @@ public final class ModGameTests {
     // --- PMEC ---
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMEC_NO_CONTENTS_ON_ITEM =
             fn("pmec_item_carries_no_contents", PmecGameTests::itemCarriesNoContents);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMEC_METAL_TIER =
+            fn("pmec_metal_tier_survives_pickup", PmecGameTests::metalTierSurvivesPickup);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMEC_SHARED_INVENTORY =
             fn("pmec_shared_personal_inventory", PmecGameTests::sharedPersonalInventory);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMEC_NOT_IN_NETWORK =
@@ -126,6 +128,7 @@ public final class ModGameTests {
         register(event, env, PMC_CAPACITY, SMALL, 100, 5);
 
         register(event, env, PMEC_NO_CONTENTS_ON_ITEM, SMALL, 100, 5);
+        register(event, env, PMEC_METAL_TIER, SMALL, 100, 5);
         register(event, env, PMEC_SHARED_INVENTORY, SMALL, 100, 5);
         register(event, env, PMEC_NOT_IN_NETWORK, ARENA, 100, 5);
         register(event, env, PMEC_IMMUNITY, SMALL, 40, 0);
