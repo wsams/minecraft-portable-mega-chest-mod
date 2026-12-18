@@ -91,7 +91,7 @@ This mod ships **separate jars per Minecraft line and loader**. Pick the release
 | Line | Branch | Minecraft | NeoForge | Fabric | Channel |
 |------|--------|-----------|----------|--------|---------|
 | Stable | `main` | 26.3 | 26.3.0.117 or newer | Loader 0.20.1 + Fabric API `0.169.0+26.3` | Release |
-| Preview | `beta` | 26.4 | 26.4.0.16-beta or newer | Loader 0.20.1 + Fabric API `0.169.4+26.4` | Beta / prerelease |
+| Preview | `beta` | 26.4.1 | 26.4.1.0-beta or newer | Loader 0.20.1 + Fabric API `0.169.5+26.4.1` | Beta / prerelease |
 
 - **Java** 25 (ships with the game)
 - NeoForge jar: `portablemegachest-neoforge-<version>+<minecraft>.jar`
@@ -101,8 +101,8 @@ This mod ships **separate jars per Minecraft line and loader**. Pick the release
 
 ### NeoForge
 
-1. Install NeoForge for your Minecraft version (Prism, CurseForge app, or the official installer). For 26.4, use a NeoForge **beta** build until that line is marked stable.
-2. Download the matching `portablemegachest-neoforge-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth (`+26.3` for stable, `+26.4` / beta for the preview line).
+1. Install NeoForge for your Minecraft version (Prism, CurseForge app, or the official installer). For 26.4.1, use a NeoForge **beta** build until that line is marked stable.
+2. Download the matching `portablemegachest-neoforge-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth (`+26.3` for stable, `+26.4.1` / beta for the preview line).
 3. Drop the jar into your instance’s `mods` folder (only one Portable Mega Chest jar).
 4. Launch the game.
 
