@@ -1,5 +1,18 @@
 # Changelog
 
+# [1.20.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.19.0-beta.1...v1.20.0-beta.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* use anvil land sound for wrench placement on 26.4.1 ([625b540](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/625b54012664c60aaf27593c1cf68df199cfaaf3))
+
+
+### Features
+
+* add portable mega wrench to pack and move storage networks ([56428ce](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/56428cead3c86d64af2185abeb30aa7612046d7d))
+* protect wrenches and cache packed wrenches on death ([c904b4c](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/c904b4c6bf599c18fb8c336f7a40dd7162eafbd5))
+
 # [1.19.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.18.0-beta.1...v1.19.0-beta.1) (2026-12-18)
 
 
