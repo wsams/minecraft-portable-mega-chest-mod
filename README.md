@@ -271,9 +271,9 @@ For the two screenshots below, the same small network (a gold Mega Chest, an eme
 </p>
 
 <p align="center">
-  <img src="branding/in-game-mega-wrench-place-bad.jpg" alt="First-person view holding a packed Portable Mega Wrench. The ghost outline overlaps the already-placed network, and the overlapping block is outlined in red." width="720" />
+  <img src="branding/in-game-mega-wrench-place-bad.jpg" alt="First-person view holding a packed Portable Mega Wrench. The ghost outline runs into a row of white concrete, and the one block that would land on the concrete is outlined in red while the rest stay green." width="720" />
   <br />
-  <em>Blocked spot — the ghost overlaps the existing gold chest, so that block is outlined in red and nothing is placed until every block fits</em>
+  <em>Blocked spot — one block of the ghost would land on white concrete, so it turns red and nothing is placed until every block fits</em>
 </p>
 
 ## Cheats / commands
