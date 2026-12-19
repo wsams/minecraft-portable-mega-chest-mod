@@ -1,17 +1,22 @@
 package com.wjsams.portablemegachest.gametest;
 
+import java.util.List;
 import java.util.Set;
 
+import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.item.MegaChestMapItem;
 import com.wjsams.portablemegachest.util.MegaChestPlacement;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -123,5 +128,64 @@ final class DeathGameTests {
         helper.assertTrue(GameTestSupport.inventoryContains(pmsb.getInventory(), new ItemStack(Items.DIAMOND, 3)),
                 "PMSB contents should survive death place");
         helper.succeed();
+    }
+
+    /**
+     * Spec death-recovery.md: death maps stay bound to a placed PMEC, PMSB, or wrench cache chest
+     * while the block is there, and clear once it is gone. A normal map never sticks to a vanilla chest.
+     */
+    static void deathMapsStayBound(GameTestHelper helper) {
+        GameTestSupport.stoneFloor(helper, 1, 1, 5, 3);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos pmecPos = new BlockPos(1, 1, 2);
+        BlockPos pmsbPos = new BlockPos(3, 1, 2);
+        BlockPos cachePos = new BlockPos(5, 1, 2);
+
+        helper.assertTrue(GameTestSupport.placePmec(helper, pmecPos,
+                ModRegistries.MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance()), "place PMEC");
+        helper.assertTrue(GameTestSupport.placePmsb(helper, pmsbPos,
+                ModRegistries.MEGA_SHULKER_BOX_ITEM.get().getDefaultInstance()), "place PMSB");
+        helper.assertTrue(MegaChestPlacement.placeVanillaChestWith(
+                level, helper.absolutePos(cachePos), Direction.NORTH, List.of(new ItemStack(Items.STICK))),
+                "place cache chest");
+
+        ItemStack pmecMap = boundMap(level, helper.absolutePos(pmecPos), false);
+        ItemStack pmsbMap = boundMap(level, helper.absolutePos(pmsbPos), false);
+        ItemStack cacheMap = boundMap(level, helper.absolutePos(cachePos), true);
+        ItemStack normalOnChest = boundMap(level, helper.absolutePos(cachePos), false);
+        List<ItemStack> maps = List.of(pmecMap, pmsbMap, cacheMap, normalOnChest);
+        tick(level, player, maps);
+
+        helper.assertTrue(pmecMap.has(ModRegistries.MEGA_CHEST_MAP.get()), "PMEC death map should stay bound");
+        helper.assertTrue(pmsbMap.has(ModRegistries.MEGA_CHEST_MAP.get()), "PMSB death map should stay bound");
+        helper.assertTrue(cacheMap.has(ModRegistries.MEGA_CHEST_MAP.get()), "wrench cache map should stay bound");
+        helper.assertFalse(normalOnChest.has(ModRegistries.MEGA_CHEST_MAP.get()),
+                "a normal map must not stay bound to a vanilla chest");
+
+        helper.setBlock(pmecPos, Blocks.AIR);
+        helper.setBlock(pmsbPos, Blocks.AIR);
+        helper.setBlock(cachePos, Blocks.AIR);
+        tick(level, player, maps);
+        helper.assertFalse(pmecMap.has(ModRegistries.MEGA_CHEST_MAP.get()), "PMEC map should clear when gone");
+        helper.assertFalse(pmsbMap.has(ModRegistries.MEGA_CHEST_MAP.get()), "PMSB map should clear when gone");
+        helper.assertFalse(cacheMap.has(ModRegistries.MEGA_CHEST_MAP.get()), "cache map should clear when gone");
+        helper.succeed();
+    }
+
+    private static ItemStack boundMap(ServerLevel level, BlockPos absPos, boolean wrenchCache) {
+        ItemStack map = new ItemStack(ModRegistries.MEGA_CHEST_MAP_ITEM.get());
+        if (wrenchCache) {
+            MegaChestMapItem.bindWrenchCacheMap(level, absPos, map);
+        } else {
+            MegaChestMapItem.bindMapData(level, absPos, map);
+        }
+        return map;
+    }
+
+    private static void tick(ServerLevel level, ServerPlayer player, List<ItemStack> maps) {
+        for (ItemStack map : maps) {
+            map.getItem().inventoryTick(map, level, player, null);
+        }
     }
 }

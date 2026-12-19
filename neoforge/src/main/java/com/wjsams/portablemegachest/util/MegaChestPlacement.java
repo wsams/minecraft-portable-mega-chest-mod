@@ -24,8 +24,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -128,6 +131,32 @@ public final class MegaChestPlacement {
         if (owner != null) {
             be.setOwner(owner);
         }
+        return true;
+    }
+
+    /**
+     * Place a single vanilla chest holding {@code stacks} (at most one per slot). Used to cache
+     * packed Mega Wrenches at a death site.
+     */
+    public static boolean placeVanillaChestWith(ServerLevel level, BlockPos pos, Direction facing, List<ItemStack> stacks) {
+        if (stacks.isEmpty() || !level.isInValidBounds(pos) || !level.isLoaded(pos)) {
+            return false;
+        }
+        Direction horizontal = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
+        BlockState state = Blocks.CHEST.defaultBlockState()
+                .setValue(ChestBlock.FACING, horizontal)
+                .setValue(ChestBlock.WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
+        if (!level.setBlock(pos, state, Block.UPDATE_ALL)) {
+            return false;
+        }
+        if (!(level.getBlockEntity(pos) instanceof ChestBlockEntity chest) || stacks.size() > chest.getContainerSize()) {
+            level.removeBlock(pos, false);
+            return false;
+        }
+        for (int i = 0; i < stacks.size(); i++) {
+            chest.setItem(i, stacks.get(i));
+        }
+        chest.setChanged();
         return true;
     }
 

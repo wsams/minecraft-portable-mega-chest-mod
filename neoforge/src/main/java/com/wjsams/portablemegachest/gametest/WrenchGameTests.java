@@ -1,5 +1,6 @@
 package com.wjsams.portablemegachest.gametest;
 
+import java.util.HashSet;
 import java.util.List;
 
 import com.wjsams.portablemegachest.ModRegistries;
@@ -7,22 +8,30 @@ import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
+import com.wjsams.portablemegachest.component.MegaChestMap;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.PackedStorageNetwork;
+import com.wjsams.portablemegachest.event.MegaChestDeathEvents;
+import com.wjsams.portablemegachest.item.MegaChestMapItem;
 import com.wjsams.portablemegachest.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.item.PortableMegaWrenchItem.Outcome;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
-/** Portable Mega Wrench: pack/place round trip, rotation, locked walls, atomic placement, anti-nesting. */
+/** Portable Mega Wrench: pack/place round trip, rotation, locked walls, atomic placement, anti-nesting, death cache. */
 final class WrenchGameTests {
     private WrenchGameTests() {}
 
@@ -189,6 +198,57 @@ final class WrenchGameTests {
     }
 
     // --- helpers ------------------------------------------------------------
+
+    /** A packed wrench lands in a vanilla chest near the death site, with a death-only cache map. */
+    static void deathCachesPackedWrench(GameTestHelper helper) {
+        GameTestSupport.stoneFloor(helper, 1, 1, 5, 5);
+        ServerLevel level = helper.getLevel();
+        ItemStack packed = wrench(MegaChestTier.DIAMOND);
+        packed.set(ModRegistries.PACKED_NETWORK.get(), new PackedStorageNetwork(Direction.NORTH, 0, List.of()));
+        helper.assertTrue(MegaChestDeathEvents.isPackedWrench(packed), "packed wrench needs death protection");
+        helper.assertFalse(MegaChestDeathEvents.isPackedWrench(wrench(MegaChestTier.DIAMOND)),
+                "empty wrench drops normally");
+
+        BlockPos cachePos = MegaChestDeathEvents.placeWrenchCache(
+                level, abs(helper, 3, 1, 3), Direction.NORTH, List.of(packed), new HashSet<>());
+        helper.assertTrue(cachePos != null, "cache chest should find a safe spot");
+        helper.assertTrue(level.getBlockState(cachePos).is(Blocks.CHEST), "cache is a vanilla chest");
+        helper.assertTrue(level.getBlockEntity(cachePos) instanceof ChestBlockEntity chest
+                        && chest.getItem(0).has(ModRegistries.PACKED_NETWORK.get()),
+                "packed wrench should sit in slot 0");
+
+        ItemStack map = new ItemStack(ModRegistries.MEGA_CHEST_MAP_ITEM.get());
+        MegaChestMapItem.bindWrenchCacheMap(level, cachePos, map);
+        MegaChestMap bound = map.get(ModRegistries.MEGA_CHEST_MAP.get());
+        helper.assertTrue(bound != null && bound.wrenchCache(), "map should be a wrench cache map");
+        helper.assertValueEqual(bound.target().pos(), cachePos, "map target");
+        helper.succeed();
+    }
+
+    /** Every dropped Mega item resists fire, lava, explosions, cactus and lightning via the shared tag. */
+    static void megaItemsResistDamage(GameTestHelper helper) {
+        ItemStack packed = wrench(MegaChestTier.COPPER);
+        packed.set(ModRegistries.PACKED_NETWORK.get(), new PackedStorageNetwork(Direction.NORTH, 0, List.of()));
+        List<ItemStack> stacks = List.of(
+                ModRegistries.MEGA_CHEST_ITEM.get().getDefaultInstance(),
+                ModRegistries.MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance(),
+                ModRegistries.MEGA_SHULKER_BOX_ITEM.get().getDefaultInstance(),
+                wrench(MegaChestTier.COPPER),
+                packed);
+        DamageSources sources = helper.getLevel().damageSources();
+        List<DamageSource> hazards = List.of(
+                sources.inFire(), sources.lava(), sources.explosion(null, null), sources.cactus(), sources.lightningBolt());
+        for (ItemStack stack : stacks) {
+            DamageResistant resistant = stack.get(DataComponents.DAMAGE_RESISTANT);
+            helper.assertTrue(resistant != null, stack.getItem() + " should carry DAMAGE_RESISTANT");
+            for (DamageSource hazard : hazards) {
+                helper.assertTrue(resistant.isResistantTo(hazard),
+                        stack.getItem() + " should resist " + hazard.getMsgId());
+                helper.assertFalse(stack.canBeHurtBy(hazard), stack.getItem() + " hurt by " + hazard.getMsgId());
+            }
+        }
+        helper.succeed();
+    }
 
     private static ItemStack wrench(MegaChestTier tier) {
         ItemStack stack = ModRegistries.MEGA_WRENCH_ITEM.get().getDefaultInstance();
