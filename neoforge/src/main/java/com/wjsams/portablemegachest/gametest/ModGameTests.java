@@ -112,6 +112,10 @@ public final class ModGameTests {
             fn("wrench_packed_cannot_nest", WrenchGameTests::packedWrenchCannotNest);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_BOTTOM_ANCHOR =
             fn("wrench_pack_upper_row_anchors_bottom", WrenchGameTests::packFromUpperRowAnchorsBottom);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_DEATH_CACHE =
+            fn("wrench_death_caches_packed_wrench", WrenchGameTests::deathCachesPackedWrench);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MEGA_ITEMS_RESIST_DAMAGE =
+            fn("mega_items_resist_damage", WrenchGameTests::megaItemsResistDamage);
 
     // --- Death / placement ---
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEATH_SAFE_SPOT =
@@ -122,6 +126,8 @@ public final class ModGameTests {
             fn("death_fire_and_water_rules", DeathGameTests::fireAndWaterRules);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEATH_PMEC_PMSB =
             fn("death_place_pmec_and_pmsb", DeathGameTests::placePmecAndPmsb);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEATH_MAPS_STAY_BOUND =
+            fn("death_maps_stay_bound", DeathGameTests::deathMapsStayBound);
 
     private ModGameTests() {}
 
@@ -174,6 +180,7 @@ public final class ModGameTests {
         register(event, env, DEATH_PLACE_PRESERVES, SMALL, 100, 5);
         register(event, env, DEATH_FIRE_WATER, ARENA, 100, 5);
         register(event, env, DEATH_PMEC_PMSB, ARENA, 100, 5);
+        register(event, env, DEATH_MAPS_STAY_BOUND, SMALL, 100, 5);
 
         register(event, env, WRENCH_ROUND_TRIP, ARENA, 200, 5);
         register(event, env, WRENCH_ROTATION, ARENA, 200, 5);
@@ -181,6 +188,8 @@ public final class ModGameTests {
         register(event, env, WRENCH_ATOMIC, ARENA, 200, 5);
         register(event, env, WRENCH_NO_NESTING, SMALL, 100, 5);
         register(event, env, WRENCH_BOTTOM_ANCHOR, ARENA, 200, 5);
+        register(event, env, WRENCH_DEATH_CACHE, SMALL, 100, 5);
+        register(event, env, MEGA_ITEMS_RESIST_DAMAGE, SMALL, 40, 0);
     }
 
     private static void register(

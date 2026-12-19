@@ -23,6 +23,7 @@ import com.wjsams.portablemegachest.fabric.item.MegaShulkerBoxItem;
 import com.wjsams.portablemegachest.fabric.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
+import com.wjsams.portablemegachest.util.MegaItemProtection;
 
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
@@ -187,10 +188,9 @@ public final class ModRegistries {
         // Items
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
         ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
-        MEGA_CHEST_ITEM = new MegaChestItem(MEGA_CHEST, new Item.Properties()
+        MEGA_CHEST_ITEM = new MegaChestItem(MEGA_CHEST, MegaItemProtection.protect(new Item.Properties()
                 .setId(itemKey)
-                .stacksTo(1)
-                .fireResistant()
+                .stacksTo(1))
                 .component(MEGA_CONTENTS, MegaContents.EMPTY)
                 .component(MEGA_LOCK, MegaLock.EMPTY)
                 .component(DataComponents.BLOCK_STATE,
@@ -199,20 +199,18 @@ public final class ModRegistries {
 
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_ender_chest");
         itemKey = ResourceKey.create(Registries.ITEM, id);
-        MEGA_ENDER_CHEST_ITEM = new MegaEnderChestItem(MEGA_ENDER_CHEST, new Item.Properties()
+        MEGA_ENDER_CHEST_ITEM = new MegaEnderChestItem(MEGA_ENDER_CHEST, MegaItemProtection.protect(new Item.Properties()
                 .setId(itemKey)
-                .stacksTo(1)
-                .fireResistant()
+                .stacksTo(1))
                 .component(MEGA_LOCK, MegaLock.EMPTY)
                 .component(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(MegaChestTier.DIAMOND)));
         Registry.register(BuiltInRegistries.ITEM, id, MEGA_ENDER_CHEST_ITEM);
 
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_shulker_box");
         itemKey = ResourceKey.create(Registries.ITEM, id);
-        MEGA_SHULKER_BOX_ITEM = new MegaShulkerBoxItem(MEGA_SHULKER_BOX, new Item.Properties()
+        MEGA_SHULKER_BOX_ITEM = new MegaShulkerBoxItem(MEGA_SHULKER_BOX, MegaItemProtection.protect(new Item.Properties()
                 .setId(itemKey)
-                .stacksTo(1)
-                .fireResistant()
+                .stacksTo(1))
                 .component(MEGA_CONTENTS, MegaContents.EMPTY)
                 .component(MEGA_LOCK, MegaLock.EMPTY)
                 .component(DataComponents.BLOCK_STATE,
@@ -236,10 +234,9 @@ public final class ModRegistries {
 
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_wrench");
         itemKey = ResourceKey.create(Registries.ITEM, id);
-        MEGA_WRENCH_ITEM = new PortableMegaWrenchItem(new Item.Properties()
+        MEGA_WRENCH_ITEM = new PortableMegaWrenchItem(MegaItemProtection.protect(new Item.Properties()
                 .setId(itemKey)
-                .stacksTo(1)
-                .fireResistant()
+                .stacksTo(1))
                 .component(MEGA_WRENCH_TIER, MegaChestTier.GOLD));
         Registry.register(BuiltInRegistries.ITEM, id, MEGA_WRENCH_ITEM);
 

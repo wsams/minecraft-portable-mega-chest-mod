@@ -232,6 +232,7 @@ If you die while carrying Mega Chests, Mega Ender Chests, or Mega Shulker Boxes 
 - Chat reports the placed coordinates on success.
 - If no safe spot is found for a chest, that chest falls back to dropping as an item (still blast/lava-proof) and **no map** is created for it.
 - With `keepInventory` on, nothing special happens — chests stay in your inventory like any other item.
+- A **packed Portable Mega Wrench** is stored in a plain chest near the death site instead, and you respawn with a **Mega Wrench Map** to it (see Portable Mega Wrench). Maps can’t be bound to a wrench by hand — only death creates them.
 - Servers can disable this with synced config `deathPlaceChests` (default `true`).
 
 ## Networking
@@ -247,6 +248,15 @@ Mega Chests of any tier or wood link into a **storage network** when they share 
 - Mega Ender Chests never join this BFS network. Mega Shulker Boxes **do** join when unlocked (same rules as Mega Chests).
 
 Example: `Mega Chest | Crafting Table | Mega Chest` is one network. Opening either chest is local; opening the table (or another table on the same net) shows the combined pool.
+
+## Portable Mega Wrench
+
+Carry a whole storage network in one slot. Craft it from three of a metal (copper ingot, iron ingot, gold ingot, emerald, diamond, or netherite ingot) in a `M M` / ` M ` / ` S ` shape with a stick; the metal sets how many storage blocks it can carry (2 / 5 / 7 / 12 / 20 / 32 at the default network cap of 32).
+
+- **Pack** — sneak + right-click a Mega Chest, Mega Shulker Box, or bridging crafting table. The whole network (contents, locks, tiers, and tables) goes into the wrench. Locked chests are walls and stay behind.
+- **Place** — right-click to set it down again, rotated to face you, with a ghost preview. Nothing is placed unless every block fits.
+- **Protected** — the wrench (empty or packed) can’t be burned, blown up, or shredded by cactus on the ground, and it can’t be put inside Mega storage.
+- **Death** — if you die carrying a packed wrench (and `keepInventory` is off), it goes into a plain chest near where you died and you respawn with a **Mega Wrench Map** to it. Empty wrenches drop normally. The chest itself is an ordinary chest, so get back to it before something blows it up.
 
 ## Cheats / commands
 
@@ -281,7 +291,7 @@ The Mega Chest is built to keep your stuff:
 - **Blast-proof** — creepers, TNT, and other explosions won’t break it
 - **Wither / dragon immune** — boss attacks won’t clear it
 - **Piston-proof** — pistons can’t push or pull it
-- **Fire / lava safe** — the block won’t burn; the item won’t burn or get blown up on the ground
+- **Fire / lava safe** — the block won’t burn; the item won’t burn, get blown up, or be shredded by cactus on the ground (on NeoForge and Fabric)
 - **Creative-safe** — breaking in creative still drops the filled chest instead of voiding it
 - **Death-place** — dying with a Mega Chest plants it nearby; you respawn with a bound map (see Death recovery)
 

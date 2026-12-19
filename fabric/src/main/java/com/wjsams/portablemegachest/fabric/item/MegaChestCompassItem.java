@@ -59,7 +59,7 @@ public class MegaChestCompassItem extends Item {
             return;
         }
         BlockState at = level.getBlockState(pos);
-        if (!at.is(ModRegistries.MEGA_CHEST)) {
+        if (!MegaChestMapItem.isMegaStorage(at)) {
             stack.remove(DataComponents.LODESTONE_TRACKER);
         }
     }
@@ -83,7 +83,7 @@ public class MegaChestCompassItem extends Item {
     }
 
     public static InteractionResult bindToChest(Level level, BlockPos pos, BlockState state, Player player, ItemStack stack) {
-        if (!state.is(ModRegistries.MEGA_CHEST)) {
+        if (!MegaChestMapItem.isMegaStorage(state)) {
             return InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel)) {

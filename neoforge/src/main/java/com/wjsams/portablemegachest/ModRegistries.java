@@ -24,6 +24,7 @@ import com.wjsams.portablemegachest.item.MegaShulkerBoxItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.recipe.ModRecipes;
+import com.wjsams.portablemegachest.util.MegaItemProtection;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -125,8 +126,7 @@ public final class ModRegistries {
     public static final DeferredItem<MegaChestItem> MEGA_CHEST_ITEM = ITEMS.registerItem(
             "mega_chest",
             props -> new MegaChestItem(MEGA_CHEST.get(), props),
-            props -> props.stacksTo(1)
-                    .fireResistant()
+            props -> MegaItemProtection.protect(props.stacksTo(1))
                     .component(MEGA_CONTENTS.get(), MegaContents.EMPTY)
                     .component(MEGA_LOCK.get(), MegaLock.EMPTY)
                     .component(
@@ -146,8 +146,7 @@ public final class ModRegistries {
     public static final DeferredItem<MegaEnderChestItem> MEGA_ENDER_CHEST_ITEM = ITEMS.registerItem(
             "mega_ender_chest",
             props -> new MegaEnderChestItem(MEGA_ENDER_CHEST.get(), props),
-            props -> props.stacksTo(1)
-                    .fireResistant()
+            props -> MegaItemProtection.protect(props.stacksTo(1))
                     .component(MEGA_LOCK.get(), MegaLock.EMPTY)
                     .component(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(MegaChestTier.DIAMOND)));
 
@@ -164,8 +163,7 @@ public final class ModRegistries {
     public static final DeferredItem<MegaShulkerBoxItem> MEGA_SHULKER_BOX_ITEM = ITEMS.registerItem(
             "mega_shulker_box",
             props -> new MegaShulkerBoxItem(MEGA_SHULKER_BOX.get(), props),
-            props -> props.stacksTo(1)
-                    .fireResistant()
+            props -> MegaItemProtection.protect(props.stacksTo(1))
                     .component(MEGA_CONTENTS.get(), MegaContents.EMPTY)
                     .component(MEGA_LOCK.get(), MegaLock.EMPTY)
                     .component(
@@ -175,8 +173,7 @@ public final class ModRegistries {
     public static final DeferredItem<PortableMegaWrenchItem> MEGA_WRENCH_ITEM = ITEMS.registerItem(
             "mega_wrench",
             PortableMegaWrenchItem::new,
-            props -> props.stacksTo(1)
-                    .fireResistant()
+            props -> MegaItemProtection.protect(props.stacksTo(1))
                     .component(MEGA_WRENCH_TIER.get(), MegaChestTier.GOLD));
 
     public static final DeferredItem<MegaChestCompassItem> MEGA_CHEST_COMPASS = ITEMS.registerItem(
