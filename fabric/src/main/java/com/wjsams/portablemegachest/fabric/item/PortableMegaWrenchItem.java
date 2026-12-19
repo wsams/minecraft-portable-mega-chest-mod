@@ -257,7 +257,7 @@ public class PortableMegaWrenchItem extends Item {
         }
 
         wrench.remove(ModRegistries.PACKED_NETWORK);
-        level.playSound(null, anchor, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
+        level.playSound(null, anchor, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.6F, 1.2F);
         return Outcome.ok(message("placed", packed.storageCount(), packed.tableCount()));
     }
 
