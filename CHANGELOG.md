@@ -1,5 +1,13 @@
 # Changelog
 
+# [1.19.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.18.0...v1.19.0) (2026-12-19)
+
+
+### Features
+
+* add portable mega wrench to pack and move storage networks ([2cc5bb2](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/2cc5bb254f5d28b68a38215348b06aa50f68bdf9))
+* protect wrenches and cache packed wrenches on death ([2f07a46](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/2f07a46ef8e83c8873e3bcb9f85710f03439b6a6))
+
 # [1.18.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.17.0...v1.18.0) (2026-12-18)
 
 
