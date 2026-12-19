@@ -3,9 +3,9 @@ plugins {
     id 'maven-publish'
 }
 
-// Jar / Maven version comes from SemVer (mod_version) + MC line. Do not set a
+// Jar / Maven version comes from SemVer (mod_version) + MC line label. Do not set a
 // static `version=` in gradle.properties — semantic-release only bumps mod_version.
-version = "${mod_version}+${minecraft_version}"
+version = "${mod_version}+${project.findProperty('minecraft_label') ?: minecraft_version}"
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version)

@@ -68,30 +68,42 @@ Portable Mega Chest is a NeoForge **and Fabric** storage suite built around ches
 
 ## Requirements
 
-This mod ships **separate jars per Minecraft line and loader**. Pick the release that matches your game version and loader:
+This mod ships **one jar per Minecraft line and loader**. Every supported line gets the same features. Pick the jar whose suffix matches your game version:
 
-| Line | Branch | Minecraft | NeoForge | Fabric | Channel |
-|------|--------|-----------|----------|--------|---------|
-| Stable | `main` | 26.3 | 26.3.0.117 or newer | Loader 0.20.1 + Fabric API `0.169.0+26.3` | Release |
-| Preview | `beta` | 26.4.1 | 26.4.1.0-beta or newer | Loader 0.20.1 + Fabric API `0.169.5+26.4.1` | Beta / prerelease |
+### Supported versions
+
+| Minecraft | Jar suffix | NeoForge | Fabric | Status |
+|-----------|------------|----------|--------|--------|
+| 26.4.1 | `+26.4.x` | 26.4.1 builds | Loader 0.20.1 + Fabric API for 26.4.1 | Active |
+| 26.4 | `+26.4.x` | 26.4.0.34-beta or newer | Loader 0.20.1 + Fabric API `0.169.4+26.4` or newer | Active |
+| 26.3 | `+26.3` | 26.3.0.117 or newer | Loader 0.20.1 + Fabric API `0.169.0+26.3` or newer | Active |
 
 - **Java** 25 (ships with the game)
-- NeoForge jar: `portablemegachest-neoforge-<version>+<minecraft>.jar`
-- Fabric jar: `portablemegachest-fabric-<version>+<minecraft>.jar` (requires **Fabric API** in the same `mods` folder)
+- NeoForge jar: `portablemegachest-neoforge-<version>+<minecraft line>.jar`
+- Fabric jar: `portablemegachest-fabric-<version>+<minecraft line>.jar` (requires **Fabric API** in the same `mods` folder)
+- 26.4 and 26.4.1 share one `+26.4.x` jar. NeoForge for 26.4.x is still published as **beta** builds; use the newest one for your game version.
+
+### Support policy
+
+- **Active** — the newest Minecraft line, plus the previous line while people still play it. Both get every new feature and fix.
+- **Fixes only** — once a newer line (for example 26.5) has a stable loader, the oldest active line moves here for about one to two months: crash and data-loss fixes, no new features.
+- **End of life** — no new releases. Old jars stay downloadable on GitHub, CurseForge, and Modrinth.
+- Hotfix versions that one jar can cover (like 26.4 and 26.4.1) share a line. A hotfix that breaks compatibility gets its own jar.
+- Status changes are announced in the changelog.
 
 ## Install
 
 ### NeoForge
 
-1. Install NeoForge for your Minecraft version (Prism, CurseForge app, or the official installer). For 26.4.1, use a NeoForge **beta** build until that line is marked stable.
-2. Download the matching `portablemegachest-neoforge-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth (`+26.3` for stable, `+26.4.1` / beta for the preview line).
+1. Install NeoForge for your Minecraft version (Prism, CurseForge app, or the official installer). For 26.4 and 26.4.1, use the newest NeoForge **beta** build until that line is marked stable.
+2. Download the matching `portablemegachest-neoforge-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth (`+26.4.x` for 26.4 and 26.4.1, `+26.3` for 26.3).
 3. Drop the jar into your instance’s `mods` folder (only one Portable Mega Chest jar).
 4. Launch the game.
 
 ### Fabric
 
 1. Install Fabric Loader for your Minecraft version, plus **Fabric API** for that same game version.
-2. Download the matching `portablemegachest-fabric-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth.
+2. Download the matching `portablemegachest-fabric-*.jar` from [Releases](https://github.com/wsams/minecraft-portable-mega-chest-mod/releases), CurseForge, or Modrinth (`+26.4.x` for 26.4 and 26.4.1, `+26.3` for 26.3).
 3. Drop **both** Fabric API and the Portable Mega Chest Fabric jar into `mods` (only one Portable Mega Chest jar).
 4. Launch the game.
 
