@@ -253,10 +253,28 @@ Example: `Mega Chest | Crafting Table | Mega Chest` is one network. Opening eith
 
 Carry a whole storage network in one slot. Craft it from three of a metal (copper ingot, iron ingot, gold ingot, emerald, diamond, or netherite ingot) in a `M M` / ` M ` / ` S ` shape with a stick; the metal sets how many storage blocks it can carry (2 / 5 / 7 / 12 / 20 / 32 at the default network cap of 32).
 
+<p align="center">
+  <img src="branding/recipe-mega-wrench.png" alt="Crafting recipe for a Portable Mega Wrench: iron ingots in the top-left, top-right, and center slots with a stick in the bottom-center slot. Swap the iron for copper, gold, emerald, diamond, or netherite for other tiers." width="358" />
+</p>
+
 - **Pack** — sneak + right-click a Mega Chest, Mega Shulker Box, or bridging crafting table. The whole network (contents, locks, tiers, and tables) goes into the wrench. Locked chests are walls and stay behind.
 - **Place** — right-click to set it down again, rotated to face you, with a ghost preview. Nothing is placed unless every block fits.
 - **Protected** — the wrench (empty or packed) can’t be burned, blown up, or shredded by cactus on the ground, and it can’t be put inside Mega storage.
 - **Death** — if you die carrying a packed wrench (and `keepInventory` is off), it goes into a plain chest near where you died and you respawn with a **Mega Wrench Map** to it. Empty wrenches drop normally. The chest itself is an ordinary chest, so get back to it before something blows it up.
+
+For the two screenshots below, the same small network (a gold Mega Chest, an emerald Mega Shulker Box, and a crafting table) was built twice and one copy was packed into the wrench. The copy still standing shows exactly what the ghost preview is about to place. Both screenshots show the same packed network, aimed at two different spots.
+
+<p align="center">
+  <img src="branding/in-game-mega-wrench-place-good.jpg" alt="First-person view holding a packed Portable Mega Wrench. A green ghost outline of the packed network sits on open ground beside an identical network that is already placed." width="720" />
+  <br />
+  <em>Clear spot — every block of the ghost is outlined in green, so right-clicking places the whole network</em>
+</p>
+
+<p align="center">
+  <img src="branding/in-game-mega-wrench-place-bad.jpg" alt="First-person view holding a packed Portable Mega Wrench. The ghost outline overlaps the already-placed network, and the overlapping block is outlined in red." width="720" />
+  <br />
+  <em>Blocked spot — the ghost overlaps the existing gold chest, so that block is outlined in red and nothing is placed until every block fits</em>
+</p>
 
 ## Cheats / commands
 
