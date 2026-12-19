@@ -262,7 +262,7 @@ Carry a whole storage network in one slot. Craft it from three of a metal (coppe
 - **Protected** — the wrench (empty or packed) can’t be burned, blown up, or shredded by cactus on the ground, and it can’t be put inside Mega storage.
 - **Death** — if you die carrying a packed wrench (and `keepInventory` is off), it goes into a plain chest near where you died and you respawn with a **Mega Wrench Map** to it. Empty wrenches drop normally. The chest itself is an ordinary chest, so get back to it before something blows it up.
 
-For the two screenshots below, the same small network (a gold Mega Chest, an emerald Mega Shulker Box, and a crafting table) was built twice and one copy was packed into the wrench. The copy still standing shows exactly what the ghost preview is about to place. Both screenshots show the same packed network, aimed at two different spots.
+For the two screenshots below, the same small network (a gold Mega Chest, an iron Mega Chest, an emerald Mega Shulker Box, and a crafting table) was built twice and one copy was packed into the wrench. The copy still standing shows exactly what the ghost preview is about to place. Both screenshots show the same packed network, aimed at two different spots.
 
 <p align="center">
   <img src="branding/in-game-mega-wrench-place-good.jpg" alt="First-person view holding a packed Portable Mega Wrench. A green ghost outline of the packed network sits on open ground beside an identical network that is already placed." width="720" />
@@ -278,11 +278,24 @@ For the two screenshots below, the same small network (a gold Mega Chest, an eme
 
 ## Cheats / commands
 
-All tiers and woods share one item id. Set them with `minecraft:block_state`:
+All tiers and woods share one item id per block. Set tiers and woods with `minecraft:block_state` (or `portablemegachest:mega_wrench_tier` for the wrench):
 
 ```
+# Mega Chest
 /give @s portablemegachest:mega_chest[minecraft:block_state={tier:"copper",wood:"oak"}]
 /give @s portablemegachest:mega_chest[minecraft:block_state={tier:"netherite",wood:"cherry"}]
+
+# Mega Ender Chest
+/give @s portablemegachest:mega_ender_chest[minecraft:block_state={tier:"diamond"}]
+
+# Mega Shulker Box (with optional vacuum and nesting upgrades)
+/give @s portablemegachest:mega_shulker_box[minecraft:block_state={tier:"emerald"}]
+/give @s portablemegachest:mega_shulker_box[minecraft:block_state={tier:"netherite"},portablemegachest:mega_shulker_mods={vacuum:true,nesting:true}]
+
+# Portable Mega Wrench
+/give @s portablemegachest:mega_wrench[portablemegachest:mega_wrench_tier="netherite"]
+
+# Trackers
 /give @s portablemegachest:mega_chest_compass
 /give @s portablemegachest:mega_chest_map
 ```
@@ -290,10 +303,14 @@ All tiers and woods share one item id. Set them with `minecraft:block_state`:
 **`tier`:** `copper`, `iron`, `gold`, `emerald`, `diamond`, `netherite`  
 **`wood`:** `oak`, `spruce`, `birch`, `jungle`, `acacia`, `dark_oak`, `mangrove`, `cherry`, `bamboo`, `crimson`, `warped`, `pale_oak`, `poplar`
 
-Dyed trim (RGB int, e.g. red = `16711680`):
+Dyed colors (RGB int, e.g. red = `16711680`, blue = `255`):
 
 ```
+# Dyed trim on Mega Chest or Mega Ender Chest
 /give @s portablemegachest:mega_chest[minecraft:block_state={tier:"gold",wood:"oak"},minecraft:dyed_color=16711680]
+
+# Dyed shell (dyed_color) and trim (mega_trim_color) on Mega Shulker Box
+/give @s portablemegachest:mega_shulker_box[minecraft:block_state={tier:"diamond"},minecraft:dyed_color=255,portablemegachest:mega_trim_color=16711680]
 ```
 
 The creative **Portable Mega Chest** tab lists oak×tiers and gold×woods; `/give` is for exact combos.
