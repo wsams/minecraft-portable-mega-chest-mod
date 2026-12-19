@@ -36,6 +36,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
 
         registerBlockColors();
         registerItemTintSources();
+        WrenchGhostClient.register();
         registerLidRenderers();
 
         ClientPlayNetworking.registerGlobalReceiver(ConsoleStockPacket.TYPE, (packet, context) -> {
@@ -146,6 +147,9 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
             mapper.put(
                     Identifier.fromNamespaceAndPath(Constants.MOD_ID, "shulker_shell_or_purple"),
                     MegaShulkerShellItemTint.MAP_CODEC);
+            mapper.put(
+                    Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_wrench_tier"),
+                    MegaWrenchItemTint.MAP_CODEC);
         } catch (ReflectiveOperationException e) {
             Constants.LOG.warn("Failed to register item tint sources", e);
         }

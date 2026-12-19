@@ -43,6 +43,10 @@ public final class CraftingTableConsoleEvents {
         if (!state.is(Blocks.CRAFTING_TABLE)) {
             return;
         }
+        // Sneak + Portable Mega Wrench packs or places the network instead of opening the console.
+        if (event.getEntity().isShiftKeyDown() && event.getItemStack().is(ModRegistries.MEGA_WRENCH_ITEM.get())) {
+            return;
+        }
         MegaChestNetwork network = MegaChestNetwork.discoverFrom(level, pos);
         if (!network.isEmpty()) {
             openPmcConsole(event, level, pos, network);

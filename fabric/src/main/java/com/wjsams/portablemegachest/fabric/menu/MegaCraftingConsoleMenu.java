@@ -238,7 +238,8 @@ public class MegaCraftingConsoleMenu extends AbstractCraftingMenu {
         return network.mayPlace(absoluteIndex, stack)
                 && !stack.is(ModRegistries.MEGA_CHEST_ITEM)
                 && !stack.is(ModRegistries.MEGA_ENDER_CHEST_ITEM)
-                && !stack.is(ModRegistries.MEGA_SHULKER_BOX_ITEM);
+                && !stack.is(ModRegistries.MEGA_SHULKER_BOX_ITEM)
+                && !stack.is(ModRegistries.MEGA_WRENCH_ITEM);
     }
 
     public int maxScrollRow() {

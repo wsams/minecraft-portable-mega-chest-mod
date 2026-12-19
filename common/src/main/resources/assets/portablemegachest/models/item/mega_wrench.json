@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "portablemegachest:item/mega_wrench_head",
+    "layer1": "portablemegachest:item/mega_wrench_handle"
+  }
+}

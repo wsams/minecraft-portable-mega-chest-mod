@@ -14,6 +14,8 @@ import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
 import com.wjsams.portablemegachest.component.MegaTrimColor;
+import com.wjsams.portablemegachest.component.PackedStorageNetwork;
+import com.wjsams.portablemegachest.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestItem;
 import com.wjsams.portablemegachest.item.MegaChestMapItem;
@@ -27,6 +29,10 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.StringRepresentable;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -83,6 +89,23 @@ public final class ModRegistries {
             DATA_COMPONENTS.registerComponentType("mega_trim_color", builder -> builder
                     .persistent(MegaTrimColor.CODEC)
                     .networkSynchronized(MegaTrimColor.STREAM_CODEC)
+                    .cacheEncoding());
+
+    private static final StreamCodec<ByteBuf, MegaChestTier> MEGA_CHEST_TIER_STREAM =
+            ByteBufCodecs.VAR_INT.map(i -> MegaChestTier.values()[i], MegaChestTier::ordinal);
+
+    /** Metal tier of a Portable Mega Wrench (sets the carry limit and head tint). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MegaChestTier>> MEGA_WRENCH_TIER =
+            DATA_COMPONENTS.registerComponentType("mega_wrench_tier", builder -> builder
+                    .persistent(StringRepresentable.fromEnum(MegaChestTier::values))
+                    .networkSynchronized(MEGA_CHEST_TIER_STREAM)
+                    .cacheEncoding());
+
+    /** Whole storage network packed into a Portable Mega Wrench. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PackedStorageNetwork>> PACKED_NETWORK =
+            DATA_COMPONENTS.registerComponentType("packed_network", builder -> builder
+                    .persistent(PackedStorageNetwork.CODEC)
+                    .networkSynchronized(PackedStorageNetwork.STREAM_CODEC)
                     .cacheEncoding());
 
     // NeoForge 26.3 requires Properties to have the block id set before the Block is constructed.
@@ -149,6 +172,13 @@ public final class ModRegistries {
                             DataComponents.BLOCK_STATE,
                             MegaShulkerBoxItem.stateFor(MegaChestTier.GOLD)));
 
+    public static final DeferredItem<PortableMegaWrenchItem> MEGA_WRENCH_ITEM = ITEMS.registerItem(
+            "mega_wrench",
+            PortableMegaWrenchItem::new,
+            props -> props.stacksTo(1)
+                    .fireResistant()
+                    .component(MEGA_WRENCH_TIER.get(), MegaChestTier.GOLD));
+
     public static final DeferredItem<MegaChestCompassItem> MEGA_CHEST_COMPASS = ITEMS.registerItem(
             "mega_chest_compass",
             MegaChestCompassItem::new,
@@ -192,6 +222,9 @@ public final class ModRegistries {
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(shulkerStack(tier));
                         }
+                        for (MegaChestTier tier : MegaChestTier.values()) {
+                            output.accept(wrenchStack(tier));
+                        }
                         // Compact tab: each tier in oak, plus every wood in gold.
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(stack(MegaChestWood.OAK, tier));
@@ -220,6 +253,12 @@ public final class ModRegistries {
     private static ItemStack shulkerStack(MegaChestTier tier) {
         ItemStack stack = MEGA_SHULKER_BOX_ITEM.get().getDefaultInstance();
         stack.set(DataComponents.BLOCK_STATE, MegaShulkerBoxItem.stateFor(tier));
+        return stack;
+    }
+
+    private static ItemStack wrenchStack(MegaChestTier tier) {
+        ItemStack stack = MEGA_WRENCH_ITEM.get().getDefaultInstance();
+        stack.set(MEGA_WRENCH_TIER.get(), tier);
         return stack;
     }
 

@@ -74,6 +74,9 @@ public class ClientModEvents {
         event.register(
                 Identifier.fromNamespaceAndPath(PortableMegaChestMod.MOD_ID, "shulker_shell_or_purple"),
                 MegaShulkerShellItemTint.MAP_CODEC);
+        event.register(
+                Identifier.fromNamespaceAndPath(PortableMegaChestMod.MOD_ID, "mega_wrench_tier"),
+                MegaWrenchItemTint.MAP_CODEC);
     }
 
     @SubscribeEvent

@@ -115,7 +115,8 @@ public final class NetworkInventory implements ConsoleStorage {
                 }
                 if (remaining.is(ModRegistries.MEGA_CHEST_ITEM.get())
                         || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
-                        || remaining.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())) {
+                        || remaining.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())
+                        || remaining.is(ModRegistries.MEGA_WRENCH_ITEM.get())) {
                     continue;
                 }
                 int max = Math.min(remaining.getMaxStackSize(),

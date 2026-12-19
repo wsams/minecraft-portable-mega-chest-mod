@@ -49,7 +49,8 @@ public final class HeldMegaShulkerHost implements MegaLockHost {
             @Override
             public boolean canPlaceItem(int index, ItemStack s) {
                 if (s.isEmpty()) return true;
-                if (s.is(ModRegistries.MEGA_SHULKER_BOX_ITEM) || s.is(ModRegistries.MEGA_ENDER_CHEST_ITEM)) {
+                if (s.is(ModRegistries.MEGA_SHULKER_BOX_ITEM) || s.is(ModRegistries.MEGA_ENDER_CHEST_ITEM)
+                        || s.is(ModRegistries.MEGA_WRENCH_ITEM)) {
                     return false;
                 }
                 if (s.is(ModRegistries.MEGA_CHEST_ITEM)) {

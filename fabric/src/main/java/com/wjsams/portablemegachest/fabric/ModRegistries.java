@@ -8,6 +8,7 @@ import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
 import com.wjsams.portablemegachest.component.MegaTrimColor;
+import com.wjsams.portablemegachest.component.PackedStorageNetwork;
 import com.wjsams.portablemegachest.fabric.block.MegaChestBlock;
 import com.wjsams.portablemegachest.fabric.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.fabric.block.MegaShulkerBoxBlock;
@@ -19,9 +20,11 @@ import com.wjsams.portablemegachest.fabric.item.MegaChestItem;
 import com.wjsams.portablemegachest.fabric.item.MegaChestMapItem;
 import com.wjsams.portablemegachest.fabric.item.MegaEnderChestItem;
 import com.wjsams.portablemegachest.fabric.item.MegaShulkerBoxItem;
+import com.wjsams.portablemegachest.fabric.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
 
+import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -29,8 +32,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,12 +52,17 @@ import net.minecraft.world.inventory.MenuType;
 public final class ModRegistries {
     private ModRegistries() {}
 
+    private static final StreamCodec<ByteBuf, MegaChestTier> MEGA_CHEST_TIER_STREAM =
+            ByteBufCodecs.VAR_INT.map(i -> MegaChestTier.values()[i], MegaChestTier::ordinal);
+
     // --- Data Components ---
     public static DataComponentType<MegaContents> MEGA_CONTENTS;
     public static DataComponentType<MegaLock> MEGA_LOCK;
     public static DataComponentType<MegaChestMap> MEGA_CHEST_MAP;
     public static DataComponentType<MegaShulkerMods> MEGA_SHULKER_MODS;
     public static DataComponentType<MegaTrimColor> MEGA_TRIM_COLOR;
+    public static DataComponentType<MegaChestTier> MEGA_WRENCH_TIER;
+    public static DataComponentType<PackedStorageNetwork> PACKED_NETWORK;
 
     // --- Blocks ---
     public static MegaChestBlock MEGA_CHEST;
@@ -64,6 +75,7 @@ public final class ModRegistries {
     public static MegaShulkerBoxItem MEGA_SHULKER_BOX_ITEM;
     public static MegaChestCompassItem MEGA_CHEST_COMPASS;
     public static MegaChestMapItem MEGA_CHEST_MAP_ITEM;
+    public static PortableMegaWrenchItem MEGA_WRENCH_ITEM;
 
     // --- Block Entities ---
     public static BlockEntityType<MegaChestBlockEntity> MEGA_CHEST_BE;
@@ -116,6 +128,22 @@ public final class ModRegistries {
                 DataComponentType.<MegaTrimColor>builder()
                         .persistent(MegaTrimColor.CODEC)
                         .networkSynchronized(MegaTrimColor.STREAM_CODEC)
+                        .cacheEncoding()
+                        .build());
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_wrench_tier");
+        MEGA_WRENCH_TIER = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<MegaChestTier>builder()
+                        .persistent(StringRepresentable.fromEnum(MegaChestTier::values))
+                        .networkSynchronized(MEGA_CHEST_TIER_STREAM)
+                        .cacheEncoding()
+                        .build());
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "packed_network");
+        PACKED_NETWORK = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<PackedStorageNetwork>builder()
+                        .persistent(PackedStorageNetwork.CODEC)
+                        .networkSynchronized(PackedStorageNetwork.STREAM_CODEC)
                         .cacheEncoding()
                         .build());
 
@@ -206,6 +234,15 @@ public final class ModRegistries {
                 .component(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY));
         Registry.register(BuiltInRegistries.ITEM, id, MEGA_CHEST_MAP_ITEM);
 
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_wrench");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_WRENCH_ITEM = new PortableMegaWrenchItem(new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1)
+                .fireResistant()
+                .component(MEGA_WRENCH_TIER, MegaChestTier.GOLD));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_WRENCH_ITEM);
+
         // Block Entities
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
         MEGA_CHEST_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
@@ -244,6 +281,9 @@ public final class ModRegistries {
                         output.accept(shulkerStack(tier));
                     }
                     for (MegaChestTier tier : MegaChestTier.values()) {
+                        output.accept(wrenchStack(tier));
+                    }
+                    for (MegaChestTier tier : MegaChestTier.values()) {
                         output.accept(stack(MegaChestWood.OAK, tier));
                     }
                     for (MegaChestWood wood : MegaChestWood.values()) {
@@ -264,6 +304,12 @@ public final class ModRegistries {
     private static ItemStack enderStack(MegaChestTier tier) {
         ItemStack s = MEGA_ENDER_CHEST_ITEM.getDefaultInstance();
         s.set(DataComponents.BLOCK_STATE, MegaEnderChestItem.stateFor(tier));
+        return s;
+    }
+
+    private static ItemStack wrenchStack(MegaChestTier tier) {
+        ItemStack s = MEGA_WRENCH_ITEM.getDefaultInstance();
+        s.set(MEGA_WRENCH_TIER, tier);
         return s;
     }
 
