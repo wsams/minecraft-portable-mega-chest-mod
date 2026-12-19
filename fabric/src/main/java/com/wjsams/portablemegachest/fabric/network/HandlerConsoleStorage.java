@@ -76,7 +76,8 @@ public final class HandlerConsoleStorage implements ConsoleStorage {
                 if (!inventory.isValid(i, remaining)) continue;
                 if (remaining.is(ModRegistries.MEGA_CHEST_ITEM)
                         || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM)
-                        || remaining.is(ModRegistries.MEGA_SHULKER_BOX_ITEM)) {
+                        || remaining.is(ModRegistries.MEGA_SHULKER_BOX_ITEM)
+                        || remaining.is(ModRegistries.MEGA_WRENCH_ITEM)) {
                     continue;
                 }
                 int max = remaining.getMaxStackSize();

@@ -37,6 +37,10 @@ public final class CraftingTableConsoleEvents {
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (world.isClientSide()) return InteractionResult.PASS;
             if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+            // Sneak + Portable Mega Wrench packs or places the network instead of opening the console.
+            if (player.isShiftKeyDown() && player.getItemInHand(hand).is(ModRegistries.MEGA_WRENCH_ITEM)) {
+                return InteractionResult.PASS;
+            }
             BlockPos pos = hitResult.getBlockPos();
             BlockState state = world.getBlockState(pos);
             if (!state.is(Blocks.CRAFTING_TABLE)) return InteractionResult.PASS;

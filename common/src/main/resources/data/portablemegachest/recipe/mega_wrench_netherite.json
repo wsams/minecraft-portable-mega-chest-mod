@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "mega_wrench",
+  "pattern": [
+    "M M",
+    " M ",
+    " S "
+  ],
+  "key": {
+    "M": "minecraft:netherite_ingot",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "portablemegachest:mega_wrench",
+    "count": 1,
+    "components": {
+      "portablemegachest:mega_wrench_tier": "netherite"
+    }
+  }
+}

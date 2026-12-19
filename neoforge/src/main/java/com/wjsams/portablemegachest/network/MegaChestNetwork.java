@@ -70,8 +70,20 @@ public final class MegaChestNetwork {
      * Walks only face neighbors: north/south/east/west/up/down — never diagonals.
      */
     public static MegaChestNetwork discoverFrom(Level level, BlockPos start) {
-        int maxChests = MegaChestConfig.maxNetworkSize();
+        BlockPos origin = start.immutable();
+        Footprint footprint = discoverFootprint(level, origin, MegaChestConfig.maxNetworkSize());
+        return new MegaChestNetwork(level, footprint.storage(), origin);
+    }
+
+    /**
+     * Storage members (Mega Chests and Mega Shulker Boxes) plus every crafting table in the
+     * same face-adjacent BFS. Used by the Portable Mega Wrench to pack a whole network.
+     *
+     * @param maxStorage soft cap on storage members, the same way {@link #discoverFrom} applies it
+     */
+    public static Footprint discoverFootprint(Level level, BlockPos start, int maxStorage) {
         List<BlockPos> chests = new ArrayList<>();
+        List<BlockPos> tables = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         BlockPos origin = start.immutable();
@@ -93,11 +105,14 @@ public final class MegaChestNetwork {
             if (isChest && isLockedChest(level, pos)) {
                 continue;
             }
-            if (isChest && chests.size() < maxChests) {
+            if (isChest && chests.size() < maxStorage) {
                 BlockPos immutable = pos.immutable();
                 if (!chests.contains(immutable)) {
                     chests.add(immutable);
                 }
+            }
+            if (isTable) {
+                tables.add(pos.immutable());
             }
             // Face-adjacent only (Direction has six orthogonal faces; no diagonals).
             for (Direction dir : Direction.values()) {
@@ -118,8 +133,8 @@ public final class MegaChestNetwork {
                 if (nextChest && isLockedChest(level, next)) {
                     continue;
                 }
-                // Soft-cap: do not expand into additional chests beyond maxNetworkSize.
-                if (nextChest && chests.size() >= maxChests && !chests.contains(next)) {
+                // Soft-cap: do not expand into additional chests beyond maxStorage.
+                if (nextChest && chests.size() >= maxStorage && !chests.contains(next)) {
                     visited.remove(next);
                     continue;
                 }
@@ -128,8 +143,12 @@ public final class MegaChestNetwork {
         }
 
         chests.sort(Comparator.naturalOrder());
-        return new MegaChestNetwork(level, chests, origin);
+        tables.sort(Comparator.naturalOrder());
+        return new Footprint(List.copyOf(chests), List.copyOf(tables));
     }
+
+    /** Result of a full BFS: storage members and connecting crafting tables, both sorted. */
+    public record Footprint(List<BlockPos> storage, List<BlockPos> tables) {}
 
     public List<MegaStorageBlockEntity> chests() {
         List<MegaStorageBlockEntity> list = new ArrayList<>(chestPositions.size());

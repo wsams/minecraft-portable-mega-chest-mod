@@ -99,6 +99,20 @@ public final class ModGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NETWORK_SOFT_CAP =
             fn("network_soft_caps_at_max", NetworkGameTests::softCapsAtMaxNetworkSize);
 
+    // --- Portable Mega Wrench ---
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_ROUND_TRIP =
+            fn("wrench_pack_place_round_trip", WrenchGameTests::packPlaceRoundTrip);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_ROTATION =
+            fn("wrench_place_rotates_to_facing", WrenchGameTests::placeRotatesToFacing);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_LOCKED_WALL =
+            fn("wrench_locked_chest_is_wall", WrenchGameTests::lockedChestIsWall);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_ATOMIC =
+            fn("wrench_blocked_placement_atomic", WrenchGameTests::blockedPlacementIsAtomic);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_NO_NESTING =
+            fn("wrench_packed_cannot_nest", WrenchGameTests::packedWrenchCannotNest);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_BOTTOM_ANCHOR =
+            fn("wrench_pack_upper_row_anchors_bottom", WrenchGameTests::packFromUpperRowAnchorsBottom);
+
     // --- Death / placement ---
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEATH_SAFE_SPOT =
             fn("death_safe_placement_rules", DeathGameTests::safePlacementRules);
@@ -160,6 +174,13 @@ public final class ModGameTests {
         register(event, env, DEATH_PLACE_PRESERVES, SMALL, 100, 5);
         register(event, env, DEATH_FIRE_WATER, ARENA, 100, 5);
         register(event, env, DEATH_PMEC_PMSB, ARENA, 100, 5);
+
+        register(event, env, WRENCH_ROUND_TRIP, ARENA, 200, 5);
+        register(event, env, WRENCH_ROTATION, ARENA, 200, 5);
+        register(event, env, WRENCH_LOCKED_WALL, ARENA, 200, 5);
+        register(event, env, WRENCH_ATOMIC, ARENA, 200, 5);
+        register(event, env, WRENCH_NO_NESTING, SMALL, 100, 5);
+        register(event, env, WRENCH_BOTTOM_ANCHOR, ARENA, 200, 5);
     }
 
     private static void register(

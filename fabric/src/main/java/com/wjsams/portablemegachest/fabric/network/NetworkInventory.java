@@ -90,7 +90,7 @@ public final class NetworkInventory implements ConsoleStorage {
                     if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, remaining)) continue;
                 } else if (!existing.isEmpty()) continue;
                 if (!c.canPlaceItem(ref.localSlot, remaining)) continue;
-                if (remaining.is(ModRegistries.MEGA_CHEST_ITEM)) continue;
+                if (remaining.is(ModRegistries.MEGA_CHEST_ITEM) || remaining.is(ModRegistries.MEGA_WRENCH_ITEM)) continue;
                 int max = remaining.getMaxStackSize();
                 int canPlace = max - existing.getCount();
                 if (canPlace <= 0) continue;

@@ -55,7 +55,8 @@ public final class HeldMegaShulkerHost implements MegaLockHost {
                     return true;
                 }
                 if (resource.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())
-                        || resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())) {
+                        || resource.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
+                        || resource.is(ModRegistries.MEGA_WRENCH_ITEM.get())) {
                     return false;
                 }
                 if (resource.is(ModRegistries.MEGA_CHEST_ITEM.get())) {

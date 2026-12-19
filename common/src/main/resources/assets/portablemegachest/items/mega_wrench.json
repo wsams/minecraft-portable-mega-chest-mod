@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "portablemegachest:item/mega_wrench",
+    "tints": [
+      {
+        "type": "portablemegachest:mega_wrench_tier"
+      }
+    ]
+  }
+}

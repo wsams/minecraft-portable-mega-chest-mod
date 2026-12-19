@@ -43,8 +43,20 @@ public final class MegaChestNetwork {
     }
 
     public static MegaChestNetwork discoverFrom(Level level, BlockPos start) {
-        int maxChests = MegaChestConfig.maxNetworkSize();
+        BlockPos origin = start.immutable();
+        Footprint footprint = discoverFootprint(level, origin, MegaChestConfig.maxNetworkSize());
+        return new MegaChestNetwork(level, footprint.storage(), origin);
+    }
+
+    /**
+     * Storage members (Mega Chests and Mega Shulker Boxes) plus every crafting table in the same
+     * face-adjacent BFS. Used by the Portable Mega Wrench to pack a whole network.
+     *
+     * @param maxStorage soft cap on storage members, applied the same way as {@link #discoverFrom}
+     */
+    public static Footprint discoverFootprint(Level level, BlockPos start, int maxStorage) {
         List<BlockPos> chests = new ArrayList<>();
+        List<BlockPos> tables = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         BlockPos origin = start.immutable();
@@ -59,10 +71,11 @@ public final class MegaChestNetwork {
             boolean isTable = state.is(Blocks.CRAFTING_TABLE);
             if (!isChest && !isTable) continue;
             if (isChest && isLockedChest(level, pos)) continue;
-            if (isChest && chests.size() < maxChests) {
+            if (isChest && chests.size() < maxStorage) {
                 BlockPos immutable = pos.immutable();
                 if (!chests.contains(immutable)) chests.add(immutable);
             }
+            if (isTable) tables.add(pos.immutable());
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir).immutable();
                 if (!visited.add(next)) continue;
@@ -72,7 +85,7 @@ public final class MegaChestNetwork {
                 boolean nextTable = nextState.is(Blocks.CRAFTING_TABLE);
                 if (!nextChest && !nextTable) continue;
                 if (nextChest && isLockedChest(level, next)) continue;
-                if (nextChest && chests.size() >= maxChests && !chests.contains(next)) {
+                if (nextChest && chests.size() >= maxStorage && !chests.contains(next)) {
                     visited.remove(next);
                     continue;
                 }
@@ -80,8 +93,12 @@ public final class MegaChestNetwork {
             }
         }
         chests.sort(Comparator.naturalOrder());
-        return new MegaChestNetwork(level, chests, origin);
+        tables.sort(Comparator.naturalOrder());
+        return new Footprint(List.copyOf(chests), List.copyOf(tables));
     }
+
+    /** Result of a full BFS: storage members and connecting crafting tables, both sorted. */
+    public record Footprint(List<BlockPos> storage, List<BlockPos> tables) {}
 
     public List<MegaStorageBlockEntity> chests() {
         List<MegaStorageBlockEntity> list = new ArrayList<>(chestPositions.size());

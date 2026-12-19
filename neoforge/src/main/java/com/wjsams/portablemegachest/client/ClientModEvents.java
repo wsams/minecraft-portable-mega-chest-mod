@@ -59,6 +59,7 @@ public class ClientModEvents {
         ITEM_TINT_SOURCES.register("ender_diamond_or_dye", () -> MegaEnderChestItemTint.MAP_CODEC);
         ITEM_TINT_SOURCES.register("shulker_trim_or_tier", () -> MegaShulkerTrimItemTint.MAP_CODEC);
         ITEM_TINT_SOURCES.register("shulker_shell_or_purple", () -> MegaShulkerShellItemTint.MAP_CODEC);
+        ITEM_TINT_SOURCES.register("mega_wrench_tier", () -> MegaWrenchItemTint.MAP_CODEC);
 
         BLOCK_ENTITY_RENDERERS.registerRenderer(ModRegistries.MEGA_CHEST_BE, context -> new MegaLidRenderer<MegaChestBlockEntity>(
                 be -> MegaLidModels.get(MegaLidModels.chestLid(be.getBlockState().getValue(MegaChestBlock.WOOD))),

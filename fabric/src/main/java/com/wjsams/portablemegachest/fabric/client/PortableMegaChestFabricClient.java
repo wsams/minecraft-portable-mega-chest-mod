@@ -49,6 +49,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
         registerBlockColors();
         registerItemTintSources();
         registerLidRenderers();
+        WrenchGhostClient.register();
 
         ClientPlayNetworking.registerGlobalReceiver(ConsoleStockPacket.TYPE, (packet, context) -> {
             context.client().execute(() -> {
@@ -178,6 +179,7 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
         registerItemTintSource("ender_diamond_or_dye", MegaEnderChestItemTint.MAP_CODEC);
         registerItemTintSource("shulker_trim_or_tier", MegaShulkerTrimItemTint.MAP_CODEC);
         registerItemTintSource("shulker_shell_or_purple", MegaShulkerShellItemTint.MAP_CODEC);
+        registerItemTintSource("mega_wrench_tier", MegaWrenchItemTint.MAP_CODEC);
     }
 
     @SuppressWarnings("unchecked")
