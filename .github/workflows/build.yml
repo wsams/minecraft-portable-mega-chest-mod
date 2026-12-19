@@ -31,3 +31,56 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build --no-daemon
+
+  # A release line builds against its lowest Minecraft version (gradle.properties) but
+  # ships one jar for every version in publish_game_versions. Compile and test against
+  # the other versions too, so an API change in a hotfix release fails CI instead of
+  # crashing players. Add an entry here for every non-baseline version a line supports.
+  compat:
+    if: ${{ !contains(github.event.head_commit.message || '', '[skip ci]') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - line: "26.4.x"
+            minecraft: "26.4.1"
+            neo_form: "26.4.1-1"
+            neoforge: "26.4.1.3-beta"
+            fabric_api: "0.170.0+26.4.1"
+    name: compat (${{ matrix.minecraft }})
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check release line
+        id: line
+        run: |
+          LABEL=$(grep '^minecraft_label=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          if [ "$LABEL" = "${{ matrix.line }}" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping: this branch is the '${LABEL}' line, not '${{ matrix.line }}'"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup JDK 25
+        if: ${{ steps.line.outputs.run == 'true' }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "temurin"
+
+      - name: Setup Gradle
+        if: ${{ steps.line.outputs.run == 'true' }}
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build against Minecraft ${{ matrix.minecraft }}
+        if: ${{ steps.line.outputs.run == 'true' }}
+        run: >
+          ./gradlew build --no-daemon
+          -Pminecraft_version=${{ matrix.minecraft }}
+          -Pneo_form_version=${{ matrix.neo_form }}
+          -Pneo_version=${{ matrix.neoforge }}
+          -Pneoforge_version=${{ matrix.neoforge }}
+          -Pfabric_version=${{ matrix.fabric_api }}
