@@ -363,4 +363,4 @@ Servers and single-player can change each tier in the synced config (`copperSlot
 
 ## License
 
-All Rights Reserved — see [LICENSE](LICENSE) (modpacks hosted on CurseForge or Modrinth are welcome to include the mod via those platforms).
+MIT — see [LICENSE](LICENSE).
