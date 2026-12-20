@@ -72,11 +72,13 @@ This mod ships **one jar per Minecraft line and loader**. Every supported line g
 
 ### Supported versions
 
-| Minecraft | Jar suffix | NeoForge | Fabric | Status |
-|-----------|------------|----------|--------|--------|
-| 26.4.1 | `+26.4.x` | 26.4.1 builds | Loader 0.20.1 + Fabric API for 26.4.1 | Active |
-| 26.4 | `+26.4.x` | 26.4.0.34-beta or newer | Loader 0.20.1 + Fabric API `0.169.4+26.4` or newer | Active |
-| 26.3 | `+26.3` | 26.3.0.117 or newer | Loader 0.20.1 + Fabric API `0.169.0+26.3` or newer | Active |
+| Minecraft | Jar suffix | NeoForge | Fabric | Status | Docs |
+|-----------|------------|----------|--------|--------|------|
+| 26.4.1 | `+26.4.x` | 26.4.1 builds | Loader 0.20.1 + Fabric API for 26.4.1 | Active | [`main`](https://github.com/wsams/minecraft-portable-mega-chest-mod/tree/main#readme) |
+| 26.4 | `+26.4.x` | 26.4.0.34-beta or newer | Loader 0.20.1 + Fabric API `0.169.4+26.4` or newer | Active | [`main`](https://github.com/wsams/minecraft-portable-mega-chest-mod/tree/main#readme) |
+| 26.3 | `+26.3` | 26.3.0.117 or newer | Loader 0.20.1 + Fabric API `0.169.0+26.3` or newer | Active | [`mc/26.3`](https://github.com/wsams/minecraft-portable-mega-chest-mod/tree/mc/26.3#readme) |
+
+Each Docs link opens the README on that Minecraft line's branch, so the docs match the jar you downloaded.
 
 - **Java** 25 (ships with the game)
 - NeoForge jar: `portablemegachest-neoforge-<version>+<minecraft line>.jar`
