@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.20.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.19.0+26.4.x...v1.20.0+26.4.x) (2026-12-20)
+
+
+### Features
+
+* support Minecraft 26.4 and 26.4.1 with one jar ([93b52b3](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/93b52b354adef03dbbeb4e35d1b3619acabd8820))
+
 # [1.20.0-beta.1](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.19.0-beta.1...v1.20.0-beta.1) (2026-12-19)
 
 
