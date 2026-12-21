@@ -310,9 +310,21 @@ A furnace that smelts several items at once and runs itself when it sits on a st
 - **Travels like the rest** — sneak + empty hand picks it up with its contents, filter, lock, and dye. It's blast-proof and the item survives fire, lava, and cactus. Lock it from its GUI the same way as a Mega Chest; a locked furnace stops the network at that point.
 - **Experience** — XP from smelting is saved up and paid out when you take output or open the furnace.
 
+<p align="center">
+  <img src="branding/in-game-mega-furnace-network.png" alt="A lit Gold Portable Mega Furnace bridging a Copper Mega Chest and a crafting table in a storage network" width="720" />
+</p>
+
+<p align="center">
+  <img src="branding/in-game-mega-furnace-gui.png" alt="Gold Portable Mega Furnace GUI smelting raw iron in 3 parallel lanes with a Smelting Filter and coal fuel" width="480" />
+</p>
+
 ### Smelting Filter
 
-Craft a Smelting Filter from paper, a hopper, and redstone (shapeless). Right-click it to pick up to 9 items: click a slot while holding an item to add it (the item isn't used up), click with an empty hand to clear it. Put the filter in the furnace's filter slot and the furnace pulls only those exact items from the network to smelt. With no filter it pulls fuel only.
+Craft a Smelting Filter from paper, a hopper, and redstone (shapeless). Right-click it to pick up to 9 items: click a slot while holding an item to add it (the item isn't used up), click with an empty hand to clear it. Put the filter in the furnace's filter slot and the furnace pulls only those exact items from the network to smelt. With no filter it stops pulling fuel and inputs and returns any leftover inputs to the network.
+
+<p align="center">
+  <img src="branding/in-game-smelting-filter-gui.png" alt="Smelting Filter GUI with raw iron, raw gold, and sand configured in the ghost slots" width="480" />
+</p>
 
 ## Cheats / commands
 
