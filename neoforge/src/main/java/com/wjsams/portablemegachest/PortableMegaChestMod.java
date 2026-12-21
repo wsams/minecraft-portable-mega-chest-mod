@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.config.ModConfig;
 import com.wjsams.portablemegachest.gametest.ModGameTests;
@@ -17,6 +18,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 @Mod(PortableMegaChestMod.MOD_ID)
 public class PortableMegaChestMod {
@@ -80,6 +82,14 @@ public class PortableMegaChestMod {
                     return null;
                 },
                 ModRegistries.MEGA_SHULKER_BOX.get()
+        );
+
+        // Sided like a vanilla furnace: top = lane inputs, sides = fuel, bottom = output.
+        event.registerBlockEntity(
+                Capabilities.Item.BLOCK,
+                ModRegistries.MEGA_FURNACE_BE.get(),
+                (MegaFurnaceBlockEntity be, @Nullable Direction side) ->
+                        be.isLocked() ? null : new WorldlyContainerWrapper(be, side)
         );
     }
 }

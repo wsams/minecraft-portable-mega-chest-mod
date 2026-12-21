@@ -9,6 +9,7 @@ import java.util.Map;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.blockentity.MegaStorageBlockEntity;
+import com.wjsams.portablemegachest.furnace.FurnaceNetworkStorage;
 import com.wjsams.portablemegachest.util.ItemSearch;
 
 import net.minecraft.core.Holder;
@@ -24,7 +25,7 @@ import net.neoforged.neoforge.transfer.item.ItemUtil;
  * Flat view over all Mega Chests in a {@link MegaChestNetwork}.
  * Absolute index walks chests in BlockPos order, local slots 0..size-1 each.
  */
-public final class NetworkInventory implements ConsoleStorage {
+public final class NetworkInventory implements ConsoleStorage, FurnaceNetworkStorage {
     public record SlotRef(MegaStorageBlockEntity chest, int localSlot) {}
 
     private final MegaChestNetwork network;
@@ -116,7 +117,8 @@ public final class NetworkInventory implements ConsoleStorage {
                 if (remaining.is(ModRegistries.MEGA_CHEST_ITEM.get())
                         || remaining.is(ModRegistries.MEGA_ENDER_CHEST_ITEM.get())
                         || remaining.is(ModRegistries.MEGA_SHULKER_BOX_ITEM.get())
-                        || remaining.is(ModRegistries.MEGA_WRENCH_ITEM.get())) {
+                        || remaining.is(ModRegistries.MEGA_WRENCH_ITEM.get())
+                        || remaining.is(ModRegistries.MEGA_FURNACE_ITEM.get())) {
                     continue;
                 }
                 int max = Math.min(remaining.getMaxStackSize(),

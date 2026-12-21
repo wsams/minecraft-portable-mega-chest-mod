@@ -52,5 +52,10 @@ public class PortableMegaChestFabric implements ModInitializer {
                     return ContainerStorage.of(be.getContainer(), side);
                 },
                 ModRegistries.MEGA_SHULKER_BOX_BE);
+
+        // Sided like a vanilla furnace: top = lane inputs, sides = fuel, bottom = output.
+        ItemStorage.SIDED.registerForBlockEntity(
+                (be, side) -> be.isLocked() ? null : ContainerStorage.of(be, side),
+                ModRegistries.MEGA_FURNACE_BE);
     }
 }

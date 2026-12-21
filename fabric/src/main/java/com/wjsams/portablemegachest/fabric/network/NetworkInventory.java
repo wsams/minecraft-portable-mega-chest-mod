@@ -9,6 +9,7 @@ import java.util.Map;
 
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaStorageBlockEntity;
+import com.wjsams.portablemegachest.furnace.FurnaceNetworkStorage;
 import com.wjsams.portablemegachest.network.ConsoleStorage;
 import com.wjsams.portablemegachest.util.ItemSearch;
 
@@ -19,7 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
-public final class NetworkInventory implements ConsoleStorage {
+public final class NetworkInventory implements ConsoleStorage, FurnaceNetworkStorage {
     public record SlotRef(MegaStorageBlockEntity chest, int localSlot) {}
 
     private final MegaChestNetwork network;
@@ -90,7 +91,8 @@ public final class NetworkInventory implements ConsoleStorage {
                     if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, remaining)) continue;
                 } else if (!existing.isEmpty()) continue;
                 if (!c.canPlaceItem(ref.localSlot, remaining)) continue;
-                if (remaining.is(ModRegistries.MEGA_CHEST_ITEM) || remaining.is(ModRegistries.MEGA_WRENCH_ITEM)) continue;
+                if (remaining.is(ModRegistries.MEGA_CHEST_ITEM) || remaining.is(ModRegistries.MEGA_WRENCH_ITEM)
+                        || remaining.is(ModRegistries.MEGA_FURNACE_ITEM)) continue;
                 int max = remaining.getMaxStackSize();
                 int canPlace = max - existing.getCount();
                 if (canPlace <= 0) continue;

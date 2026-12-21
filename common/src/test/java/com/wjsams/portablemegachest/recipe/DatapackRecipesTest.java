@@ -33,6 +33,8 @@ class DatapackRecipesTest {
                 "mega_chest_diamond_oak.json",
                 "mega_chest_netherite_oak.json",
                 "mega_chest_dye.json",
+                "mega_furnace_dye.json",
+                "smelting_filter.json",
         };
         for (String name : required) {
             Path path = RECIPE_ROOT.resolve(name);
@@ -46,6 +48,15 @@ class DatapackRecipesTest {
         for (String tier : tiers) {
             Path path = RECIPE_ROOT.resolve("mega_chest_" + tier + "_oak.json");
             assertTrue(Files.isRegularFile(path), "missing oak recipe for tier " + tier);
+        }
+    }
+
+    @Test
+    void everyTierHasFurnaceRecipe() {
+        String[] tiers = {"copper", "iron", "gold", "emerald", "diamond", "netherite"};
+        for (String tier : tiers) {
+            Path path = RECIPE_ROOT.resolve("mega_furnace_" + tier + ".json");
+            assertTrue(Files.isRegularFile(path), "missing furnace recipe for tier " + tier);
         }
     }
 }

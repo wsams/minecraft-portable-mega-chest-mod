@@ -12,7 +12,9 @@ import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
 import com.wjsams.portablemegachest.item.MegaEnderChestItem;
 
 import net.minecraft.core.BlockPos;
@@ -100,6 +102,33 @@ public final class MegaChestPlacement {
             return false;
         }
         be.loadFromItem(stack);
+        return true;
+    }
+
+    /** Place a Portable Mega Furnace with its contents, dye, and lock from the item. */
+    public static boolean placeFurnaceFromItem(ServerLevel level, BlockPos pos, ItemStack stack, Direction facing) {
+        if (!stack.is(ModRegistries.MEGA_FURNACE_ITEM.get())) {
+            return false;
+        }
+        if (!level.isInValidBounds(pos) || !level.isLoaded(pos)) {
+            return false;
+        }
+
+        Direction horizontal = facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
+        BlockState state = ModRegistries.MEGA_FURNACE.get().defaultBlockState()
+                .setValue(MegaFurnaceStates.FACING, horizontal);
+        BlockItemStateProperties props = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        state = props.apply(state).setValue(MegaFurnaceStates.LIT, false);
+
+        if (!level.setBlock(pos, state, Block.UPDATE_ALL)) {
+            return false;
+        }
+        if (!(level.getBlockEntity(pos) instanceof MegaFurnaceBlockEntity be)) {
+            level.removeBlock(pos, false);
+            return false;
+        }
+        be.applyComponentsFromItemStack(stack);
+        be.setChanged();
         return true;
     }
 

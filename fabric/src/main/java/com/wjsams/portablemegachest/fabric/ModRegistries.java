@@ -9,11 +9,14 @@ import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
 import com.wjsams.portablemegachest.component.MegaTrimColor;
 import com.wjsams.portablemegachest.component.PackedStorageNetwork;
+import com.wjsams.portablemegachest.component.SmeltingFilter;
 import com.wjsams.portablemegachest.fabric.block.MegaChestBlock;
 import com.wjsams.portablemegachest.fabric.block.MegaEnderChestBlock;
+import com.wjsams.portablemegachest.fabric.block.MegaFurnaceBlock;
 import com.wjsams.portablemegachest.fabric.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.fabric.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.fabric.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.fabric.item.MegaChestItem;
@@ -23,6 +26,11 @@ import com.wjsams.portablemegachest.fabric.item.MegaShulkerBoxItem;
 import com.wjsams.portablemegachest.fabric.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceItem;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceMenu;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
+import com.wjsams.portablemegachest.furnace.SmeltingFilterItem;
+import com.wjsams.portablemegachest.furnace.SmeltingFilterMenu;
 import com.wjsams.portablemegachest.util.MegaItemProtection;
 
 import io.netty.buffer.ByteBuf;
@@ -38,6 +46,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -64,11 +73,13 @@ public final class ModRegistries {
     public static DataComponentType<MegaTrimColor> MEGA_TRIM_COLOR;
     public static DataComponentType<MegaChestTier> MEGA_WRENCH_TIER;
     public static DataComponentType<PackedStorageNetwork> PACKED_NETWORK;
+    public static DataComponentType<SmeltingFilter> SMELTING_FILTER;
 
     // --- Blocks ---
     public static MegaChestBlock MEGA_CHEST;
     public static MegaEnderChestBlock MEGA_ENDER_CHEST;
     public static MegaShulkerBoxBlock MEGA_SHULKER_BOX;
+    public static MegaFurnaceBlock MEGA_FURNACE;
 
     // --- Items ---
     public static MegaChestItem MEGA_CHEST_ITEM;
@@ -77,15 +88,20 @@ public final class ModRegistries {
     public static MegaChestCompassItem MEGA_CHEST_COMPASS;
     public static MegaChestMapItem MEGA_CHEST_MAP_ITEM;
     public static PortableMegaWrenchItem MEGA_WRENCH_ITEM;
+    public static MegaFurnaceItem MEGA_FURNACE_ITEM;
+    public static SmeltingFilterItem SMELTING_FILTER_ITEM;
 
     // --- Block Entities ---
     public static BlockEntityType<MegaChestBlockEntity> MEGA_CHEST_BE;
     public static BlockEntityType<MegaEnderChestBlockEntity> MEGA_ENDER_CHEST_BE;
     public static BlockEntityType<MegaShulkerBoxBlockEntity> MEGA_SHULKER_BOX_BE;
+    public static BlockEntityType<MegaFurnaceBlockEntity> MEGA_FURNACE_BE;
 
     // --- Menus ---
     public static MenuType<MegaChestMenu> MEGA_CHEST_MENU;
     public static MenuType<MegaCraftingConsoleMenu> MEGA_CRAFTING_CONSOLE;
+    public static MenuType<MegaFurnaceMenu> MEGA_FURNACE_MENU;
+    public static MenuType<SmeltingFilterMenu> SMELTING_FILTER_MENU;
 
     // --- Creative Tab ---
     public static CreativeModeTab TAB;
@@ -148,6 +164,14 @@ public final class ModRegistries {
                         .cacheEncoding()
                         .build());
 
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "smelting_filter");
+        SMELTING_FILTER = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id,
+                DataComponentType.<SmeltingFilter>builder()
+                        .persistent(SmeltingFilter.CODEC)
+                        .networkSynchronized(SmeltingFilter.STREAM_CODEC)
+                        .cacheEncoding()
+                        .build());
+
         // Blocks
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
         ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, id);
@@ -184,6 +208,19 @@ public final class ModRegistries {
                 .pushReaction(PushReaction.IMMOVEABLE)
                 .noOcclusion());
         Registry.register(BuiltInRegistries.BLOCK, id, MEGA_SHULKER_BOX);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_furnace");
+        blockKey = ResourceKey.create(Registries.BLOCK, id);
+        MEGA_FURNACE = new MegaFurnaceBlock(Block.Properties.of()
+                .setId(blockKey)
+                .mapColor(MapColor.STONE)
+                .instrument(NoteBlockInstrument.BASEDRUM)
+                .strength(2.5F, MegaFurnaceBlock.BLAST_RESISTANCE)
+                .sound(SoundType.STONE)
+                .lightLevel(state -> state.getValue(MegaFurnaceStates.LIT) ? 13 : 0)
+                .pushReaction(PushReaction.IMMOVEABLE)
+                .noOcclusion());
+        Registry.register(BuiltInRegistries.BLOCK, id, MEGA_FURNACE);
 
         // Items
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
@@ -240,6 +277,21 @@ public final class ModRegistries {
                 .component(MEGA_WRENCH_TIER, MegaChestTier.GOLD));
         Registry.register(BuiltInRegistries.ITEM, id, MEGA_WRENCH_ITEM);
 
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_furnace");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_FURNACE_ITEM = new MegaFurnaceItem(MEGA_FURNACE, MegaItemProtection.protect(new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1))
+                .component(DataComponents.BLOCK_STATE, MegaFurnaceStates.stateFor(MegaChestTier.GOLD)));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_FURNACE_ITEM);
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "smelting_filter");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        SMELTING_FILTER_ITEM = new SmeltingFilterItem(new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(16), () -> SMELTING_FILTER, () -> SMELTING_FILTER_MENU);
+        Registry.register(BuiltInRegistries.ITEM, id, SMELTING_FILTER_ITEM);
+
         // Block Entities
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
         MEGA_CHEST_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
@@ -253,6 +305,10 @@ public final class ModRegistries {
         MEGA_SHULKER_BOX_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
                 id, new BlockEntityType<>(MegaShulkerBoxBlockEntity::new, java.util.Set.of(MEGA_SHULKER_BOX)));
 
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_furnace");
+        MEGA_FURNACE_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                id, new BlockEntityType<>(MegaFurnaceBlockEntity::new, java.util.Set.of(MEGA_FURNACE)));
+
         // Menus
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
         MEGA_CHEST_MENU = Registry.register(BuiltInRegistries.MENU,
@@ -261,6 +317,16 @@ public final class ModRegistries {
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_crafting_console");
         MEGA_CRAFTING_CONSOLE = Registry.register(BuiltInRegistries.MENU,
                 id, new ExtendedMenuType<>(MegaCraftingConsoleMenu::fromNetwork, MegaCraftingConsoleMenu.OpenData.STREAM_CODEC));
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_furnace");
+        MEGA_FURNACE_MENU = Registry.register(BuiltInRegistries.MENU, id, new MenuType<>(
+                (containerId, inv) -> new MegaFurnaceMenu(MEGA_FURNACE_MENU, containerId, inv, ModRegistries::isSmeltingFilter),
+                FeatureFlags.VANILLA_SET));
+
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "smelting_filter");
+        SMELTING_FILTER_MENU = Registry.register(BuiltInRegistries.MENU, id, new MenuType<>(
+                (containerId, inv) -> new SmeltingFilterMenu(SMELTING_FILTER_MENU, containerId, inv, ModRegistries::isSmeltingFilter),
+                FeatureFlags.VANILLA_SET));
 
         // Creative Tab
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "main");
@@ -280,6 +346,10 @@ public final class ModRegistries {
                     for (MegaChestTier tier : MegaChestTier.values()) {
                         output.accept(wrenchStack(tier));
                     }
+                    for (MegaChestTier tier : MegaChestTier.values()) {
+                        output.accept(furnaceStack(tier));
+                    }
+                    output.accept(SMELTING_FILTER_ITEM.getDefaultInstance());
                     for (MegaChestTier tier : MegaChestTier.values()) {
                         output.accept(stack(MegaChestWood.OAK, tier));
                     }
@@ -308,6 +378,16 @@ public final class ModRegistries {
         ItemStack s = MEGA_WRENCH_ITEM.getDefaultInstance();
         s.set(MEGA_WRENCH_TIER, tier);
         return s;
+    }
+
+    private static ItemStack furnaceStack(MegaChestTier tier) {
+        ItemStack s = MEGA_FURNACE_ITEM.getDefaultInstance();
+        s.set(DataComponents.BLOCK_STATE, MegaFurnaceStates.stateFor(tier));
+        return s;
+    }
+
+    public static boolean isSmeltingFilter(ItemStack stack) {
+        return stack.is(SMELTING_FILTER_ITEM);
     }
 
     private static ItemStack shulkerStack(MegaChestTier tier) {

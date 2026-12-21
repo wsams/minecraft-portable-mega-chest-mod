@@ -117,6 +117,28 @@ public final class ModGameTests {
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> MEGA_ITEMS_RESIST_DAMAGE =
             fn("mega_items_resist_damage", WrenchGameTests::megaItemsResistDamage);
 
+    // --- Portable Mega Furnace ---
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_LANES =
+            fn("furnace_lanes_match_tier", FurnaceGameTests::lanesMatchTier);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_PARALLEL =
+            fn("furnace_parallel_lanes_smelt", FurnaceGameTests::parallelLanesSmelt);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_NETWORK =
+            fn("furnace_network_pulls_and_pushes", FurnaceGameTests::networkPullsAndPushes);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_FUEL_TAG =
+            fn("furnace_fuel_pulled_by_tag_only", FurnaceGameTests::fuelPulledByTagOnly);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_EMPTY_FILTER =
+            fn("furnace_empty_filter_pulls_nothing", FurnaceGameTests::emptyFilterPullsNothing);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_FULL_NETWORK =
+            fn("furnace_full_network_keeps_output", FurnaceGameTests::fullNetworkKeepsOutput);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_CONNECTOR =
+            fn("furnace_connector_and_locked_wall", FurnaceGameTests::connectorAndLockedWall);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_WRENCH =
+            fn("furnace_wrench_pack_place", FurnaceGameTests::wrenchPacksFurnace);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_PICKUP =
+            fn("furnace_pickup_preserves", FurnaceGameTests::pickupPreserves);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> FURNACE_HOPPER_LOCK =
+            fn("furnace_hopper_lock_capability", FurnaceGameTests::hopperLockCapability);
+
     // --- Death / placement ---
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> DEATH_SAFE_SPOT =
             fn("death_safe_placement_rules", DeathGameTests::safePlacementRules);
@@ -190,6 +212,17 @@ public final class ModGameTests {
         register(event, env, WRENCH_BOTTOM_ANCHOR, ARENA, 200, 5);
         register(event, env, WRENCH_DEATH_CACHE, SMALL, 100, 5);
         register(event, env, MEGA_ITEMS_RESIST_DAMAGE, SMALL, 40, 0);
+
+        register(event, env, FURNACE_LANES, ARENA, 100, 5);
+        register(event, env, FURNACE_PARALLEL, SMALL, 400, 5);
+        register(event, env, FURNACE_NETWORK, SMALL, 500, 5);
+        register(event, env, FURNACE_FUEL_TAG, SMALL, 100, 5);
+        register(event, env, FURNACE_EMPTY_FILTER, SMALL, 100, 5);
+        register(event, env, FURNACE_FULL_NETWORK, SMALL, 100, 5);
+        register(event, env, FURNACE_CONNECTOR, SMALL, 100, 5);
+        register(event, env, FURNACE_WRENCH, ARENA, 200, 5);
+        register(event, env, FURNACE_PICKUP, SMALL, 100, 5);
+        register(event, env, FURNACE_HOPPER_LOCK, SMALL, 100, 5);
     }
 
     private static void register(
