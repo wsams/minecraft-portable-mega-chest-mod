@@ -44,6 +44,8 @@ public final class ModGameTests {
             fn("pmc_blast_resistance", PmcGameTests::blastResistance);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMC_CAPACITY =
             fn("pmc_placed_capacity_matches_tier", PmcGameTests::placedCapacityMatchesTier);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMC_SETBLOCK_CAPACITY =
+            fn("pmc_setblock_short_inventory_keeps_capacity", PmcGameTests::setblockShortInventoryKeepsCapacity);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMC_LID_VIEWERS =
             fn("pmc_lid_tracks_viewers", PmcGameTests::lidTracksViewers);
 
@@ -170,6 +172,7 @@ public final class ModGameTests {
         register(event, env, PMC_IMMUNITY, SMALL, 40, 0);
         register(event, env, PMC_BLAST, SMALL, 40, 0);
         register(event, env, PMC_CAPACITY, SMALL, 100, 5);
+        register(event, env, PMC_SETBLOCK_CAPACITY, SMALL, 100, 5);
         register(event, env, PMC_LID_VIEWERS, SMALL, 100, 5);
 
         register(event, env, PMEC_NO_CONTENTS_ON_ITEM, SMALL, 100, 5);
