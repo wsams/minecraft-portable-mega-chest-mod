@@ -39,7 +39,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jspecify.annotations.Nullable;
 
-public class MegaChestMenu extends AbstractContainerMenu {
+public class MegaChestMenu extends AbstractContainerMenu implements MegaLockMenu {
     public static final int COLUMNS = 9;
     public static final int VISIBLE_ROWS = 6;
     public static final int VISIBLE_SLOTS = COLUMNS * VISIBLE_ROWS;

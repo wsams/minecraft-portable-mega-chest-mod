@@ -9,6 +9,7 @@ import java.util.Map;
 
 import com.wjsams.portablemegachest.block.MegaLidHost;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.menu.MegaLockMenu;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaChestBlockEntity;
@@ -43,7 +44,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
-public class MegaChestMenu extends AbstractContainerMenu {
+public class MegaChestMenu extends AbstractContainerMenu implements MegaLockMenu {
     public static final int COLUMNS = 9;
     public static final int VISIBLE_ROWS = 6;
     public static final int VISIBLE_SLOTS = COLUMNS * VISIBLE_ROWS;

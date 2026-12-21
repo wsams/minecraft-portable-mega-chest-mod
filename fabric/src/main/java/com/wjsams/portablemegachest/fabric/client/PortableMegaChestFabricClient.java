@@ -10,9 +10,12 @@ import com.wjsams.portablemegachest.fabric.block.MegaChestBlock;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.fabric.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.fabric.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.fabric.network.ConsoleStockPacket;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
+import com.wjsams.portablemegachest.furnace.client.SmeltingFilterScreen;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -45,6 +48,8 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         registerMenuScreen(ModRegistries.MEGA_CHEST_MENU, MegaChestScreen::new);
         registerMenuScreen(ModRegistries.MEGA_CRAFTING_CONSOLE, MegaCraftingConsoleScreen::new);
+        registerMenuScreen(ModRegistries.MEGA_FURNACE_MENU, FabricMegaFurnaceScreen::new);
+        registerMenuScreen(ModRegistries.SMELTING_FILTER_MENU, SmeltingFilterScreen::new);
 
         registerBlockColors();
         registerItemTintSources();
@@ -167,6 +172,22 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
             }
         };
         BlockColorRegistry.register(List.of(shulkerTrimTint, shulkerShellTint), ModRegistries.MEGA_SHULKER_BOX);
+
+        BlockTintSource furnaceTrimTint = new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return state.getValue(MegaFurnaceStates.TIER).defaultColor();
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                if (level.getBlockEntity(pos) instanceof MegaFurnaceBlockEntity be) {
+                    return be.getTrimTintColor();
+                }
+                return state.getValue(MegaFurnaceStates.TIER).defaultColor();
+            }
+        };
+        BlockColorRegistry.register(List.of(furnaceTrimTint), ModRegistries.MEGA_FURNACE);
     }
 
     /**

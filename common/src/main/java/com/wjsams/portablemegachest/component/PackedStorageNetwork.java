@@ -26,7 +26,8 @@ public record PackedStorageNetwork(Direction pickupFacing, int totalItems, List<
     public enum Kind implements StringRepresentable {
         MEGA_CHEST("mega_chest"),
         MEGA_SHULKER_BOX("mega_shulker_box"),
-        CRAFTING_TABLE("crafting_table");
+        CRAFTING_TABLE("crafting_table"),
+        MEGA_FURNACE("mega_furnace");
 
         private final String serializedName;
 
@@ -39,8 +40,9 @@ public record PackedStorageNetwork(Direction pickupFacing, int totalItems, List<
             return serializedName;
         }
 
+        /** Storage members count toward the wrench limit; tables and furnaces are connectors. */
         public boolean isStorage() {
-            return this != CRAFTING_TABLE;
+            return this == MEGA_CHEST || this == MEGA_SHULKER_BOX;
         }
     }
 
@@ -110,6 +112,10 @@ public record PackedStorageNetwork(Direction pickupFacing, int totalItems, List<
 
     public int tableCount() {
         return count(Kind.CRAFTING_TABLE);
+    }
+
+    public int furnaceCount() {
+        return count(Kind.MEGA_FURNACE);
     }
 
     /** Vertical lift needed so the lowest block sits at {@code y >= 0} (handles packs saved before bottom-anchoring). */

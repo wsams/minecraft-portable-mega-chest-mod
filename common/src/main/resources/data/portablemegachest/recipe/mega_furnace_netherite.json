@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "mega_furnace",
+  "pattern": [
+    "FMF",
+    "MHM",
+    "FMF"
+  ],
+  "key": {
+    "F": "minecraft:furnace",
+    "M": "minecraft:netherite_ingot",
+    "H": "minecraft:hopper"
+  },
+  "result": {
+    "id": "portablemegachest:mega_furnace",
+    "count": 1,
+    "components": {
+      "minecraft:block_state": {
+        "tier": "netherite"
+      }
+    }
+  }
+}

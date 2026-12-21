@@ -11,7 +11,8 @@ The script rewrites the trim elements of `mega_chest.json` and
 `mega_shulker_box.json` (the body element and texture map are kept), emits
 the `_base` / `_lid` split models used by placed blocks (base in the chunk
 mesh, lid animated by the block entity renderer), points the blockstates at
-the `_base` models, and can render previews. Run from repo root:
+the `_base` models, writes the Mega Furnace models (vanilla furnace body under
+the same trim), and can render previews. Run from repo root:
 
   python3 tools/generate_chest_textures.py [--preview DIR]
 """
@@ -337,6 +338,50 @@ def write_split_children() -> None:
             dump_model(MODELS / f"{stem}_{part}.json", child)
 
 
+def smelting_filter_icon() -> Image.Image:
+    """Smelting Filter item: a sheet with a 3x3 ghost-slot grid over a small hopper funnel."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([2, 1, 13, 14], fill=(237, 230, 210, 255), outline=(156, 148, 128, 255))
+    draw.line([3, 13, 12, 13], fill=(214, 205, 182, 255))
+    for gx in (4, 7, 10):
+        for gy in (3, 6):
+            draw.rectangle([gx, gy, gx + 1, gy + 1], fill=(224, 122, 31, 255))
+    for row, (x1, x2) in enumerate([(4, 11), (5, 10), (6, 9), (7, 8)]):
+        draw.line([x1, 9 + row, x2, 9 + row], fill=(74, 74, 74, 255) if row else (110, 110, 110, 255))
+    return img
+
+
+def write_furnace_models() -> None:
+    """Mega furnace: vanilla furnace body inset 1px under the tinted corner trim (no padlock, no lid)."""
+    for stem, front in (("mega_furnace", "furnace_front"), ("mega_furnace_on", "furnace_front_on")):
+        body_faces = {
+            face: {"uv": [0, 0, 16, 16], "texture": f"#{key}"}
+            for face, key in (("north", "front"), ("south", "side"), ("west", "side"),
+                              ("east", "side"), ("up", "top"), ("down", "bottom"))
+        }
+        model = {
+            "parent": "minecraft:block/block",
+            "textures": {
+                "particle": "minecraft:block/furnace_side",
+                "front": f"minecraft:block/{front}",
+                "side": "minecraft:block/furnace_side",
+                "top": "minecraft:block/furnace_top",
+                "bottom": "minecraft:block/furnace_top",
+                "metal": "portablemegachest:block/mega_chest_metal",
+            },
+            "elements": [
+                {
+                    "comment": "Vanilla furnace body, inset 1px so metal sits proud without leaving the block",
+                    "from": [1, 1, 1],
+                    "to": [15, 15, 15],
+                    "faces": body_faces,
+                }
+            ] + trim_elements(),
+        }
+        dump_model(MODELS / f"{stem}.json", model)
+
+
 def point_blockstates_at_base() -> None:
     pattern = re.compile(r'"portablemegachest:block/(mega_chest_[a-z_]+?|mega_ender_chest|mega_shulker_box)(_base)?"')
     for name in ("mega_chest.json", "mega_ender_chest.json", "mega_shulker_box.json"):
@@ -458,10 +503,13 @@ def main() -> None:
     metal.save(TEXTURES / "mega_chest_metal.png")
     lock.save(TEXTURES / "mega_chest_lock.png")
     print("wrote mega_chest_metal.png, mega_chest_lock.png")
+    smelting_filter_icon().save(ASSETS / "textures/item/smelting_filter.png")
+    print("wrote smelting_filter.png")
 
     chest = write_model("mega_chest.json")
     write_model("mega_shulker_box.json")
     write_split_children()
+    write_furnace_models()
     point_blockstates_at_base()
 
     if args.preview:

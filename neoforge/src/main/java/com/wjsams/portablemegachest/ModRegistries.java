@@ -5,9 +5,11 @@ import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
+import com.wjsams.portablemegachest.block.MegaFurnaceBlock;
 import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.component.MegaChestMap;
 import com.wjsams.portablemegachest.component.MegaContents;
@@ -15,6 +17,12 @@ import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.component.MegaShulkerMods;
 import com.wjsams.portablemegachest.component.MegaTrimColor;
 import com.wjsams.portablemegachest.component.PackedStorageNetwork;
+import com.wjsams.portablemegachest.component.SmeltingFilter;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceItem;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceMenu;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
+import com.wjsams.portablemegachest.furnace.SmeltingFilterItem;
+import com.wjsams.portablemegachest.furnace.SmeltingFilterMenu;
 import com.wjsams.portablemegachest.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestItem;
@@ -34,6 +42,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -109,6 +118,13 @@ public final class ModRegistries {
                     .networkSynchronized(PackedStorageNetwork.STREAM_CODEC)
                     .cacheEncoding());
 
+    /** Items a Smelting Filter tells a Portable Mega Furnace to pull from its network. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SmeltingFilter>> SMELTING_FILTER =
+            DATA_COMPONENTS.registerComponentType("smelting_filter", builder -> builder
+                    .persistent(SmeltingFilter.CODEC)
+                    .networkSynchronized(SmeltingFilter.STREAM_CODEC)
+                    .cacheEncoding());
+
     // NeoForge 26.3 requires Properties to have the block id set before the Block is constructed.
     // Axe-mineable like a chest, but bedrock-tier blast resist, immobile, and not lava-ignitable.
     public static final DeferredBlock<MegaChestBlock> MEGA_CHEST = BLOCKS.registerBlock(
@@ -170,6 +186,33 @@ public final class ModRegistries {
                             DataComponents.BLOCK_STATE,
                             MegaShulkerBoxItem.stateFor(MegaChestTier.GOLD)));
 
+    public static final DeferredBlock<MegaFurnaceBlock> MEGA_FURNACE = BLOCKS.registerBlock(
+            "mega_furnace",
+            MegaFurnaceBlock::new,
+            props -> props.mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.BASEDRUM)
+                    .strength(2.5F, MegaFurnaceBlock.BLAST_RESISTANCE)
+                    .sound(BlockSoundSets.STONE)
+                    .lightLevel(state -> state.getValue(MegaFurnaceStates.LIT) ? 13 : 0)
+                    .pushReaction(PushReaction.IMMOVEABLE)
+                    .noOcclusion());
+
+    public static final DeferredItem<MegaFurnaceItem> MEGA_FURNACE_ITEM = ITEMS.registerItem(
+            "mega_furnace",
+            props -> new MegaFurnaceItem(MEGA_FURNACE.get(), props),
+            props -> MegaItemProtection.protect(props.stacksTo(1))
+                    .component(DataComponents.BLOCK_STATE, MegaFurnaceStates.stateFor(MegaChestTier.GOLD)));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SmeltingFilterMenu>> SMELTING_FILTER_MENU = MENUS.register(
+            "smelting_filter",
+            () -> new MenuType<>((id, inv) -> new SmeltingFilterMenu(
+                    ModRegistries.SMELTING_FILTER_MENU.get(), id, inv, ModRegistries::isSmeltingFilter), FeatureFlags.VANILLA_SET));
+
+    public static final DeferredItem<SmeltingFilterItem> SMELTING_FILTER_ITEM = ITEMS.registerItem(
+            "smelting_filter",
+            props -> new SmeltingFilterItem(props, SMELTING_FILTER, SMELTING_FILTER_MENU),
+            props -> props.stacksTo(16));
+
     public static final DeferredItem<PortableMegaWrenchItem> MEGA_WRENCH_ITEM = ITEMS.registerItem(
             "mega_wrench",
             PortableMegaWrenchItem::new,
@@ -199,6 +242,15 @@ public final class ModRegistries {
             BLOCK_ENTITY_TYPES.register("mega_shulker_box",
                     () -> new BlockEntityType<>(MegaShulkerBoxBlockEntity::new, MEGA_SHULKER_BOX.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MegaFurnaceBlockEntity>> MEGA_FURNACE_BE =
+            BLOCK_ENTITY_TYPES.register("mega_furnace",
+                    () -> new BlockEntityType<>(MegaFurnaceBlockEntity::new, MEGA_FURNACE.get()));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MegaFurnaceMenu>> MEGA_FURNACE_MENU = MENUS.register(
+            "mega_furnace",
+            () -> new MenuType<>((id, inv) -> new MegaFurnaceMenu(
+                    ModRegistries.MEGA_FURNACE_MENU.get(), id, inv, ModRegistries::isSmeltingFilter), FeatureFlags.VANILLA_SET));
+
     public static final DeferredHolder<MenuType<?>, MenuType<MegaChestMenu>> MEGA_CHEST_MENU = MENUS.register("mega_chest",
             () -> IMenuTypeExtension.create(MegaChestMenu::fromNetwork));
 
@@ -222,6 +274,10 @@ public final class ModRegistries {
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(wrenchStack(tier));
                         }
+                        for (MegaChestTier tier : MegaChestTier.values()) {
+                            output.accept(furnaceStack(tier));
+                        }
+                        output.accept(SMELTING_FILTER_ITEM.get().getDefaultInstance());
                         // Compact tab: each tier in oak, plus every wood in gold.
                         for (MegaChestTier tier : MegaChestTier.values()) {
                             output.accept(stack(MegaChestWood.OAK, tier));
@@ -257,6 +313,16 @@ public final class ModRegistries {
         ItemStack stack = MEGA_WRENCH_ITEM.get().getDefaultInstance();
         stack.set(MEGA_WRENCH_TIER.get(), tier);
         return stack;
+    }
+
+    private static ItemStack furnaceStack(MegaChestTier tier) {
+        ItemStack stack = MEGA_FURNACE_ITEM.get().getDefaultInstance();
+        stack.set(DataComponents.BLOCK_STATE, MegaFurnaceStates.stateFor(tier));
+        return stack;
+    }
+
+    public static boolean isSmeltingFilter(ItemStack stack) {
+        return stack.is(SMELTING_FILTER_ITEM.get());
     }
 
     private ModRegistries() {}

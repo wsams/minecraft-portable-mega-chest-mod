@@ -233,6 +233,7 @@ final class WrenchGameTests {
                 ModRegistries.MEGA_CHEST_ITEM.get().getDefaultInstance(),
                 ModRegistries.MEGA_ENDER_CHEST_ITEM.get().getDefaultInstance(),
                 ModRegistries.MEGA_SHULKER_BOX_ITEM.get().getDefaultInstance(),
+                ModRegistries.MEGA_FURNACE_ITEM.get().getDefaultInstance(),
                 wrench(MegaChestTier.COPPER),
                 packed);
         DamageSources sources = helper.getLevel().damageSources();

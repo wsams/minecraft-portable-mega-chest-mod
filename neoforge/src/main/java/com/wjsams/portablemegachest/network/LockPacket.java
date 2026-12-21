@@ -1,7 +1,7 @@
 package com.wjsams.portablemegachest.network;
 
 import com.wjsams.portablemegachest.PortableMegaChestMod;
-import com.wjsams.portablemegachest.menu.MegaChestMenu;
+import com.wjsams.portablemegachest.menu.MegaLockMenu;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -29,7 +29,7 @@ public record LockPacket(String code) implements CustomPacketPayload {
     public static void handle(LockPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             Player player = context.player();
-            if (player.containerMenu instanceof MegaChestMenu menu) {
+            if (player.containerMenu instanceof MegaLockMenu menu) {
                 menu.lockChest(packet.code());
             }
         });

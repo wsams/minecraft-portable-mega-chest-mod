@@ -2,6 +2,7 @@ package com.wjsams.portablemegachest.fabric.network;
 
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
+import com.wjsams.portablemegachest.menu.MegaLockMenu;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -43,14 +44,14 @@ public final class ModNetworking {
         });
         ServerPlayNetworking.registerGlobalReceiver(LockPacket.TYPE, (packet, context) -> {
             context.server().execute(() -> {
-                if (context.player().containerMenu instanceof MegaChestMenu menu) {
+                if (context.player().containerMenu instanceof MegaLockMenu menu) {
                     menu.lockChest(packet.code());
                 }
             });
         });
         ServerPlayNetworking.registerGlobalReceiver(ClearLockPacket.TYPE, (packet, context) -> {
             context.server().execute(() -> {
-                if (context.player().containerMenu instanceof MegaChestMenu menu) {
+                if (context.player().containerMenu instanceof MegaLockMenu menu) {
                     menu.clearLock();
                 }
             });

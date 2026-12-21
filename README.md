@@ -290,6 +290,30 @@ For the two screenshots below, the same small network (a gold Mega Chest, an iro
   <em>Blocked spot — one block of the ghost would land on white concrete, so it turns red and nothing is placed until every block fits</em>
 </p>
 
+## Portable Mega Furnace
+
+A furnace that smelts several items at once and runs itself when it sits on a storage network. Craft it with four furnaces, four of a metal, and a hopper in an `F M F` / `M H M` / `F M F` shape (`F` = furnace, `M` = copper ingot, iron ingot, gold ingot, emerald, diamond, or netherite ingot, `H` = hopper). The metal sets how many items it smelts side by side:
+
+| Tier | Items at once |
+|------|---------------|
+| Copper | 1 |
+| Iron | 2 |
+| Gold | 3 |
+| Emerald | 5 |
+| Diamond | 8 |
+| Netherite | 13 |
+
+- **Smelts in parallel** — each lane cooks one item at normal furnace speed, and they all share one fuel slot. One coal still smelts 8 items however many lanes are running.
+- **Works on its own** — fill it by hand or with hoppers like a vanilla furnace: top feeds the lanes, the sides feed fuel, the bottom takes output.
+- **Runs off your network** — put it next to a Mega Chest, Mega Shulker Box, or a crafting table that connects to them. It keeps itself topped up with coal, charcoal, or coal blocks from the network, pulls the items its **Smelting Filter** lists, and sends everything it makes back into the network. If the network is full, finished items wait in the furnace.
+- **Packs with the wrench** — the Portable Mega Wrench picks up furnaces along with the rest of the network and puts them back with everything inside. Furnaces connect chests like a crafting table and don't count toward the network size or the wrench's carry limit.
+- **Travels like the rest** — sneak + empty hand picks it up with its contents, filter, lock, and dye. It's blast-proof and the item survives fire, lava, and cactus. Lock it from its GUI the same way as a Mega Chest; a locked furnace stops the network at that point.
+- **Experience** — XP from smelting is saved up and paid out when you take output or open the furnace.
+
+### Smelting Filter
+
+Craft a Smelting Filter from paper, a hopper, and redstone (shapeless). Right-click it to pick up to 9 items: click a slot while holding an item to add it (the item isn't used up), click with an empty hand to clear it. Put the filter in the furnace's filter slot and the furnace pulls only those exact items from the network to smelt. With no filter it pulls fuel only.
+
 ## Cheats / commands
 
 All tiers and woods share one item id per block. Set tiers and woods with `minecraft:block_state` (or `portablemegachest:mega_wrench_tier` for the wrench):
@@ -308,6 +332,10 @@ All tiers and woods share one item id per block. Set tiers and woods with `minec
 
 # Portable Mega Wrench
 /give @s portablemegachest:mega_wrench[portablemegachest:mega_wrench_tier="netherite"]
+
+# Portable Mega Furnace and Smelting Filter
+/give @s portablemegachest:mega_furnace[minecraft:block_state={tier:"netherite"}]
+/give @s portablemegachest:smelting_filter
 
 # Trackers
 /give @s portablemegachest:mega_chest_compass

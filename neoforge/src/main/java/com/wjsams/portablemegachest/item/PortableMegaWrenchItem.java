@@ -14,6 +14,8 @@ import com.wjsams.portablemegachest.component.PackedStorageNetwork;
 import com.wjsams.portablemegachest.component.PackedStorageNetwork.Kind;
 import com.wjsams.portablemegachest.component.PackedStorageNetwork.PackedBlock;
 import com.wjsams.portablemegachest.config.MegaChestConfig;
+import com.wjsams.portablemegachest.furnace.AbstractMegaFurnaceBlockEntity;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
 import com.wjsams.portablemegachest.network.MegaChestNetwork;
 import com.wjsams.portablemegachest.util.MegaChestPlacement;
 import com.wjsams.portablemegachest.util.NetworkTransform;
@@ -32,8 +34,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -47,7 +52,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Portable Mega Wrench: sneak + right-click a storage network to pack the whole footprint
- * (chests, shulker boxes, and connected crafting tables) into the wrench, then right-click to
+ * (chests, shulker boxes, and connected crafting tables and Mega Furnaces) into the wrench, then right-click to
  * place it again rotated to the player's facing. Metal tier sets the carry limit.
  */
 public class PortableMegaWrenchItem extends Item {
@@ -113,10 +118,12 @@ public class PortableMegaWrenchItem extends Item {
                     .withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
-        tooltip.accept(Component.translatable(
-                        "item.portablemegachest.mega_wrench.tooltip.packed",
-                        packed.storageCount(), packed.tableCount(), packed.totalItems())
-                .withStyle(ChatFormatting.GRAY));
+        Component summary = packed.furnaceCount() > 0
+                ? Component.translatable("item.portablemegachest.mega_wrench.tooltip.packed_furnaces",
+                        packed.storageCount(), packed.tableCount(), packed.furnaceCount(), packed.totalItems())
+                : Component.translatable("item.portablemegachest.mega_wrench.tooltip.packed",
+                        packed.storageCount(), packed.tableCount(), packed.totalItems());
+        tooltip.accept(summary.copy().withStyle(ChatFormatting.GRAY));
         tooltip.accept(Component.translatable("item.portablemegachest.mega_wrench.tooltip.place")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
@@ -161,11 +168,15 @@ public class PortableMegaWrenchItem extends Item {
         boolean table = clickedState.is(Blocks.CRAFTING_TABLE);
         boolean storage = clickedState.is(ModRegistries.MEGA_CHEST.get())
                 || clickedState.is(ModRegistries.MEGA_SHULKER_BOX.get());
-        if (!table && !storage) {
+        boolean furnace = clickedState.is(ModRegistries.MEGA_FURNACE.get());
+        if (!table && !storage && !furnace) {
             return Outcome.pass();
         }
         if (storage && isLocked(level, clicked)) {
             return Outcome.fail(message("locked"));
+        }
+        if (furnace && level.getBlockEntity(clicked) instanceof AbstractMegaFurnaceBlockEntity be && be.isLocked()) {
+            return Outcome.fail(message("locked_furnace"));
         }
 
         // Uncapped discovery: the tier limit below decides, so a network larger than the cap is refused whole.
@@ -183,6 +194,9 @@ public class PortableMegaWrenchItem extends Item {
             minY = Math.min(minY, pos.getY());
         }
         for (BlockPos pos : footprint.tables()) {
+            minY = Math.min(minY, pos.getY());
+        }
+        for (BlockPos pos : footprint.furnaces()) {
             minY = Math.min(minY, pos.getY());
         }
         BlockPos anchor = new BlockPos(clicked.getX(), minY, clicked.getZ());
@@ -203,6 +217,13 @@ public class PortableMegaWrenchItem extends Item {
         for (BlockPos pos : footprint.tables()) {
             blocks.add(new PackedBlock(relative(pos, anchor), Kind.CRAFTING_TABLE, Direction.NORTH, ItemStack.EMPTY));
         }
+        for (BlockPos pos : footprint.furnaces()) {
+            BlockState state = level.getBlockState(pos);
+            ItemStack stack = state.getBlock().getCloneItemStack(level, pos, state, true, player);
+            totalItems += countItems(stack);
+            blocks.add(new PackedBlock(relative(pos, anchor), Kind.MEGA_FURNACE,
+                    state.getValue(MegaFurnaceStates.FACING), stack));
+        }
 
         for (BlockPos pos : footprint.storage()) {
             level.removeBlock(pos, false);
@@ -210,10 +231,15 @@ public class PortableMegaWrenchItem extends Item {
         for (BlockPos pos : footprint.tables()) {
             level.removeBlock(pos, false);
         }
+        for (BlockPos pos : footprint.furnaces()) {
+            level.removeBlock(pos, false);
+        }
 
         wrench.set(ModRegistries.PACKED_NETWORK.get(), new PackedStorageNetwork(facing, totalItems, blocks));
         level.playSound(null, clicked, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.4F);
-        return Outcome.ok(message("packed", footprint.storage().size(), footprint.tables().size()));
+        return Outcome.ok(footprint.furnaces().isEmpty()
+                ? message("packed", footprint.storage().size(), footprint.tables().size())
+                : message("packed_furnaces", footprint.storage().size(), footprint.tables().size(), footprint.furnaces().size()));
     }
 
     // --- Placement ----------------------------------------------------------
@@ -249,6 +275,7 @@ public class PortableMegaWrenchItem extends Item {
                         level, step.pos(), step.stack(), step.facing());
                 case CRAFTING_TABLE -> level.setBlock(
                         step.pos(), Blocks.CRAFTING_TABLE.defaultBlockState(), Block.UPDATE_ALL);
+                case MEGA_FURNACE -> MegaChestPlacement.placeFurnaceFromItem(level, step.pos(), step.stack(), step.facing());
             };
             if (!ok) {
                 // Roll back so the network never ends up half placed; the wrench stays packed.
@@ -262,7 +289,9 @@ public class PortableMegaWrenchItem extends Item {
 
         wrench.remove(ModRegistries.PACKED_NETWORK.get());
         level.playSound(null, anchor, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.6F, 1.2F);
-        return Outcome.ok(message("placed", packed.storageCount(), packed.tableCount()));
+        return Outcome.ok(packed.furnaceCount() == 0
+                ? message("placed", packed.storageCount(), packed.tableCount())
+                : message("placed_furnaces", packed.storageCount(), packed.tableCount(), packed.furnaceCount()));
     }
 
     // --- Helpers ------------------------------------------------------------
@@ -285,6 +314,7 @@ public class PortableMegaWrenchItem extends Item {
             case MEGA_CHEST -> ModRegistries.MEGA_CHEST.get().defaultBlockState();
             case MEGA_SHULKER_BOX -> ModRegistries.MEGA_SHULKER_BOX.get().defaultBlockState();
             case CRAFTING_TABLE -> Blocks.CRAFTING_TABLE.defaultBlockState();
+            case MEGA_FURNACE -> ModRegistries.MEGA_FURNACE.get().defaultBlockState();
         };
     }
 
@@ -305,6 +335,9 @@ public class PortableMegaWrenchItem extends Item {
         int total = 0;
         for (MegaContents.SlotStack entry : stack.getOrDefault(ModRegistries.MEGA_CONTENTS.get(), MegaContents.EMPTY).items()) {
             total += entry.stack().getCount();
+        }
+        for (ItemStackTemplate item : stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) {
+            total += item.count();
         }
         return total;
     }

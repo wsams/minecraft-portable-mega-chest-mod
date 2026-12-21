@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:hopper",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "portablemegachest:smelting_filter",
+    "count": 1
+  }
+}

@@ -10,6 +10,7 @@ import java.util.Set;
 import com.wjsams.portablemegachest.config.MegaChestConfig;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaStorageBlockEntity;
+import com.wjsams.portablemegachest.furnace.AbstractMegaFurnaceBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,14 +50,15 @@ public final class MegaChestNetwork {
     }
 
     /**
-     * Storage members (Mega Chests and Mega Shulker Boxes) plus every crafting table in the same
-     * face-adjacent BFS. Used by the Portable Mega Wrench to pack a whole network.
+     * Storage members (Mega Chests and Mega Shulker Boxes) plus every crafting table and Portable
+     * Mega Furnace in the same face-adjacent BFS. Used by the Portable Mega Wrench to pack a whole network.
      *
      * @param maxStorage soft cap on storage members, applied the same way as {@link #discoverFrom}
      */
     public static Footprint discoverFootprint(Level level, BlockPos start, int maxStorage) {
         List<BlockPos> chests = new ArrayList<>();
         List<BlockPos> tables = new ArrayList<>();
+        List<BlockPos> furnaces = new ArrayList<>();
         Set<BlockPos> visited = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         BlockPos origin = start.immutable();
@@ -69,13 +71,17 @@ public final class MegaChestNetwork {
             BlockState state = level.getBlockState(pos);
             boolean isChest = isNetworkMember(state);
             boolean isTable = state.is(Blocks.CRAFTING_TABLE);
-            if (!isChest && !isTable) continue;
+            boolean isFurnace = state.is(ModRegistries.MEGA_FURNACE);
+            if (!isChest && !isTable && !isFurnace) continue;
             if (isChest && isLockedChest(level, pos)) continue;
+            // A locked furnace still reaches its own neighbors; it only walls off other paths.
+            if (isFurnace && !pos.equals(origin) && isLockedFurnace(level, pos)) continue;
             if (isChest && chests.size() < maxStorage) {
                 BlockPos immutable = pos.immutable();
                 if (!chests.contains(immutable)) chests.add(immutable);
             }
             if (isTable) tables.add(pos.immutable());
+            if (isFurnace) furnaces.add(pos.immutable());
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir).immutable();
                 if (!visited.add(next)) continue;
@@ -83,8 +89,9 @@ public final class MegaChestNetwork {
                 BlockState nextState = level.getBlockState(next);
                 boolean nextChest = isNetworkMember(nextState);
                 boolean nextTable = nextState.is(Blocks.CRAFTING_TABLE);
-                if (!nextChest && !nextTable) continue;
-                if (nextChest && isLockedChest(level, next)) continue;
+                boolean nextFurnace = nextState.is(ModRegistries.MEGA_FURNACE);
+                if (!nextChest && !nextTable && !nextFurnace) continue;
+                if ((nextChest && isLockedChest(level, next)) || (nextFurnace && isLockedFurnace(level, next))) continue;
                 if (nextChest && chests.size() >= maxStorage && !chests.contains(next)) {
                     visited.remove(next);
                     continue;
@@ -94,11 +101,12 @@ public final class MegaChestNetwork {
         }
         chests.sort(Comparator.naturalOrder());
         tables.sort(Comparator.naturalOrder());
-        return new Footprint(List.copyOf(chests), List.copyOf(tables));
+        furnaces.sort(Comparator.naturalOrder());
+        return new Footprint(List.copyOf(chests), List.copyOf(tables), List.copyOf(furnaces));
     }
 
-    /** Result of a full BFS: storage members and connecting crafting tables, both sorted. */
-    public record Footprint(List<BlockPos> storage, List<BlockPos> tables) {}
+    /** Result of a full BFS: storage members plus connecting crafting tables and Mega Furnaces, all sorted. */
+    public record Footprint(List<BlockPos> storage, List<BlockPos> tables, List<BlockPos> furnaces) {}
 
     public List<MegaStorageBlockEntity> chests() {
         List<MegaStorageBlockEntity> list = new ArrayList<>(chestPositions.size());
@@ -123,5 +131,9 @@ public final class MegaChestNetwork {
     private static boolean isLockedChest(Level level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
         return be instanceof MegaStorageBlockEntity mega && mega.isLocked();
+    }
+
+    private static boolean isLockedFurnace(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof AbstractMegaFurnaceBlockEntity furnace && furnace.isLocked();
     }
 }

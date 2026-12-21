@@ -10,7 +10,10 @@ import com.wjsams.portablemegachest.block.MegaEnderChestBlock;
 import com.wjsams.portablemegachest.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
+import com.wjsams.portablemegachest.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
+import com.wjsams.portablemegachest.furnace.client.SmeltingFilterScreen;
 
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
@@ -55,6 +58,8 @@ public class ClientModEvents {
 
         MENU_SCREENS.registerScreen(ModRegistries.MEGA_CHEST_MENU, MegaChestScreen::new);
         MENU_SCREENS.registerScreen(ModRegistries.MEGA_CRAFTING_CONSOLE, MegaCraftingConsoleScreen::new);
+        MENU_SCREENS.registerScreen(ModRegistries.MEGA_FURNACE_MENU, NeoForgeMegaFurnaceScreen::new);
+        MENU_SCREENS.registerScreen(ModRegistries.SMELTING_FILTER_MENU, SmeltingFilterScreen::new);
         ITEM_TINT_SOURCES.register("tier_or_dye", () -> MegaChestItemTint.MAP_CODEC);
         ITEM_TINT_SOURCES.register("ender_diamond_or_dye", () -> MegaEnderChestItemTint.MAP_CODEC);
         ITEM_TINT_SOURCES.register("shulker_trim_or_tier", () -> MegaShulkerTrimItemTint.MAP_CODEC);
@@ -142,5 +147,21 @@ public class ClientModEvents {
         };
         // tintindex 0 = trim, tintindex 1 = shell
         event.register(List.of(shulkerTrim, shulkerShell), ModRegistries.MEGA_SHULKER_BOX.get());
+
+        BlockTintSource furnaceTrim = new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
+                return state.getValue(MegaFurnaceStates.TIER).defaultColor();
+            }
+
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                if (level.getBlockEntity(pos) instanceof MegaFurnaceBlockEntity be) {
+                    return be.getTrimTintColor();
+                }
+                return state.getValue(MegaFurnaceStates.TIER).defaultColor();
+            }
+        };
+        event.register(List.of(furnaceTrim), ModRegistries.MEGA_FURNACE.get());
     }
 }
