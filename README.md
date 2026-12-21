@@ -4,9 +4,15 @@
   <img src="branding/portable-mega-chest-logo.png" alt="Portable Mega Chest logo" width="320" />
 </p>
 
-Portable Mega Chest is a NeoForge **and Fabric** storage suite built around chests you can actually live with: place them, fill them, pick them up, and take the whole vault with you.
+Portable Mega Chest is a complete storage, crafting, and smelting system for NeoForge **and Fabric** — and every piece of it is portable. Build a base-sized storage network with auto-smelting furnaces and a crafting console, then pick the **entire thing up into one item** and set it down somewhere else exactly as it was. No cables, no setup, and nothing ever lost.
 
-**Mega Chests** are the warehouse core — six metal tiers from copper to netherite, every plank wood, dyeable trim, scrolling search/sort GUIs, passcode locks, hopper support, and blast-proof pickup. Link unlocked chests through face-adjacent crafting tables into a pooled **storage network** with a full craft console and recipe book. **Mega Ender Chests** are your personal synced vault (ender-chest style across dimensions, no networking required). **Mega Shulker Boxes** are end-game carry storage: open from the hotbar, dual shell/trim dye, optional **vacuum** pickup and **nesting** for Mega Chests inside, plus the same lock/network/death-recovery parity. Find anything again with tracker **compasses** and treasure-style **maps**, and when you die the mod can place your mega storage nearby and hand you bound maps on respawn.
+- **Mega Chests** — up to **3,510 slots** (130 vanilla chests) in one block across six metal tiers, with search, sort, passcode locks, hopper support, every plank wood, and dyeable trim. Break one and it keeps everything inside.
+- **Storage networks** — place unlocked Mega Chests and crafting tables face to face and they pool into one network. Any crafting table on it opens a console with the whole network's inventory, a 3×3 grid, and a recipe book that crafts straight from storage.
+- **Portable Mega Furnaces** — smelt up to **13 items at once**. Put one on a network with a **Smelting Filter** and it feeds itself fuel and ore and sends finished items back into storage on its own.
+- **Portable Mega Wrench** — sneak + right-click to pack a whole network (chests, shulkers, furnaces, crafting tables, and everything in them) into one wrench. A ghost preview shows where it lands before you place it.
+- **Mega Ender Chests** — a mega-sized personal vault: every one you open shows the same inventory, across dimensions.
+- **Mega Shulker Boxes** — open them straight from your hotbar, with optional **vacuum** pickup and **nesting** so you can carry Mega Chests inside.
+- **Built to survive** — blast-, wither-, piston-, fire-, and lava-proof. Tracker **compasses** and treasure-style **maps** lead you back to any chest, and if you die your mega storage is placed nearby with a bound map waiting for you when you respawn.
 
 > **Disclaimer:** This is a new mod still in development. Back up your world before using it.
 
