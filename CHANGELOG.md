@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.21.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.20.0+26.4.x...v1.21.0+26.4.x) (2026-12-21)
+
+
+### Bug Fixes
+
+* keep full tier capacity when NBT has a short inventory list ([1f4dcc8](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/1f4dcc8b1d34ace0f7f7e3606e164eb5742f0290))
+
+
+### Features
+
+* add Portable Mega Furnace and Smelting Filter ([f044854](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/f0448547511687e3bfc96f2f9099c22b080d83cf))
+
 # [1.20.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.19.0+26.4.x...v1.20.0+26.4.x) (2026-12-20)
 
 
