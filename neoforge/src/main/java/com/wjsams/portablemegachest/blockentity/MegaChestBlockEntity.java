@@ -265,6 +265,16 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, M
         passcode = MegaLock.normalize(input.getStringOr("Passcode", ""));
         locked = input.getBooleanOr("Locked", false) && !passcode.isEmpty();
         inventory.deserialize(input.childOrEmpty("Inventory"));
+        growToSlotCount();
+    }
+
+    /** NeoForge's deserialize swaps in the saved stack list as-is, so NBT with fewer entries would shrink the chest. */
+    private void growToSlotCount() {
+        if (inventory.size() < slotCount) {
+            int target = slotCount;
+            slotCount = inventory.size();
+            resize(target);
+        }
     }
 
     @Override

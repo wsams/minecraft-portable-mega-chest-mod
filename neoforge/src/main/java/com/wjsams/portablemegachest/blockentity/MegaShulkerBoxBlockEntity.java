@@ -345,6 +345,16 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         vacuumEnabled = input.getBooleanOr("VacuumEnabled", true);
         nestingEnabled = input.getBooleanOr("NestingEnabled", true);
         inventory.deserialize(input.childOrEmpty("Inventory"));
+        growToSlotCount();
+    }
+
+    /** NeoForge's deserialize swaps in the saved stack list as-is, so NBT with fewer entries would shrink the box. */
+    private void growToSlotCount() {
+        if (inventory.size() < slotCount) {
+            int target = slotCount;
+            slotCount = inventory.size();
+            resize(target);
+        }
     }
 
     @Override

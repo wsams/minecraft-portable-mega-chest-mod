@@ -6,6 +6,7 @@ import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
+import com.wjsams.portablemegachest.config.ModConfig;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.util.MegaPickup;
 
@@ -163,6 +164,24 @@ final class PmcGameTests {
         MegaChestBlockEntity be = GameTestSupport.requirePmc(helper, pos);
         helper.assertValueEqual(be.getInventory().size(), MegaChestTier.NETHERITE.defaultSlots(),
                 "netherite slot count");
+        helper.succeed();
+    }
+
+    /** A /setblock with a short Inventory list and no SlotCount still gets the full tier capacity. */
+    static void setblockShortInventoryKeepsCapacity(GameTestHelper helper) {
+        GameTestSupport.stoneFloor(helper, 1, 1, 3, 3);
+        BlockPos pos = new BlockPos(2, 1, 2);
+        BlockPos abs = helper.absolutePos(pos);
+        var server = helper.getLevel().getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "setblock " + abs.getX() + " " + abs.getY() + " " + abs.getZ()
+                        + " portablemegachest:mega_chest[tier=copper]{Inventory:{stacks:[{id:\"minecraft:dirt\",count:5}]}}");
+        MegaChestBlockEntity be = GameTestSupport.requirePmc(helper, pos);
+        int expected = ModConfig.slotsFor(MegaChestTier.COPPER);
+        helper.assertValueEqual(be.getSlotCount(), expected, "slot count");
+        helper.assertValueEqual(be.getInventory().size(), expected, "inventory size");
+        helper.assertTrue(GameTestSupport.inventoryContains(be.getInventory(), new ItemStack(Items.DIRT, 5)),
+                "saved stack should survive the resize");
         helper.succeed();
     }
 }
