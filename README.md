@@ -13,6 +13,7 @@ Portable Mega Chest is a complete storage, crafting, and smelting system for Neo
 - **Mega Ender Chests** — a mega-sized personal vault: every one you open shows the same inventory, across dimensions.
 - **Mega Shulker Boxes** — open them straight from your hotbar, with optional **vacuum** pickup and **nesting** so you can carry Mega Chests inside.
 - **Built to survive** — blast-, wither-, piston-, fire-, and lava-proof. Tracker **compasses** and treasure-style **maps** lead you back to any chest, and if you die your mega storage is placed nearby with a bound map waiting for you when you respawn.
+- **In-game guide & advancements** — you get a <img src="branding/in-game-mega-handbook-icon.png" alt="Portable Mega Handbook" width="24" align="absmiddle" /> **Portable Mega Handbook** the first time you join a world to walk you through every recipe and feature, plus a **Portable Mega Chest** advancement tab to track your progress.
 
 > **Disclaimer:** This is a new mod still in development. Back up your world before using it.
 
@@ -174,6 +175,12 @@ An in-game guide that explains how to build and use everything in the mod. You g
 - **Read** — right-click to open it like a written book. The contents page links to each chapter.
 - **Live numbers** — capacity, network size, furnace lanes, and wrench limits match your server's config.
 - **Config** — `giveHandbookOnFirstJoin` (default `true`) turns off the first-join gift. The recipe still works.
+
+<p align="center">
+  <img src="branding/in-game-mega-handbook-open.png" alt="Portable Mega Handbook opened to Page 1 of 31 showing the title and introduction" width="320" />
+  <br />
+  <em>The Portable Mega Handbook — right-click to read recipes, live capacity numbers, and tips in-game</em>
+</p>
 
 ## Advancements
 
