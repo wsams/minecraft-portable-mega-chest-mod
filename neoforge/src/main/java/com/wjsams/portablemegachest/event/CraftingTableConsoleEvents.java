@@ -2,6 +2,7 @@ package com.wjsams.portablemegachest.event;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.PortableMegaChestMod;
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.network.HandlerConsoleStorage;
@@ -73,6 +74,7 @@ public final class CraftingTableConsoleEvents {
         event.setCancellationResult(InteractionResult.SUCCESS);
 
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            ModTriggers.OPEN_CONSOLE.trigger(serverPlayer);
             NetworkInventory storage = new NetworkInventory(network);
             serverPlayer.openMenu(new MenuProvider() {
                 @Override
@@ -112,6 +114,7 @@ public final class CraftingTableConsoleEvents {
         if (!(event.getEntity() instanceof ServerPlayer serverPlayer)) {
             return;
         }
+        ModTriggers.OPEN_CONSOLE.trigger(serverPlayer);
         ItemStacksResourceHandler handler = MegaEnderInventories.get(level).getInventory(serverPlayer.getUUID());
         HandlerConsoleStorage storage = new HandlerConsoleStorage(
                 handler,

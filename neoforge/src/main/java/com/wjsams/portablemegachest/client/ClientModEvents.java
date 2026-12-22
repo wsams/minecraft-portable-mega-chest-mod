@@ -14,6 +14,8 @@ import com.wjsams.portablemegachest.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
 import com.wjsams.portablemegachest.furnace.client.SmeltingFilterScreen;
+import com.wjsams.portablemegachest.guide.MegaHandbookItem;
+import com.wjsams.portablemegachest.guide.client.MegaHandbookScreen;
 
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
@@ -51,6 +53,7 @@ public class ClientModEvents {
 
     public ClientModEvents(IEventBus modEventBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        MegaHandbookItem.setClientOpener(MegaHandbookScreen::open);
 
         MENU_SCREENS.register(modEventBus);
         BLOCK_ENTITY_RENDERERS.register(modEventBus);

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
@@ -236,6 +237,9 @@ public class PortableMegaWrenchItem extends Item {
 
         wrench.set(ModRegistries.PACKED_NETWORK, new PackedStorageNetwork(facing, totalItems, blocks));
         level.playSound(null, clicked, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6F, 1.4F);
+        if (player instanceof ServerPlayer serverPlayer) {
+            ModTriggers.PACK_NETWORK.trigger(serverPlayer);
+        }
         return Outcome.ok(footprint.furnaces().isEmpty()
                 ? message("packed", footprint.storage().size(), footprint.tables().size())
                 : message("packed_furnaces", footprint.storage().size(), footprint.tables().size(), footprint.furnaces().size()));

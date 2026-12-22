@@ -52,6 +52,16 @@ public final class ModConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Portable Mega Handbook.").push("guide");
+    }
+
+    public static final ModConfigSpec.BooleanValue GIVE_HANDBOOK_ON_FIRST_JOIN = BUILDER
+            .comment(
+                    "Give each player one Portable Mega Handbook the first time they join a world. Players can always craft another (book + chest). Default true.")
+            .define("giveHandbookOnFirstJoin", true);
+
+    static {
+        BUILDER.pop();
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();
@@ -71,6 +81,11 @@ public final class ModConfig {
             @Override
             public boolean deathPlaceChests() {
                 return ModConfig.deathPlaceChests();
+            }
+
+            @Override
+            public boolean giveHandbookOnFirstJoin() {
+                return ModConfig.giveHandbookOnFirstJoin();
             }
         });
     }
@@ -94,5 +109,9 @@ public final class ModConfig {
 
     public static boolean deathPlaceChests() {
         return DEATH_PLACE_CHESTS.getAsBoolean();
+    }
+
+    public static boolean giveHandbookOnFirstJoin() {
+        return GIVE_HANDBOOK_ON_FIRST_JOIN.getAsBoolean();
     }
 }

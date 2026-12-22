@@ -1,6 +1,7 @@
 package com.wjsams.portablemegachest.fabric;
 
 import com.wjsams.portablemegachest.Constants;
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
 import com.wjsams.portablemegachest.component.MegaChestMap;
@@ -31,6 +32,7 @@ import com.wjsams.portablemegachest.furnace.MegaFurnaceMenu;
 import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
 import com.wjsams.portablemegachest.furnace.SmeltingFilterItem;
 import com.wjsams.portablemegachest.furnace.SmeltingFilterMenu;
+import com.wjsams.portablemegachest.guide.MegaHandbookItem;
 import com.wjsams.portablemegachest.util.MegaItemProtection;
 
 import io.netty.buffer.ByteBuf;
@@ -90,6 +92,7 @@ public final class ModRegistries {
     public static PortableMegaWrenchItem MEGA_WRENCH_ITEM;
     public static MegaFurnaceItem MEGA_FURNACE_ITEM;
     public static SmeltingFilterItem SMELTING_FILTER_ITEM;
+    public static MegaHandbookItem MEGA_HANDBOOK;
 
     // --- Block Entities ---
     public static BlockEntityType<MegaChestBlockEntity> MEGA_CHEST_BE;
@@ -292,6 +295,17 @@ public final class ModRegistries {
                 .stacksTo(16), () -> SMELTING_FILTER, () -> SMELTING_FILTER_MENU);
         Registry.register(BuiltInRegistries.ITEM, id, SMELTING_FILTER_ITEM);
 
+        id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_handbook");
+        itemKey = ResourceKey.create(Registries.ITEM, id);
+        MEGA_HANDBOOK = new MegaHandbookItem(new Item.Properties()
+                .setId(itemKey)
+                .stacksTo(1));
+        Registry.register(BuiltInRegistries.ITEM, id, MEGA_HANDBOOK);
+
+        // Advancement triggers
+        ModTriggers.ALL.forEach((name, trigger) -> Registry.register(BuiltInRegistries.TRIGGER_TYPES,
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, name), trigger));
+
         // Block Entities
         id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_chest");
         MEGA_CHEST_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
@@ -335,6 +349,7 @@ public final class ModRegistries {
                 .title(Component.translatable("itemGroup.portablemegachest"))
                 .icon(() -> MEGA_CHEST_ITEM.getDefaultInstance())
                 .displayItems((params, output) -> {
+                    output.accept(MEGA_HANDBOOK.getDefaultInstance());
                     output.accept(MEGA_CHEST_COMPASS.getDefaultInstance());
                     output.accept(MEGA_CHEST_MAP_ITEM.getDefaultInstance());
                     for (MegaChestTier tier : MegaChestTier.values()) {

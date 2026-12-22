@@ -1,5 +1,6 @@
 package com.wjsams.portablemegachest.fabric.network;
 
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.menu.MegaLockMenu;
@@ -46,6 +47,9 @@ public final class ModNetworking {
             context.server().execute(() -> {
                 if (context.player().containerMenu instanceof MegaLockMenu menu) {
                     menu.lockChest(packet.code());
+                    if (!packet.code().isBlank()) {
+                        ModTriggers.LOCK_STORAGE.trigger(context.player());
+                    }
                 }
             });
         });

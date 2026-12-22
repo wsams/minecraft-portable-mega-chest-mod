@@ -1,0 +1,126 @@
+{
+  "parent": "portablemegachest:main/netherite_chest",
+  "criteria": {
+    "mega_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_chest"
+          }
+        ]
+      }
+    },
+    "mega_ender_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_ender_chest"
+          }
+        ]
+      }
+    },
+    "mega_shulker_box": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_shulker_box"
+          }
+        ]
+      }
+    },
+    "mega_furnace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_furnace"
+          }
+        ]
+      }
+    },
+    "mega_wrench": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_wrench"
+          }
+        ]
+      }
+    },
+    "mega_chest_compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_chest_compass"
+          }
+        ]
+      }
+    },
+    "mega_chest_map": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_chest_map"
+          }
+        ]
+      }
+    },
+    "smelting_filter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:smelting_filter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_shulker_box"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.collector.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.collector.description"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "mega_chest"
+    ],
+    [
+      "mega_ender_chest"
+    ],
+    [
+      "mega_shulker_box"
+    ],
+    [
+      "mega_furnace"
+    ],
+    [
+      "mega_wrench"
+    ],
+    [
+      "mega_chest_compass"
+    ],
+    [
+      "mega_chest_map"
+    ],
+    [
+      "smelting_filter"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

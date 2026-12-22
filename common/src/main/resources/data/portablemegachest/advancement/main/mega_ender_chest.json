@@ -1,0 +1,31 @@
+{
+  "parent": "portablemegachest:main/mega_chest",
+  "criteria": {
+    "mega_ender_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_ender_chest"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_ender_chest"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.mega_ender_chest.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.mega_ender_chest.description"
+    }
+  },
+  "requirements": [
+    [
+      "mega_ender_chest"
+    ]
+  ]
+}

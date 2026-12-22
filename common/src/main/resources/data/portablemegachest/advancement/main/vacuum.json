@@ -1,0 +1,29 @@
+{
+  "parent": "portablemegachest:main/mega_shulker_box",
+  "criteria": {
+    "vacuum": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": [
+          "portablemegachest:mega_shulker_box_vacuum"
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:popped_chorus_fruit"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.vacuum.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.vacuum.description"
+    }
+  },
+  "requirements": [
+    [
+      "vacuum"
+    ]
+  ]
+}

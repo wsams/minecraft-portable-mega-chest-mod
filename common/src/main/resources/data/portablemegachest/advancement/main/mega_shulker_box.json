@@ -1,0 +1,31 @@
+{
+  "parent": "portablemegachest:main/mega_ender_chest",
+  "criteria": {
+    "mega_shulker_box": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_shulker_box"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_shulker_box"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.mega_shulker_box.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.mega_shulker_box.description"
+    }
+  },
+  "requirements": [
+    [
+      "mega_shulker_box"
+    ]
+  ]
+}

@@ -26,6 +26,10 @@ public final class MegaChestConfig {
         return ACCESS.deathPlaceChests();
     }
 
+    public static boolean giveHandbookOnFirstJoin() {
+        return ACCESS.giveHandbookOnFirstJoin();
+    }
+
     public interface Access {
         Access DEFAULTS = new Access() {
             @Override
@@ -49,5 +53,9 @@ public final class MegaChestConfig {
         int maxNetworkSize();
 
         boolean deathPlaceChests();
+
+        default boolean giveHandbookOnFirstJoin() {
+            return true;
+        }
     }
 }

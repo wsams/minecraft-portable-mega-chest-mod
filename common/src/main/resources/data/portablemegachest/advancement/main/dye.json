@@ -1,0 +1,33 @@
+{
+  "parent": "portablemegachest:main/mega_chest",
+  "criteria": {
+    "dyed": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": [
+          "portablemegachest:mega_chest_dye",
+          "portablemegachest:mega_ender_chest_dye",
+          "portablemegachest:mega_shulker_box_dye",
+          "portablemegachest:mega_shulker_box_trim_dye",
+          "portablemegachest:mega_furnace_dye"
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:red_dye"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.dye.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.dye.description"
+    }
+  },
+  "requirements": [
+    [
+      "dyed"
+    ]
+  ]
+}

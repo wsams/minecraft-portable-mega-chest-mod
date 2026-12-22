@@ -1,0 +1,28 @@
+{
+  "parent": "portablemegachest:main/console",
+  "criteria": {
+    "packed": {
+      "trigger": "portablemegachest:pack_network"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_wrench"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.wrench.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.wrench.description"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "packed"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}
