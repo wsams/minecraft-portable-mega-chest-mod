@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.21.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.20.0+26.3...v1.21.0+26.3) (2026-12-22)
+
+
+### Features
+
+* add Portable Mega Handbook and advancements ([5b57554](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/5b575545a577b6cc33a674de92fc2c35e50a9fc1))
+
 # [1.20.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.19.0+26.3...v1.20.0+26.3) (2026-12-21)
 
 
