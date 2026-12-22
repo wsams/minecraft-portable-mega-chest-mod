@@ -1,0 +1,31 @@
+{
+  "parent": "portablemegachest:main/mega_furnace",
+  "criteria": {
+    "smelting_filter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:smelting_filter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:smelting_filter"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.smelting_filter.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.smelting_filter.description"
+    }
+  },
+  "requirements": [
+    [
+      "smelting_filter"
+    ]
+  ]
+}

@@ -13,6 +13,8 @@ import com.wjsams.portablemegachest.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
 import com.wjsams.portablemegachest.furnace.client.SmeltingFilterScreen;
+import com.wjsams.portablemegachest.guide.MegaHandbookItem;
+import com.wjsams.portablemegachest.guide.client.MegaHandbookScreen;
 
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -36,6 +38,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 public class ClientModEvents {
     public ClientModEvents(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        MegaHandbookItem.setClientOpener(MegaHandbookScreen::open);
     }
 
     @SubscribeEvent

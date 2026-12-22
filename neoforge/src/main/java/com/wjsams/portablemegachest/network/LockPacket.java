@@ -1,6 +1,7 @@
 package com.wjsams.portablemegachest.network;
 
 import com.wjsams.portablemegachest.PortableMegaChestMod;
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.menu.MegaLockMenu;
 
 import net.minecraft.network.FriendlyByteBuf;
@@ -8,6 +9,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -31,6 +33,9 @@ public record LockPacket(String code) implements CustomPacketPayload {
             Player player = context.player();
             if (player.containerMenu instanceof MegaLockMenu menu) {
                 menu.lockChest(packet.code());
+                if (!packet.code().isBlank() && player instanceof ServerPlayer serverPlayer) {
+                    ModTriggers.LOCK_STORAGE.trigger(serverPlayer);
+                }
             }
         });
     }

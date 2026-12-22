@@ -1,0 +1,29 @@
+{
+  "parent": "portablemegachest:main/mega_shulker_box",
+  "criteria": {
+    "nesting": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipes": [
+          "portablemegachest:mega_shulker_box_nesting"
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.nesting.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.nesting.description"
+    }
+  },
+  "requirements": [
+    [
+      "nesting"
+    ]
+  ]
+}

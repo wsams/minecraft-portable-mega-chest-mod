@@ -7,8 +7,10 @@ import com.wjsams.portablemegachest.fabric.event.MegaChestDeathEvents;
 import com.wjsams.portablemegachest.fabric.network.ModNetworking;
 import com.wjsams.portablemegachest.fabric.recipe.ModRecipes;
 import com.wjsams.portablemegachest.fabric.storage.MegaEnderInventories;
+import com.wjsams.portablemegachest.guide.HandbookGift;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +25,8 @@ public class PortableMegaChestFabric implements ModInitializer {
         ModNetworking.registerServer();
         CraftingTableConsoleEvents.register();
         MegaChestDeathEvents.register();
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                HandbookGift.onJoin(handler.getPlayer(), ModRegistries.MEGA_HANDBOOK));
         registerItemStorage();
         Constants.LOG.info("Portable Mega Chest (Fabric) loaded");
     }

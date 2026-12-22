@@ -167,6 +167,37 @@ Craft a Mega Chest or Mega Ender Chest with any **dye** (same idea as leather ar
   <img src="branding/recipe-dye-map.png" alt="Crafting recipe to dye a Mega Chest: place the Mega Chest in the crafting grid with any dye beside it. The output is the same chest with dyed metal trim." width="358" />
 </p>
 
+## Portable Mega Handbook
+
+An in-game guide that explains how to build and use everything in the mod. You get one the first time you join a world. Lost it? Craft another from a **book** and a **chest** (shapeless).
+
+- **Read** — right-click to open it like a written book. The contents page links to each chapter.
+- **Live numbers** — capacity, network size, furnace lanes, and wrench limits match your server's config.
+- **Config** — `giveHandbookOnFirstJoin` (default `true`) turns off the first-join gift. The recipe still works.
+
+## Advancements
+
+The **Portable Mega Chest** tab in Advancements tracks your progress through the mod:
+
+| Advancement | How to get it |
+|-------------|---------------|
+| Bigger on the Inside | Get a Mega Chest |
+| Netherite Hoard | Get a Netherite Mega Chest |
+| Fresh Coat | Dye a Mega block |
+| Safe Keeping | Lock Mega storage with a passcode |
+| Network Effect | Open a storage console from a crafting table |
+| Pack It Up | Pack a storage network into a Portable Mega Wrench |
+| Hot Stuff | Get a Portable Mega Furnace |
+| Picky Smelter | Get a Smelting Filter |
+| X Marks the Chest | Bind a Mega Chest Compass or Map |
+| Pocket Dimension | Get a Mega Ender Chest |
+| Hold Everything | Get a Mega Shulker Box |
+| Suction | Add the Vacuum upgrade to a Mega Shulker Box |
+| Chestception | Add the Nesting upgrade to a Mega Shulker Box |
+| Mega Collector | Own every Mega block, the wrench, the filter, and both trackers |
+
+There is also one hidden advancement to discover.
+
 ## How to use
 
 - **Open** — right-click the placed chest. Mega Shulker Boxes also open from the **selected hotbar** (right-click air, or a block without sneaking). Sneak + use a Mega Shulker on a block to place it.
@@ -358,6 +389,9 @@ All tiers and woods share one item id per block. Set tiers and woods with `minec
 # Trackers
 /give @s portablemegachest:mega_chest_compass
 /give @s portablemegachest:mega_chest_map
+
+# Portable Mega Handbook
+/give @s portablemegachest:mega_handbook
 ```
 
 **`tier`:** `copper`, `iron`, `gold`, `emerald`, `diamond`, `netherite`  
@@ -405,7 +439,7 @@ Size depends on the metal tier (each “chest” = 27 slots). Defaults:
 | Diamond | 2160 | 80 |
 | Netherite | 3510 | 130 |
 
-Servers and single-player can change each tier in the synced config (`copperSlots`, `ironSlots`, …, range 27–5400). New chests use the current value for their tier; already-placed chests keep the size they were created with. Network size is `maxNetworkSize` (default 32). Death placement is `deathPlaceChests` (default true).
+Servers and single-player can change each tier in the synced config (`copperSlots`, `ironSlots`, …, range 27–5400). New chests use the current value for their tier; already-placed chests keep the size they were created with. Network size is `maxNetworkSize` (default 32). Death placement is `deathPlaceChests` (default true). The first-join Handbook gift is `giveHandbookOnFirstJoin` (default true).
 
 ## License
 

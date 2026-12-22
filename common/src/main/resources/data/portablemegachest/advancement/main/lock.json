@@ -1,0 +1,24 @@
+{
+  "parent": "portablemegachest:main/mega_chest",
+  "criteria": {
+    "locked": {
+      "trigger": "portablemegachest:lock_storage"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:name_tag"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.lock.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.lock.description"
+    }
+  },
+  "requirements": [
+    [
+      "locked"
+    ]
+  ]
+}

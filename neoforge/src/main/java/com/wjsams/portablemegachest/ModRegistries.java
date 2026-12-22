@@ -1,6 +1,7 @@
 package com.wjsams.portablemegachest;
 
 import java.util.function.Supplier;
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.block.MegaChestBlock;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
@@ -23,6 +24,7 @@ import com.wjsams.portablemegachest.furnace.MegaFurnaceMenu;
 import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
 import com.wjsams.portablemegachest.furnace.SmeltingFilterItem;
 import com.wjsams.portablemegachest.furnace.SmeltingFilterMenu;
+import com.wjsams.portablemegachest.guide.MegaHandbookItem;
 import com.wjsams.portablemegachest.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.item.MegaChestCompassItem;
 import com.wjsams.portablemegachest.item.MegaChestItem;
@@ -34,6 +36,7 @@ import com.wjsams.portablemegachest.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.recipe.ModRecipes;
 import com.wjsams.portablemegachest.util.MegaItemProtection;
 
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -70,6 +73,12 @@ public final class ModRegistries {
             DeferredRegister.create(Registries.MENU, PortableMegaChestMod.MOD_ID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, PortableMegaChestMod.MOD_ID);
+    public static final DeferredRegister<CriterionTrigger<?>> TRIGGERS =
+            DeferredRegister.create(Registries.TRIGGER_TYPE, PortableMegaChestMod.MOD_ID);
+
+    static {
+        ModTriggers.ALL.forEach((name, trigger) -> TRIGGERS.register(name, () -> trigger));
+    }
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<MegaContents>> MEGA_CONTENTS =
             DATA_COMPONENTS.registerComponentType("mega_contents", builder -> builder
@@ -230,6 +239,11 @@ public final class ModRegistries {
             props -> props.stacksTo(1)
                     .component(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY));
 
+    public static final DeferredItem<MegaHandbookItem> MEGA_HANDBOOK = ITEMS.registerItem(
+            "mega_handbook",
+            MegaHandbookItem::new,
+            props -> props.stacksTo(1));
+
     public static final Supplier<BlockEntityType<MegaChestBlockEntity>> MEGA_CHEST_BE =
             BLOCK_ENTITY_TYPES.register("mega_chest",
                     () -> new BlockEntityType<>(MegaChestBlockEntity::new, MEGA_CHEST.get()));
@@ -263,6 +277,7 @@ public final class ModRegistries {
                     .title(Component.translatable("itemGroup.portablemegachest"))
                     .icon(() -> MEGA_CHEST_ITEM.get().getDefaultInstance())
                     .displayItems((params, output) -> {
+                        output.accept(MEGA_HANDBOOK.get().getDefaultInstance());
                         output.accept(MEGA_CHEST_COMPASS.get().getDefaultInstance());
                         output.accept(MEGA_CHEST_MAP_ITEM.get().getDefaultInstance());
                         for (MegaChestTier tier : MegaChestTier.values()) {
@@ -334,6 +349,7 @@ public final class ModRegistries {
         BLOCK_ENTITY_TYPES.register(bus);
         MENUS.register(bus);
         CREATIVE_TABS.register(bus);
+        TRIGGERS.register(bus);
         ModRecipes.register(bus);
     }
 }

@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.PortableMegaChestMod;
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.config.ModConfig;
 import com.wjsams.portablemegachest.item.MegaChestMapItem;
 import com.wjsams.portablemegachest.util.MegaChestPlacement;
@@ -214,6 +215,7 @@ public final class MegaChestDeathEvents {
         }
         serverPlayer.sendSystemMessage(Component.translatable(
                 "message.portablemegachest.death.maps_restored", maps.size()));
+        ModTriggers.DEATH_RECOVERY.trigger(serverPlayer);
     }
 
     private static void spawnItem(ServerLevel level, double x, double y, double z, ItemStack stack) {

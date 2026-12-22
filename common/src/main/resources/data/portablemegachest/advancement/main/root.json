@@ -1,0 +1,121 @@
+{
+  "criteria": {
+    "handbook": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_handbook"
+          }
+        ]
+      }
+    },
+    "mega_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_chest"
+          }
+        ]
+      }
+    },
+    "mega_ender_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_ender_chest"
+          }
+        ]
+      }
+    },
+    "mega_shulker_box": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_shulker_box"
+          }
+        ]
+      }
+    },
+    "mega_furnace": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_furnace"
+          }
+        ]
+      }
+    },
+    "mega_wrench": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_wrench"
+          }
+        ]
+      }
+    },
+    "mega_chest_compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_chest_compass"
+          }
+        ]
+      }
+    },
+    "mega_chest_map": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_chest_map"
+          }
+        ]
+      }
+    },
+    "smelting_filter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:smelting_filter"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_handbook"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.root.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.root.description"
+    },
+    "background": "minecraft:block/oak_planks",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [
+    [
+      "handbook",
+      "mega_chest",
+      "mega_ender_chest",
+      "mega_shulker_box",
+      "mega_furnace",
+      "mega_wrench",
+      "mega_chest_compass",
+      "mega_chest_map",
+      "smelting_filter"
+    ]
+  ]
+}

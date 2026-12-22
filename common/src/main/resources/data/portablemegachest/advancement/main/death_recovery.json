@@ -1,0 +1,25 @@
+{
+  "parent": "portablemegachest:main/root",
+  "criteria": {
+    "recovered": {
+      "trigger": "portablemegachest:death_recovery"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_chest_map"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.death_recovery.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.death_recovery.description"
+    },
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "recovered"
+    ]
+  ]
+}

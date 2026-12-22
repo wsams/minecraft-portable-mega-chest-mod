@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import com.wjsams.portablemegachest.ModRegistries;
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -106,6 +107,7 @@ public class MegaChestCompassItem extends Item {
         level.playSound(null, pos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendOverlayMessage(Component.translatable("message.portablemegachest.compass.bound"));
+            ModTriggers.BIND_LOCATOR.trigger(serverPlayer);
         }
         return InteractionResult.SUCCESS;
     }

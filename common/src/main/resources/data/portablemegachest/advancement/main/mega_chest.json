@@ -1,0 +1,31 @@
+{
+  "parent": "portablemegachest:main/root",
+  "criteria": {
+    "mega_chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "portablemegachest:mega_chest"
+          }
+        ]
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_chest"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.mega_chest.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.mega_chest.description"
+    }
+  },
+  "requirements": [
+    [
+      "mega_chest"
+    ]
+  ]
+}

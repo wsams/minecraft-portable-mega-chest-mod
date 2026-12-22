@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.wjsams.portablemegachest.Constants;
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.config.MegaChestConfig;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.item.MegaChestMapItem;
@@ -188,5 +189,6 @@ public final class MegaChestDeathEvents {
         }
         player.sendSystemMessage(Component.translatable(
                 "message.portablemegachest.death.maps_restored", maps.size()));
+        ModTriggers.DEATH_RECOVERY.trigger(player);
     }
 }

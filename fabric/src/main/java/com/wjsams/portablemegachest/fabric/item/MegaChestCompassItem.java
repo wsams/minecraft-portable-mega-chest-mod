@@ -3,6 +3,7 @@ package com.wjsams.portablemegachest.fabric.item;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 
 import net.minecraft.ChatFormatting;
@@ -94,6 +95,7 @@ public class MegaChestCompassItem extends Item {
         level.playSound(null, pos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
         if (player instanceof ServerPlayer sp) {
             sp.sendOverlayMessage(Component.translatable("message.portablemegachest.compass.bound"));
+            ModTriggers.BIND_LOCATOR.trigger(sp);
         }
         return InteractionResult.SUCCESS;
     }

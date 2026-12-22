@@ -17,6 +17,8 @@ import com.wjsams.portablemegachest.fabric.menu.MegaCraftingConsoleMenu;
 import com.wjsams.portablemegachest.fabric.network.ConsoleStockPacket;
 import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
 import com.wjsams.portablemegachest.furnace.client.SmeltingFilterScreen;
+import com.wjsams.portablemegachest.guide.MegaHandbookItem;
+import com.wjsams.portablemegachest.guide.client.MegaHandbookScreen;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -38,6 +40,8 @@ public class PortableMegaChestFabricClient implements ClientModInitializer {
         MenuScreens.register(ModRegistries.MEGA_CRAFTING_CONSOLE, MegaCraftingConsoleScreen::new);
         MenuScreens.register(ModRegistries.MEGA_FURNACE_MENU, FabricMegaFurnaceScreen::new);
         MenuScreens.register(ModRegistries.SMELTING_FILTER_MENU, SmeltingFilterScreen::new);
+
+        MegaHandbookItem.setClientOpener(MegaHandbookScreen::open);
 
         registerBlockColors();
         registerItemTintSources();

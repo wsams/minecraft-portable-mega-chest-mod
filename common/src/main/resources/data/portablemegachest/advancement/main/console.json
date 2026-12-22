@@ -1,0 +1,24 @@
+{
+  "parent": "portablemegachest:main/mega_chest",
+  "criteria": {
+    "opened": {
+      "trigger": "portablemegachest:open_console"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:crafting_table"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.console.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.console.description"
+    }
+  },
+  "requirements": [
+    [
+      "opened"
+    ]
+  ]
+}

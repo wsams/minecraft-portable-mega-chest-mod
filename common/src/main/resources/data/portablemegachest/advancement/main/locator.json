@@ -1,0 +1,24 @@
+{
+  "parent": "portablemegachest:main/mega_chest",
+  "criteria": {
+    "bound": {
+      "trigger": "portablemegachest:bind_locator"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "portablemegachest:mega_chest_compass"
+    },
+    "title": {
+      "translate": "advancements.portablemegachest.locator.title"
+    },
+    "description": {
+      "translate": "advancements.portablemegachest.locator.description"
+    }
+  },
+  "requirements": [
+    [
+      "bound"
+    ]
+  ]
+}

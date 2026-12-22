@@ -2,6 +2,7 @@ package com.wjsams.portablemegachest.fabric.item;
 
 import java.util.function.Consumer;
 
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.component.MegaChestMap;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 
@@ -120,6 +121,7 @@ public class MegaChestMapItem extends MapItem {
         level.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 1.0F, 1.0F);
         if (player instanceof ServerPlayer sp) {
             sp.sendOverlayMessage(Component.translatable("message.portablemegachest.map.bound"));
+            ModTriggers.BIND_LOCATOR.trigger(sp);
         }
         return InteractionResult.SUCCESS;
     }

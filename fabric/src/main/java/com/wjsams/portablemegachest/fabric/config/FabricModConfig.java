@@ -26,6 +26,11 @@ public final class FabricModConfig {
             public boolean deathPlaceChests() {
                 return true;
             }
+
+            @Override
+            public boolean giveHandbookOnFirstJoin() {
+                return true;
+            }
         });
     }
 }

@@ -2,6 +2,7 @@ package com.wjsams.portablemegachest.fabric.event;
 
 import java.util.List;
 
+import com.wjsams.portablemegachest.advancement.ModTriggers;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.blockentity.MegaEnderChestBlockEntity;
 import com.wjsams.portablemegachest.fabric.inventory.ContainerMegaInventory;
@@ -62,6 +63,7 @@ public final class CraftingTableConsoleEvents {
     }
 
     private static void openPmcConsole(ServerPlayer serverPlayer, Level level, BlockPos pos, MegaChestNetwork network) {
+        ModTriggers.OPEN_CONSOLE.trigger(serverPlayer);
         NetworkInventory storage = new NetworkInventory(network);
         var chests = network.chestPositions();
         MegaCraftingConsoleMenu.OpenData data = new MegaCraftingConsoleMenu.OpenData(
@@ -86,6 +88,7 @@ public final class CraftingTableConsoleEvents {
     }
 
     private static void openEnderConsole(ServerPlayer serverPlayer, ServerLevel level, BlockPos pos) {
+        ModTriggers.OPEN_CONSOLE.trigger(serverPlayer);
         SimpleContainer container = MegaEnderInventories.get(level).getContainer(serverPlayer.getUUID());
         MegaInventory inv = new ContainerMegaInventory(container);
         HandlerConsoleStorage storage = new HandlerConsoleStorage(
