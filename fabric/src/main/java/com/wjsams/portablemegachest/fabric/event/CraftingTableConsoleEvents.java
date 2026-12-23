@@ -38,8 +38,10 @@ public final class CraftingTableConsoleEvents {
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (world.isClientSide()) return InteractionResult.PASS;
             if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-            // Sneak + Portable Mega Wrench packs or places the network instead of opening the console.
-            if (player.isShiftKeyDown() && player.getItemInHand(hand).is(ModRegistries.MEGA_WRENCH_ITEM)) {
+            // Like vanilla, sneaking with anything in hand skips the block's own use so the held item
+            // can be placed against the table (Mega Chests, hoppers) or used on it (Mega Wrench packing).
+            if (player.isSecondaryUseActive()
+                    && (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty())) {
                 return InteractionResult.PASS;
             }
             BlockPos pos = hitResult.getBlockPos();

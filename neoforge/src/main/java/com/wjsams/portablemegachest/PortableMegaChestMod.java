@@ -10,8 +10,10 @@ import com.wjsams.portablemegachest.blockentity.MegaFurnaceBlockEntity;
 import com.wjsams.portablemegachest.blockentity.MegaShulkerBoxBlockEntity;
 import com.wjsams.portablemegachest.config.ModConfig;
 import com.wjsams.portablemegachest.gametest.ModGameTests;
+import com.wjsams.portablemegachest.network.NetworkInputHandler;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -82,6 +84,13 @@ public class PortableMegaChestMod {
                     return null;
                 },
                 ModRegistries.MEGA_SHULKER_BOX.get()
+        );
+
+        // Hoppers / pipes pointed at a networked crafting table fill the whole network (insert only).
+        event.registerBlock(
+                Capabilities.Item.BLOCK,
+                (level, pos, state, be, side) -> NetworkInputHandler.forTable(level, pos, side),
+                Blocks.CRAFTING_TABLE
         );
 
         // Sided like a vanilla furnace: top = lane inputs, sides = fuel, bottom = output.

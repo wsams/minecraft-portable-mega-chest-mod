@@ -136,7 +136,7 @@
   "book.portablemegachest.handbook.chests.4": "Creepers, TNT, withers, pistons, fire and lava can't harm it, and the item can't burn or be blown up.\n\nMega storage can't go inside a Mega Chest.",
   "book.portablemegachest.handbook.upgrading.1": "Jump any Mega item to a higher metal:\n\n- M -\nM I M\n- M -\nI = Mega item\nM = higher metal\n\nKeeps items, wood, lock, dye & mods.",
   "book.portablemegachest.handbook.coloring.1": "Craft a Mega Chest, Ender Chest or Furnace with a dye to color its trim. Items stay inside.\n\nMega Shulker Box: one dye colors the shell, four around it color the trim.",
-  "book.portablemegachest.handbook.using.1": "Mouse wheel scrolls, the box searches, and Sort merges stacks.\n\nThe top row shows slots used.\n\nHoppers use one chest, not the network.",
+  "book.portablemegachest.handbook.using.1": "Mouse wheel scrolls, the box searches, and Sort merges stacks.\n\nThe top row shows slots used.\n\nHoppers into a table fill the network.",
   "book.portablemegachest.handbook.locks.1": "Type a code in the Code box at the bottom of the GUI and click Lock.\n\nTo open it again, right-click with a name tag renamed to the code. The tag isn't used up.",
   "book.portablemegachest.handbook.locks.2": "Click Lock inside to re-lock. Clear removes the code.\n\nLocked storage blocks hoppers and acts as a wall in networks. The lock stays on when picked up.",
   "book.portablemegachest.handbook.networks.1": "Unlocked Mega Chests and Shulker Boxes that touch, directly or through crafting tables, form a network.\n\nRight-click a touching crafting table to open the console.",

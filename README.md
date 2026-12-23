@@ -217,7 +217,7 @@ There is also one hidden advancement to discover.
 - **Search** — type in the search box to filter slots.
 - **Sort** — use the Sort button in the GUI (also merges identical stacks up to normal stack limits).
 - **Fill meter** — top row shows occupied slots / capacity (compact, e.g. `150/2.7k`).
-- **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only, not the whole network), unless the chest is locked.
+- **Hoppers** — hoppers can insert and extract as with a normal chest (that chest only), unless the chest is locked. To fill a whole network, point the hopper at its crafting table instead.
 - **Sounds** — Mega Chests open/close like a normal chest; Mega Ender Chests use ender-chest sounds and portal particles; Mega Shulker Boxes use shulker-box sounds.
 - **Animated lids** — placed Mega Chests and Mega Ender Chests swing their lid open like a vanilla chest while someone has them open; placed Mega Shulker Boxes lift and twist their lid like a vanilla shulker box. Dyes, metal tiers, and wood types show on the lid too.
 
@@ -301,9 +301,10 @@ If you die while carrying Mega Chests, Mega Ender Chests, or Mega Shulker Boxes 
 
 Mega Chests of any tier or wood link into a **storage network** when they share a **face-adjacent** path (north/south/east/west/up/down — not diagonals) of **unlocked** Mega Chests and/or **crafting tables** as bridges. A locked Mega Chest cuts the path.
 
-- **Open a Mega Chest** — that chest’s inventory only (local GUI, hoppers stay local too).
+- **Open a Mega Chest** — that chest’s inventory only (local GUI; a hopper pointed at a chest fills just that chest).
 - **Open a crafting table** that touches the network — opens the **console**: a sorted virtual view of every unlocked member chest, plus a normal 3×3 craft grid and your inventory. The recipe book button on the crafting panel opens the book to the left, the same way a vanilla crafting table does.
 - **Insert via the console** — deposits into the pooled network in fill order (stable chest position order). Items do not travel through intermediate chests.
+- **Hoppers into the network** — point a hopper (or pipe) at a crafting table on the network and it fills the whole network: matching stacks top up first, then each chest overflows into the next. It's input only, so a hopper under the table can't drain the network. To place a hopper or chest against a networked crafting table, sneak while placing it.
 - **Craft / recipe book** — the book counts your inventory and the whole network. Placing a recipe pulls from your inventory first, then from the network.
 - **Cap** — default **32** Mega Chests per network (config `maxNetworkSize`, range 1–64). Crafting tables do not count toward the cap.
 - Vanilla crafting tables with **no** path to a Mega Chest stay vanilla — unless a Mega Ender Chest is face-adjacent, in which case the table opens your mega-ender console instead.
