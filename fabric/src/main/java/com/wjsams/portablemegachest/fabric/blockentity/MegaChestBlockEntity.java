@@ -10,6 +10,7 @@ import com.wjsams.portablemegachest.block.MegaLidAnimation;
 import com.wjsams.portablemegachest.block.MegaLidHost;
 import com.wjsams.portablemegachest.block.MegaLidTracker;
 import com.wjsams.portablemegachest.fabric.inventory.ContainerMegaInventory;
+import com.wjsams.portablemegachest.fabric.inventory.MegaContainerSerialization;
 import com.wjsams.portablemegachest.fabric.item.MegaChestItem;
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.inventory.MegaInventory;
@@ -26,7 +27,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -254,7 +254,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, M
         output.putInt("Color", dyeColor);
         output.putString("Passcode", passcode);
         output.putBoolean("Locked", locked);
-        ContainerHelper.saveAllItems(output, inventory.getItems());
+        MegaContainerSerialization.saveAllItems(output, inventory.getItems());
     }
 
     @Override
@@ -266,7 +266,7 @@ public class MegaChestBlockEntity extends BlockEntity implements MenuProvider, M
         passcode = MegaLock.normalize(input.getStringOr("Passcode", ""));
         locked = input.getBooleanOr("Locked", false) && !passcode.isEmpty();
         NonNullList<ItemStack> items = inventory.getItems();
-        ContainerHelper.loadAllItems(input, items);
+        MegaContainerSerialization.loadAllItems(input, items);
     }
 
     @Override
