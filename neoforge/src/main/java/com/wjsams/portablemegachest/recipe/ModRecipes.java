@@ -22,6 +22,9 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<MegaShulkerTrimDyeRecipe>> MEGA_SHULKER_TRIM_DYE =
             SERIALIZERS.register("mega_shulker_trim_dye", () -> MegaShulkerTrimDyeRecipe.SERIALIZER);
 
+    public static final Supplier<RecipeSerializer<MegaTierUpgradeRecipe>> MEGA_TIER_UPGRADE =
+            SERIALIZERS.register("mega_tier_upgrade", () -> MegaTierUpgradeRecipe.SERIALIZER);
+
     private ModRecipes() {}
 
     public static void register(IEventBus bus) {

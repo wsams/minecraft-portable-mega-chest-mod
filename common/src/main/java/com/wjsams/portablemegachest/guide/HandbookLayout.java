@@ -19,6 +19,7 @@ public final class HandbookLayout {
 
     public static final List<Chapter> CHAPTERS = List.of(
             new Chapter("chests", 4),
+            new Chapter("upgrading", 1),
             new Chapter("coloring", 1),
             new Chapter("using", 1),
             new Chapter("locks", 2),

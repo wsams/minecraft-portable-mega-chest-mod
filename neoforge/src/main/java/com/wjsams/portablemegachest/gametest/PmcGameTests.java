@@ -1,5 +1,7 @@
 package com.wjsams.portablemegachest.gametest;
 
+import java.util.List;
+
 import com.wjsams.portablemegachest.ModRegistries;
 import com.wjsams.portablemegachest.block.MegaChestTier;
 import com.wjsams.portablemegachest.block.MegaChestWood;
@@ -7,16 +9,22 @@ import com.wjsams.portablemegachest.blockentity.MegaChestBlockEntity;
 import com.wjsams.portablemegachest.component.MegaContents;
 import com.wjsams.portablemegachest.component.MegaLock;
 import com.wjsams.portablemegachest.config.ModConfig;
+import com.wjsams.portablemegachest.furnace.MegaFurnaceStates;
+import com.wjsams.portablemegachest.item.MegaChestItem;
+import com.wjsams.portablemegachest.item.PortableMegaWrenchItem;
 import com.wjsams.portablemegachest.menu.MegaChestMenu;
+import com.wjsams.portablemegachest.recipe.MegaTierUpgradeRecipe;
 import com.wjsams.portablemegachest.util.MegaPickup;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -182,6 +190,64 @@ final class PmcGameTests {
         helper.assertValueEqual(be.getInventory().size(), expected, "inventory size");
         helper.assertTrue(GameTestSupport.inventoryContains(be.getInventory(), new ItemStack(Items.DIRT, 5)),
                 "saved stack should survive the resize");
+        helper.succeed();
+    }
+
+    /** Spec recipes-dyeing.md: tier upgrade keeps wood/contents, grows capacity, rejects downgrade/same tier. */
+    static void tierUpgradeRecipe(GameTestHelper helper) {
+        ItemStack copperChest = GameTestSupport.megaChestStack(
+                MegaChestTier.COPPER, MegaChestWood.SPRUCE,
+                new MegaContents(ModConfig.slotsFor(MegaChestTier.COPPER),
+                        List.of(new MegaContents.SlotStack(0, new ItemStack(Items.EMERALD, 12)))),
+                null);
+        CraftingInput toDiamond = CraftingInput.of(3, 3, List.of(
+                ItemStack.EMPTY, new ItemStack(Items.DIAMOND), ItemStack.EMPTY,
+                new ItemStack(Items.DIAMOND), copperChest, new ItemStack(Items.DIAMOND),
+                ItemStack.EMPTY, new ItemStack(Items.DIAMOND), ItemStack.EMPTY));
+        MegaTierUpgradeRecipe recipe = MegaTierUpgradeRecipe.INSTANCE;
+        helper.assertTrue(recipe.matches(toDiamond, helper.getLevel()), "copper -> diamond should match");
+        ItemStack upgraded = recipe.assemble(toDiamond);
+        helper.assertValueEqual(MegaChestItem.tierFromStack(upgraded), MegaChestTier.DIAMOND, "upgraded tier");
+        helper.assertValueEqual(MegaChestItem.woodFromStack(upgraded), MegaChestWood.SPRUCE, "preserved wood");
+        MegaContents contents = upgraded.get(ModRegistries.MEGA_CONTENTS.get());
+        helper.assertTrue(contents != null, "contents preserved");
+        helper.assertValueEqual(contents.size(), ModConfig.slotsFor(MegaChestTier.DIAMOND), "grown capacity");
+        helper.assertValueEqual(contents.items().size(), 1, "item count");
+        helper.assertTrue(ItemStack.isSameItemSameComponents(contents.items().getFirst().stack(), new ItemStack(Items.EMERALD, 12)),
+                "stored item preserved");
+
+        // Same-tier and downgrade must not match.
+        CraftingInput sameTier = CraftingInput.of(3, 3, List.of(
+                ItemStack.EMPTY, new ItemStack(Items.DIAMOND), ItemStack.EMPTY,
+                new ItemStack(Items.DIAMOND), upgraded, new ItemStack(Items.DIAMOND),
+                ItemStack.EMPTY, new ItemStack(Items.DIAMOND), ItemStack.EMPTY));
+        helper.assertFalse(recipe.matches(sameTier, helper.getLevel()), "same tier must not match");
+        CraftingInput downgrade = CraftingInput.of(3, 3, List.of(
+                ItemStack.EMPTY, new ItemStack(Items.IRON_INGOT), ItemStack.EMPTY,
+                new ItemStack(Items.IRON_INGOT), upgraded, new ItemStack(Items.IRON_INGOT),
+                ItemStack.EMPTY, new ItemStack(Items.IRON_INGOT), ItemStack.EMPTY));
+        helper.assertFalse(recipe.matches(downgrade, helper.getLevel()), "downgrade must not match");
+
+        // Wrench and furnace upgrade too.
+        ItemStack ironWrench = ModRegistries.MEGA_WRENCH_ITEM.get().getDefaultInstance();
+        ironWrench.set(ModRegistries.MEGA_WRENCH_TIER.get(), MegaChestTier.IRON);
+        CraftingInput wrenchToNetherite = CraftingInput.of(3, 3, List.of(
+                ItemStack.EMPTY, new ItemStack(Items.NETHERITE_INGOT), ItemStack.EMPTY,
+                new ItemStack(Items.NETHERITE_INGOT), ironWrench, new ItemStack(Items.NETHERITE_INGOT),
+                ItemStack.EMPTY, new ItemStack(Items.NETHERITE_INGOT), ItemStack.EMPTY));
+        helper.assertTrue(recipe.matches(wrenchToNetherite, helper.getLevel()), "wrench iron -> netherite");
+        helper.assertValueEqual(PortableMegaWrenchItem.tierFromStack(recipe.assemble(wrenchToNetherite)),
+                MegaChestTier.NETHERITE, "upgraded wrench tier");
+
+        ItemStack copperFurnace = ModRegistries.MEGA_FURNACE_ITEM.get().getDefaultInstance();
+        copperFurnace.set(DataComponents.BLOCK_STATE, MegaFurnaceStates.stateFor(MegaChestTier.COPPER));
+        CraftingInput furnaceToGold = CraftingInput.of(3, 3, List.of(
+                ItemStack.EMPTY, new ItemStack(Items.GOLD_INGOT), ItemStack.EMPTY,
+                new ItemStack(Items.GOLD_INGOT), copperFurnace, new ItemStack(Items.GOLD_INGOT),
+                ItemStack.EMPTY, new ItemStack(Items.GOLD_INGOT), ItemStack.EMPTY));
+        helper.assertTrue(recipe.matches(furnaceToGold, helper.getLevel()), "furnace copper -> gold");
+        helper.assertValueEqual(MegaFurnaceStates.tierFromStack(recipe.assemble(furnaceToGold)),
+                MegaChestTier.GOLD, "upgraded furnace tier");
         helper.succeed();
     }
 }

@@ -75,7 +75,7 @@ public class MegaShulkerBoxRecipe extends CustomRecipe {
         }
         MegaChestTier tier = null;
         for (int slot : metalSlots) {
-            MegaChestTier found = tierFromMetal(input.getItem(slot));
+            MegaChestTier found = MegaChestTier.fromIngredient(input.getItem(slot));
             if (found == null) {
                 return null;
             }
@@ -96,28 +96,6 @@ public class MegaShulkerBoxRecipe extends CustomRecipe {
             }
         }
         return new Match(tier, color);
-    }
-
-    private static @Nullable MegaChestTier tierFromMetal(ItemStack stack) {
-        if (stack.is(Items.COPPER_INGOT)) {
-            return MegaChestTier.COPPER;
-        }
-        if (stack.is(Items.IRON_INGOT)) {
-            return MegaChestTier.IRON;
-        }
-        if (stack.is(Items.GOLD_INGOT)) {
-            return MegaChestTier.GOLD;
-        }
-        if (stack.is(Items.EMERALD)) {
-            return MegaChestTier.EMERALD;
-        }
-        if (stack.is(Items.DIAMOND)) {
-            return MegaChestTier.DIAMOND;
-        }
-        if (stack.is(Items.NETHERITE_INGOT)) {
-            return MegaChestTier.NETHERITE;
-        }
-        return null;
     }
 
     @Override

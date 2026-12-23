@@ -13,6 +13,7 @@ public final class ModRecipes {
     public static RecipeSerializer<MegaShulkerBoxRecipe> MEGA_SHULKER_BOX;
     public static RecipeSerializer<MegaShulkerUpgradeRecipe> MEGA_SHULKER_UPGRADE;
     public static RecipeSerializer<MegaShulkerTrimDyeRecipe> MEGA_SHULKER_TRIM_DYE;
+    public static RecipeSerializer<MegaTierUpgradeRecipe> MEGA_TIER_UPGRADE;
 
     public static void register() {
         MEGA_SHULKER_BOX = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
@@ -24,5 +25,8 @@ public final class ModRecipes {
         MEGA_SHULKER_TRIM_DYE = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
                 Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_shulker_trim_dye"),
                 MegaShulkerTrimDyeRecipe.SERIALIZER);
+        MEGA_TIER_UPGRADE = Registry.register(BuiltInRegistries.RECIPE_SERIALIZER,
+                Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mega_tier_upgrade"),
+                MegaTierUpgradeRecipe.SERIALIZER);
     }
 }
