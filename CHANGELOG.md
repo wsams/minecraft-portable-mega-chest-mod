@@ -1,5 +1,17 @@
 # Changelog
 
+# [1.23.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.22.0+26.3...v1.23.0+26.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **fabric:** keep Mega storage slots past 255 when saving ([87a2b7f](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/87a2b7fd986d9c85aa404d867cb8cbc2427bc2ef))
+
+
+### Features
+
+* let hoppers fill a storage network through its crafting table ([dbc1a71](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/dbc1a7118f7bba2526062338654755e68b1f2121))
+
 # [1.22.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.21.0+26.3...v1.22.0+26.3) (2026-12-23)
 
 
