@@ -34,6 +34,7 @@ class DatapackRecipesTest {
                 "mega_chest_netherite_oak.json",
                 "mega_chest_dye.json",
                 "mega_furnace_dye.json",
+                "mega_tier_upgrade.json",
                 "smelting_filter.json",
         };
         for (String name : required) {

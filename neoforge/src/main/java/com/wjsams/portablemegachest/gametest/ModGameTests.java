@@ -46,6 +46,8 @@ public final class ModGameTests {
             fn("pmc_placed_capacity_matches_tier", PmcGameTests::placedCapacityMatchesTier);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMC_SETBLOCK_CAPACITY =
             fn("pmc_setblock_short_inventory_keeps_capacity", PmcGameTests::setblockShortInventoryKeepsCapacity);
+    public static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMC_TIER_UPGRADE_RECIPE =
+            fn("pmc_tier_upgrade_recipe", PmcGameTests::tierUpgradeRecipe);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> PMC_LID_VIEWERS =
             fn("pmc_lid_tracks_viewers", PmcGameTests::lidTracksViewers);
 

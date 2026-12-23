@@ -1,6 +1,9 @@
 package com.wjsams.portablemegachest.block;
 
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Metal tier for Mega Chest capacity and undyed trim color.
@@ -54,5 +57,28 @@ public enum MegaChestTier implements StringRepresentable {
 
     public String translationKey() {
         return "block.portablemegachest.mega_chest." + this.name;
+    }
+
+    /** Maps a tier metal/gem ingredient stack to its tier, or {@code null} if not a tier metal. */
+    public static @Nullable MegaChestTier fromIngredient(ItemStack stack) {
+        if (stack.is(Items.COPPER_INGOT)) {
+            return COPPER;
+        }
+        if (stack.is(Items.IRON_INGOT)) {
+            return IRON;
+        }
+        if (stack.is(Items.GOLD_INGOT)) {
+            return GOLD;
+        }
+        if (stack.is(Items.EMERALD)) {
+            return EMERALD;
+        }
+        if (stack.is(Items.DIAMOND)) {
+            return DIAMOND;
+        }
+        if (stack.is(Items.NETHERITE_INGOT)) {
+            return NETHERITE;
+        }
+        return null;
     }
 }

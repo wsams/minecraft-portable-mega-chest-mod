@@ -118,7 +118,11 @@ Each Docs link opens the README on that Minecraft line's branch, so the docs mat
 
 ## Recipe
 
-Shaped crafting (any tier). Use planks of **one** type (the wood body matches that plank), four of the tier metal (copper / iron / gold ingot, emerald, diamond, or netherite ingot), and a chest in the center. Craft any tier directly; there is no upgrade path. The undyed trim matches that metal until you dye it.
+Shaped crafting (any tier). Use planks of **one** type (the wood body matches that plank), four of the tier metal (copper / iron / gold ingot, emerald, diamond, or netherite ingot), and a chest in the center. Craft any tier directly, or upgrade an existing Mega item later. The undyed trim matches that metal until you dye it.
+
+### Tier upgrades
+
+Place any tiered Mega item (**Mega Chest**, **Mega Ender Chest**, **Mega Shulker Box**, **Mega Furnace**, or **Mega Wrench**) in the center of a crafting grid with **four** of a higher metal on the four edges (corners empty). You can jump straight to any higher tier — for example, copper straight to diamond — without stepping through intermediate tiers. Everything on the item is preserved (contents, wood, dye, lock, shulker upgrades, or a wrench's packed network), and Mega Chest / Mega Shulker Box capacity grows to the new tier.
 
 <p align="center">
   <img src="branding/recipe-mega-chest.png" alt="Crafting recipe for a Mega Chest: planks in the four corners, copper ingots on the four edges, and a chest in the center. Swap the copper for iron, gold, emerald, diamond, or netherite for other tiers, and use any single plank type for the wood." width="358" />
