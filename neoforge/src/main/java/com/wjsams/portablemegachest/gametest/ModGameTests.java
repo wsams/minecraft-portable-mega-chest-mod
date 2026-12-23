@@ -102,6 +102,12 @@ public final class ModGameTests {
             fn("network_diagonal_does_not_join", NetworkGameTests::diagonalDoesNotJoin);
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NETWORK_SOFT_CAP =
             fn("network_soft_caps_at_max", NetworkGameTests::softCapsAtMaxNetworkSize);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NETWORK_HOPPER_INTO_TABLE =
+            fn("network_hopper_into_table", NetworkGameTests::hopperIntoTableFillsNetwork);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NETWORK_TABLE_INPUT_STACKS =
+            fn("network_table_input_stacks_then_overflows", NetworkGameTests::tableInputStacksThenOverflows);
+    static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> NETWORK_TABLE_INPUT_RULES =
+            fn("network_table_input_rules", NetworkGameTests::tableInputRules);
 
     // --- Portable Mega Wrench ---
     static final DeferredHolder<Consumer<GameTestHelper>, Consumer<GameTestHelper>> WRENCH_ROUND_TRIP =
@@ -202,6 +208,9 @@ public final class ModGameTests {
         register(event, env, NETWORK_BRIDGE, ARENA, 100, 5);
         register(event, env, NETWORK_DIAGONAL, ARENA, 100, 5);
         register(event, env, NETWORK_SOFT_CAP, ARENA, 100, 5);
+        register(event, env, NETWORK_HOPPER_INTO_TABLE, ARENA, 100, 5);
+        register(event, env, NETWORK_TABLE_INPUT_STACKS, ARENA, 100, 5);
+        register(event, env, NETWORK_TABLE_INPUT_RULES, ARENA, 100, 5);
 
         register(event, env, DEATH_SAFE_SPOT, ARENA, 100, 5);
         register(event, env, DEATH_PLACE_PRESERVES, SMALL, 100, 5);

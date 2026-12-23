@@ -5,6 +5,7 @@ import com.wjsams.portablemegachest.fabric.config.FabricModConfig;
 import com.wjsams.portablemegachest.fabric.event.CraftingTableConsoleEvents;
 import com.wjsams.portablemegachest.fabric.event.MegaChestDeathEvents;
 import com.wjsams.portablemegachest.fabric.network.ModNetworking;
+import com.wjsams.portablemegachest.fabric.network.NetworkInputStorage;
 import com.wjsams.portablemegachest.fabric.recipe.ModRecipes;
 import com.wjsams.portablemegachest.fabric.storage.MegaEnderInventories;
 import com.wjsams.portablemegachest.guide.HandbookGift;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.SimpleContainer;
 
 public class PortableMegaChestFabric implements ModInitializer {
@@ -56,6 +58,11 @@ public class PortableMegaChestFabric implements ModInitializer {
                     return ContainerStorage.of(be.getContainer(), side);
                 },
                 ModRegistries.MEGA_SHULKER_BOX_BE);
+
+        // Hoppers / pipes pointed at a networked crafting table fill the whole network (insert only).
+        ItemStorage.SIDED.registerForBlocks(
+                (world, pos, state, be, side) -> NetworkInputStorage.forTable(world, pos, side),
+                Blocks.CRAFTING_TABLE);
 
         // Sided like a vanilla furnace: top = lane inputs, sides = fuel, bottom = output.
         ItemStorage.SIDED.registerForBlockEntity(

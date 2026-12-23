@@ -44,8 +44,11 @@ public final class CraftingTableConsoleEvents {
         if (!state.is(Blocks.CRAFTING_TABLE)) {
             return;
         }
-        // Sneak + Portable Mega Wrench packs or places the network instead of opening the console.
-        if (event.getEntity().isShiftKeyDown() && event.getItemStack().is(ModRegistries.MEGA_WRENCH_ITEM.get())) {
+        // Like vanilla, sneaking with anything in hand skips the block's own use so the held item
+        // can be placed against the table (Mega Chests, hoppers) or used on it (Mega Wrench packing).
+        Player player = event.getEntity();
+        if (player.isSecondaryUseActive()
+                && (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty())) {
             return;
         }
         MegaChestNetwork network = MegaChestNetwork.discoverFrom(level, pos);
