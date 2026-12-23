@@ -1,5 +1,12 @@
 # Changelog
 
+# [1.23.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.22.0+26.4.x...v1.23.0+26.4.x) (2026-12-23)
+
+
+### Features
+
+* add tier upgrade recipe for Mega items ([fd068a7](https://github.com/wsams/minecraft-portable-mega-chest-mod/commit/fd068a7c6bfddd08cc042805bc0e3f66a5e3d1a4))
+
 # [1.22.0](https://github.com/wsams/minecraft-portable-mega-chest-mod/compare/v1.21.0+26.4.x...v1.22.0+26.4.x) (2026-12-22)
 
 
