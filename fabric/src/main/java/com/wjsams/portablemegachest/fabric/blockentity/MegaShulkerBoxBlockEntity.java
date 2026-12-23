@@ -12,6 +12,7 @@ import com.wjsams.portablemegachest.config.MegaChestConfig;
 import com.wjsams.portablemegachest.fabric.ModRegistries;
 import com.wjsams.portablemegachest.fabric.block.MegaShulkerBoxBlock;
 import com.wjsams.portablemegachest.fabric.inventory.ContainerMegaInventory;
+import com.wjsams.portablemegachest.fabric.inventory.MegaContainerSerialization;
 import com.wjsams.portablemegachest.fabric.item.MegaShulkerBoxItem;
 import com.wjsams.portablemegachest.fabric.menu.MegaChestMenu;
 import com.wjsams.portablemegachest.inventory.MegaInventory;
@@ -29,7 +30,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -280,7 +280,7 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         output.putBoolean("Nesting", nesting);
         output.putBoolean("VacuumEnabled", vacuumEnabled);
         output.putBoolean("NestingEnabled", nestingEnabled);
-        ContainerHelper.saveAllItems(output, inventory.getItems());
+        MegaContainerSerialization.saveAllItems(output, inventory.getItems());
     }
 
     @Override
@@ -297,7 +297,7 @@ public class MegaShulkerBoxBlockEntity extends BlockEntity implements MenuProvid
         vacuumEnabled = input.getBooleanOr("VacuumEnabled", true);
         nestingEnabled = input.getBooleanOr("NestingEnabled", true);
         NonNullList<ItemStack> items = inventory.getItems();
-        ContainerHelper.loadAllItems(input, items);
+        MegaContainerSerialization.loadAllItems(input, items);
     }
 
     @Override
